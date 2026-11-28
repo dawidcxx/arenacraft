@@ -19,3 +19,6 @@ int launcher_server_main(int argc, char** argv);
 
 // database
 int db_update_main(int argc, char** argv);
+
+// client data
+int dbc_overlay_main(int argc, char** argv);

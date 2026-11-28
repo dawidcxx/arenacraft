@@ -87,12 +87,14 @@ pub const AcGraph = struct {
         const database_run = try self.tests.build(b, .database);
         const game_run = try self.tests.build(b, .game);
         const launcher_server_run = self.src.launcher_server.test_run orelse return error.MissingLauncherServerTests;
+        const dbc_overlay_run = self.src.dbc_overlay.test_run orelse return error.MissingDbcOverlayTests;
 
         const test_step = bl.step("test", "Build and run all unit tests");
         test_step.dependOn(common_run);
         test_step.dependOn(database_run);
         test_step.dependOn(game_run);
         test_step.dependOn(&launcher_server_run.step);
+        test_step.dependOn(&dbc_overlay_run.step);
     }
 
     fn buildDeps(self: *Self, b: BuildRequest) !void {
@@ -157,9 +159,10 @@ pub const AcGraph = struct {
             .link_libcpp = true,
         });
 
-        // co-located with subcommands.h, plus the launcher-server C ABI header
+        // co-located with subcommands.h, plus the Zig modules' C ABI headers
         module.addIncludePath(bl.path("src/ac"));
         module.addIncludePath(bl.path("src/launcher-server"));
+        module.addIncludePath(bl.path("src/dbc-overlay"));
 
         module.addCSourceFiles(.{
             .root = bl.path("src/ac"),
@@ -176,6 +179,14 @@ pub const AcGraph = struct {
             .flags = &Src.core_cflags,
         });
 
+        // C++ half of `ac dbc-overlay`: parses the target directory and calls
+        // into the Zig library through the C ABI in DbcOverlay.h.
+        module.addCSourceFile(.{
+            .file = bl.path("src/dbc-overlay/Cli.cpp"),
+            .language = .cpp,
+            .flags = &Src.core_cflags,
+        });
+
         const deps = &self.deps;
         const src = &self.src;
 
@@ -184,6 +195,7 @@ pub const AcGraph = struct {
         try src.linkAuth(bl, module);
         try src.linkTools(bl, module);
         try src.linkLauncherServer(bl, module);
+        try src.linkDbcOverlay(bl, module);
         // revision data is built separately so it never invalidates common
         try src.linkRevision(bl, module);
         deps.linkArgparse(module);

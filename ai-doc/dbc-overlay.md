@@ -1,0 +1,83 @@
+# dbc-overlay
+
+`ac dbc-overlay <target_directory>` upserts the repository's server-hosted DBC
+overrides into the `.dbc` files under `target_directory`. It is the tool behind
+"hostable DBC edits": patch the DBCs, then let `ac launcher-server` pack them
+into `patch-D.mpq` (see [launcher-server](launcher-server.md#patch-archives)).
+
+Source: `src/dbc-overlay/`. The Zig side (`dbc.zig`, `overlays.zig`,
+`apply.zig`, `main.zig`) does the work; `Cli.cpp` only parses the target
+directory and calls the C ABI in `DbcOverlay.h`.
+
+## Overlay files
+
+Overrides live next to the module as `src/dbc-overlay/<Name>.zon`. The file name
+selects the target DBC **exactly**: `Spell.zon` patches `Spell.dbc`,
+`SpellIcon.zon` patches `SpellIcon.dbc`. There is no case-insensitive, prefix or
+alias matching — a name that does not exist in the target directory fails with an
+error (a case-only mismatch reports the real name, e.g. "target is `Spell.dbc`,
+not `spell.dbc`; rename the overlay to `Spell.zon`"). Only the `.dbc` files named
+by a non-empty overlay are touched; other files in the target directory are left
+alone.
+
+For example, `src/dbc-overlay/SpellIcon.zon` (`ID: uint32`,
+`TextureFilename: string`):
+
+```zig
+.{
+    .{ 123, "assets/foo/bar" },
+}
+```
+
+DBC fields are positional, so cell `N` maps to field `N`. Cell types are
+inferred from the literal:
+
+| literal        | written as                                      |
+|----------------|-------------------------------------------------|
+| integer        | raw `uint32` field (negative values as `i32`)   |
+| float (`1.0`)  | IEEE754 `f32` bits                              |
+| string         | interned into the DBC string block              |
+
+Field 0 is the record key. An existing record with the same value in field 0 is
+updated; otherwise a zero-filled record is appended. Only the leading cells
+listed in a row are written, so a wide DBC such as `Spell.dbc` (234 fields) can
+override a few columns without listing every field — the remaining fields keep
+their existing values (and stay zero for a new record).
+
+Strings are reused if an identical entry already exists in the string block, and
+files are only rewritten when their bytes actually change, so running the tool
+repeatedly is idempotent. Writes go through a temporary file and an atomic
+replace.
+
+## Build integration
+
+`.zon` files are compiled into the binary at configure time:
+`zig-build/Src.zig` scans `src/dbc-overlay/*.zon`, pastes each one verbatim into
+a generated `overlay_data` module (`.{ .name = <file base name>, .raw = <zon> }`),
+and `overlays.zig` materializes the typed cells at comptime. There is no runtime
+dependency on the source tree. Because the default build re-runs configure on
+every invocation, adding or editing an overlay is picked up by the next
+`zig build`; `-Dpure-configure` tracks the directory and file contents so the
+cached configuration is invalidated too.
+
+The file base name is restricted to ASCII letters, digits, `_`, `-` and `.`
+because it is embedded in generated code.
+
+## Tests
+
+`zig build dbc-overlay-test` runs the DBC round-trip/upsert tests and the
+`apply` pipeline tests (temporary directories, idempotence, missing-DBC
+handling). `zig build test` includes them.
+
+## Typical workflow
+
+```sh
+# Patch a staging copy of the server DBCs, then build patch-D from it.
+mkdir -p /tmp/stage
+cp -r data/dbc /tmp/stage/dbc
+./zig-out/bin/ac dbc-overlay /tmp/stage/dbc
+AC_DATA_DIR=/tmp/stage ./zig-out/bin/ac launcher-server
+```
+
+Pointing the tool directly at `data/dbc` also works, but leaves the working tree
+modified; prefer a staging copy when the server reads the same directory.

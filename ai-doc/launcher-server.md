@@ -140,6 +140,10 @@ are stored under `DBFilesClient\...`, which is the path the 3.3.5a client
 uses (see `src/tools/map_extractor/System.cpp`). Add a name to the whitelist
 when the client should receive it; files not listed are ignored.
 
+The DBCs are packed as they are on disk. To apply the repository's server-hosted
+overrides first, run `ac dbc-overlay <DataDir>/dbc` (or a staging copy) before
+starting the server; see [dbc-overlay](dbc-overlay.md).
+
 ### `patch-R.mpq`
 
 Packs every regular file below `<AssetsDir>` (default `<DataDir>/../assets`).

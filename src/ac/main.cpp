@@ -38,7 +38,7 @@ int main(int argc, char** argv)
   argparse::ArgumentParser program("ac", "1.0");
   program.add_description("Arenacraft unified executable (zig-build port)");
   program.add_argument("command").metavar("COMMAND").help(
-      "sub program to run: authserver | worldserver | launcher-server | db-update | map_extractor | "
+      "sub program to run: authserver | worldserver | launcher-server | db-update | dbc-overlay | map_extractor | "
       "mmaps_generator | vmap4_extractor | vmap4_assembler");
 
   if (argc < 2)
@@ -67,8 +67,9 @@ int main(int argc, char** argv)
   std::map<std::string, EntryPoint> const entry_points = {
       {"authserver", &authserver_main},           {"worldserver", &worldserver_main},
       {"launcher-server", &launcher_server_main}, {"db-update", &db_update_main},
-      {"map_extractor", &map_extractor_main},     {"mmaps_generator", &mmaps_generator_main},
-      {"vmap4_extractor", &vmap4_extractor_main}, {"vmap4_assembler", &vmap4_assembler_main},
+      {"dbc-overlay", &dbc_overlay_main},         {"map_extractor", &map_extractor_main},
+      {"mmaps_generator", &mmaps_generator_main}, {"vmap4_extractor", &vmap4_extractor_main},
+      {"vmap4_assembler", &vmap4_assembler_main},
   };
 
   auto it = entry_points.find(command);
