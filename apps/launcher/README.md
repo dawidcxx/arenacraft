@@ -23,6 +23,10 @@ zig build launcher -Dbackend=localhost:5815          # default
 zig build launcher -Dbackend=logon.arenacraft.fun:5815
 ```
 
+In PowerShell, quote the option: `"-Dbackend=logon.arenacraft.fun:5815"`.
+Unquoted, PowerShell splits it at the first dot into `-Dbackend=logon` and
+`.arenacraft.fun:5815`, and zig then fails with `no such step`.
+
 The default is the development server, so a plain local build never touches
 production. The CI and release workflows pass the production address explicitly.
 `-Dbackend` takes `host` or `host:port` (port 5815 by default) and the value is

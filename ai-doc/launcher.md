@@ -59,6 +59,11 @@ initializer so a malformed value fails the build instead of shipping a launcher
 that cannot reach anything. A missing port means 5815. Only a host name or IPv4
 literal is accepted: no scheme, path, whitespace or IPv6 brackets.
 
+PowerShell splits an unquoted `-Dbackend=host.name:port` at the first dot, so
+zig sees a bogus positional step (`no such step: .name:port`). Quote the option
+in PowerShell (`.github/workflows/launcher-ci.yml` runs on a Windows runner and
+does this).
+
 Do not make this a player-visible/runtime option. The release binary is the
 thing that must be unambiguous about which server it talks to; local overrides
 belong in a locally built executable, not a config file shipped next to the

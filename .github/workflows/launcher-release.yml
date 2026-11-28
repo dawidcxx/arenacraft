@@ -84,8 +84,10 @@ jobs:
           # has no throughput-critical code, and the artifacts are easier to
           # diagnose when something goes wrong. The backend is baked in here:
           # local builds default to localhost:5815, shipped builds talk to the
-          # production logon server.
-          zig build launcher -Doptimize=ReleaseSafe -Dbackend=logon.arenacraft.fun:5815
+          # production logon server. Quoted so the line survives a copy into
+          # PowerShell, which splits an unquoted `-Dbackend=host.name:port` at
+          # the first dot.
+          zig build launcher -Doptimize=ReleaseSafe "-Dbackend=logon.arenacraft.fun:5815"
           mkdir -p ../../dist
           cp zig-out/bin/launcher.exe ../../dist/Arenacraft.exe
 
