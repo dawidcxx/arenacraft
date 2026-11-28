@@ -52,7 +52,7 @@ jobs:
           version: "0.17.1"
 
       - name: Build launcher.exe (ReleaseSafe)
-        run: zig build launcher -Doptimize=ReleaseSafe
+        run: zig build launcher -Doptimize=ReleaseSafe -Dbackend=logon.arenacraft.fun:5815
 
       - name: Run native tests
         run: zig build clay-test realmlist-test

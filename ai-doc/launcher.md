@@ -42,6 +42,41 @@ src/launcher app behaviour (realm selection, launch Wow.exe)
 - Window internals keep one `controls` list of a `Control` union; adding a
   widget kind means a new union arm, not a new list/loop.
 
+## Backend
+
+The launcher's backend address (the server behind patch/manifest/file
+downloads) is a build-time constant, not a runtime setting. `build.zig` exposes
+`-Dbackend=host[:port]`:
+
+- default: `localhost:5815`, so a plain `zig build launcher` is a development
+  build;
+- CI and release workflows: `-Dbackend=logon.arenacraft.fun:5815`, so a shipped
+  launcher always points at production.
+
+`src/launcher/config.zig` parses the option into `Backend{host, port}` and
+validates it at compile time; `app.zig` calls `config.parse` in a top-level
+initializer so a malformed value fails the build instead of shipping a launcher
+that cannot reach anything. A missing port means 5815. Only a host name or IPv4
+literal is accepted: no scheme, path, whitespace or IPv6 brackets.
+
+Do not make this a player-visible/runtime option. The release binary is the
+thing that must be unambiguous about which server it talks to; local overrides
+belong in a locally built executable, not a config file shipped next to the
+game.
+
+`src/launcher/client.zig` is the client abstraction on top of the config:
+
+- `fetchManifest(patch)` fetches `get_manifest` and parses the server's
+  `<md5>  <archive path>` lines into a `Manifest`; the body is small, so it is
+  buffered and returned parsed.
+- `downloadPatch(patch, writer)` fetches `get_patch` and streams the archive
+  from the socket into the caller's `std.Io.Writer` (e.g. a file writer), so
+  the MPQ is never held in memory.
+
+Both open one connection per call and block, so call them from a worker
+(`io.concurrent`/`io.async`) and post the result back to the GUI thread (see
+I/O above), never on the message loop.
+
 ## GUI thread
 
 Only the thread that created the window pumps messages and touches widgets.
@@ -334,6 +369,8 @@ and `Data\common.MPQ`. The MSI build only runs on the Windows runner.
 
 - Build with ReleaseSafe: the launcher has no performance-critical path, and
   safety checks make a bad build fail loudly instead of silently.
+- Pass `-Dbackend=logon.arenacraft.fun:5815`: the release artifact must target
+  production, while the build.zig default stays on localhost for development.
 - Run the workflow on the tag ref
   (`gh workflow run launcher-release.yml --ref launcher-x.y.z -f tag=launcher-x.y.z`).
   The provenance attestation records `github.ref`; running on a branch makes

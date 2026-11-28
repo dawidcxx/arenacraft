@@ -6,7 +6,10 @@
 
 const std = @import("std");
 const gui = @import("gui");
+const build_options = @import("build_options");
 
+const config = @import("config.zig");
+const client_mod = @import("client.zig");
 const home_view = @import("home_view.zig");
 const realmlist = @import("realmlist.zig");
 const realms_view = @import("realms_view.zig");
@@ -14,6 +17,13 @@ const realms_view = @import("realms_view.zig");
 pub const allocator = std.heap.smp_allocator;
 
 pub const title = "Arenacraft Launcher";
+
+/// Backend this executable was built against. The build option is validated at
+/// compile time, so a malformed `-Dbackend` stops the build instead of shipping
+/// a launcher that cannot reach anything.
+pub const backend: config.Backend = config.parse(build_options.backend) catch |err| {
+    @compileError("invalid -Dbackend '" ++ build_options.backend ++ "': " ++ @errorName(err));
+};
 
 /// Which view the window currently shows.
 pub const View = enum { home, realms };
@@ -43,6 +53,9 @@ pub fn pickTagline(io: std.Io) []const u8 {
 pub const App = struct {
     io: std.Io,
     window: *gui.Window,
+    /// Backend client for launcher content (patch archives and manifests).
+    /// Its calls block, so run them on a worker and post results back.
+    backend_client: client_mod.Client,
     /// Game directory, owned by `main`.
     install_dir: []const u8,
     /// Borrowed from `main`; owns the resolved realmlist paths.

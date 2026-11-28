@@ -8,6 +8,7 @@ const std = @import("std");
 const gui = @import("gui");
 
 const app_mod = @import("app.zig");
+const client_mod = @import("client.zig");
 const install = @import("install.zig");
 const realmlist = @import("realmlist.zig");
 
@@ -72,6 +73,7 @@ pub fn main() void {
     var app = app_mod.App{
         .io = io,
         .window = window,
+        .backend_client = client_mod.Client.init(io, allocator, app_mod.backend),
         .install_dir = install_dir,
         .client = &client,
         .realms = &realms,

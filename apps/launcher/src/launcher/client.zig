@@ -1,0 +1,254 @@
+//! Client for `ac launcher-server`.
+//!
+//! One connection per request keeps the lifetime rules simple: a call owns the
+//! socket, its buffers and the response arena, and returns only what the caller
+//! keeps (a parsed `Manifest` or the bytes streamed into its writer). Calls
+//! block, so they belong on a worker (`io.concurrent`/`io.async`), never on the
+//! GUI thread.
+//!
+//! The wire format is the server's (`src/launcher-server/protocol.zig`): one
+//! JSON envelope line, then exactly `body_len` raw bytes.
+
+const std = @import("std");
+
+const config = @import("config.zig");
+
+/// Which patch archive to ask for. The wire names match the server's
+/// `get_patch`/`get_manifest` payload (`D` or `R`).
+pub const Patch = enum {
+    d,
+    r,
+
+    pub fn wireName(self: Patch) []const u8 {
+        return switch (self) {
+            .d => "D",
+            .r => "R",
+        };
+    }
+};
+
+/// One file in a patch manifest: the MD5 of the input file (not the compressed
+/// MPQ payload) and its path inside the archive.
+pub const ManifestEntry = struct {
+    md5: [16]u8,
+    path: []const u8,
+};
+
+/// Parsed `patch-<X>.sum.txt` body. Owns the entry paths and the entry array.
+pub const Manifest = struct {
+    allocator: std.mem.Allocator,
+    entries: []ManifestEntry,
+
+    pub fn deinit(self: *Manifest) void {
+        for (self.entries) |entry| self.allocator.free(entry.path);
+        self.allocator.free(self.entries);
+        self.* = undefined;
+    }
+
+    /// Parse the manifest format the server generates:
+    ///
+    ///     <32 hex md5>  <archive path>
+    ///
+    /// Lines are sorted by the server, but order is not part of this API.
+    pub fn parse(allocator: std.mem.Allocator, text: []const u8) !Manifest {
+        var entries: std.ArrayListUnmanaged(ManifestEntry) = .empty;
+        errdefer {
+            for (entries.items) |entry| allocator.free(entry.path);
+            entries.deinit(allocator);
+        }
+
+        var lines = std.mem.splitScalar(u8, text, '\n');
+        while (lines.next()) |raw| {
+            const line = std.mem.trimEnd(u8, raw, "\r");
+            if (line.len == 0) continue;
+
+            // 32 hex digits, two spaces, then a non-empty archive path.
+            if (line.len < 35 or line[32] != ' ' or line[33] != ' ') return error.InvalidManifest;
+
+            var md5: [16]u8 = undefined;
+            _ = std.fmt.hexToBytes(&md5, line[0..32]) catch return error.InvalidManifest;
+
+            const path = try allocator.dupe(u8, line[34..]);
+            errdefer allocator.free(path);
+            try entries.append(allocator, .{ .md5 = md5, .path = path });
+        }
+
+        return .{ .allocator = allocator, .entries = try entries.toOwnedSlice(allocator) };
+    }
+
+    pub fn find(self: *const Manifest, path: []const u8) ?*const ManifestEntry {
+        for (self.entries) |*entry| {
+            if (std.mem.eql(u8, entry.path, path)) return entry;
+        }
+        return null;
+    }
+};
+
+/// A connected client for one launcher backend.
+pub const Client = struct {
+    io: std.Io,
+    allocator: std.mem.Allocator,
+    backend: config.Backend,
+
+    pub fn init(io: std.Io, allocator: std.mem.Allocator, backend: config.Backend) Client {
+        return .{ .io = io, .allocator = allocator, .backend = backend };
+    }
+
+    /// Fetch and parse the current manifest for `patch`.
+    pub fn fetchManifest(self: Client, patch: Patch) !Manifest {
+        var arena = std.heap.ArenaAllocator.init(self.allocator);
+        defer arena.deinit();
+
+        const stream = try self.connect();
+        defer stream.close(self.io);
+
+        var read_buffer: [max_header_len]u8 = undefined;
+        var reader = stream.reader(self.io, &read_buffer);
+        var write_buffer: [4 * 1024]u8 = undefined;
+        var writer = stream.writer(self.io, &write_buffer);
+
+        const response = try exchange(
+            &reader.interface,
+            &writer.interface,
+            "get_manifest",
+            patch,
+            arena.allocator(),
+        );
+
+        // Manifests are small, so buffering one is fine and lets `Manifest`
+        // parse the whole text before the connection goes away.
+        var body: std.Io.Writer.Allocating = .init(self.allocator);
+        defer body.deinit();
+        try readBody(&reader.interface, response, &body.writer);
+        return Manifest.parse(self.allocator, body.written());
+    }
+
+    /// Download `patch` and stream the archive into `out`.
+    ///
+    /// The body is never buffered here: it is copied straight from the socket
+    /// to `out`, which can be a file writer. `out` is flushed before returning.
+    pub fn downloadPatch(self: Client, patch: Patch, out: *std.Io.Writer) !void {
+        var arena = std.heap.ArenaAllocator.init(self.allocator);
+        defer arena.deinit();
+
+        const stream = try self.connect();
+        defer stream.close(self.io);
+
+        var read_buffer: [max_header_len]u8 = undefined;
+        var reader = stream.reader(self.io, &read_buffer);
+        var write_buffer: [4 * 1024]u8 = undefined;
+        var writer = stream.writer(self.io, &write_buffer);
+
+        const response = try exchange(
+            &reader.interface,
+            &writer.interface,
+            "get_patch",
+            patch,
+            arena.allocator(),
+        );
+        try readBody(&reader.interface, response, out);
+        try out.flush();
+    }
+
+    fn connect(self: Client) !std.Io.net.Stream {
+        if (std.Io.net.IpAddress.parse(self.backend.host, self.backend.port)) |address| {
+            return address.connect(self.io, .{ .mode = .stream });
+        } else |_| {}
+
+        std.Io.net.HostName.validate(self.backend.host) catch return error.InvalidHost;
+        const host: std.Io.net.HostName = .{ .bytes = self.backend.host };
+        return std.Io.net.HostName.connect(host, self.io, self.backend.port, .{ .mode = .stream });
+    }
+};
+
+/// Send one request and validate its response envelope. The returned size is
+/// the body length the caller must stream next; header strings live in `arena`
+/// until that call's arena goes away.
+fn exchange(
+    reader: *std.Io.Reader,
+    writer: *std.Io.Writer,
+    comptime cmd: []const u8,
+    patch: Patch,
+    arena: std.mem.Allocator,
+) !Response {
+    const id: u64 = 1;
+    var stringify: std.json.Stringify = .{ .writer = writer };
+    try stringify.beginObject();
+    try stringify.objectField("id");
+    try stringify.write(id);
+    try stringify.objectField("cmd");
+    try stringify.write(cmd);
+    try stringify.objectField("payload");
+    try stringify.write(PatchPayload{ .name = patch.wireName() });
+    try stringify.objectField("body_len");
+    try stringify.write(@as(u64, 0));
+    try stringify.endObject();
+    try writer.writeByte('\n');
+    try writer.flush();
+
+    const line = reader.takeDelimiter('\n') catch |err| switch (err) {
+        error.StreamTooLong => return error.ResponseTooLarge,
+        error.ReadFailed => return error.ReadFailed,
+    } orelse return error.ConnectionClosed;
+    const trimmed = std.mem.trimEnd(u8, line, "\r");
+    if (trimmed.len == 0) return error.MalformedResponse;
+
+    const header = std.json.parseFromSliceLeaky(Header, arena, trimmed, .{
+        .allocate = .alloc_always,
+        .ignore_unknown_fields = true,
+    }) catch |err| switch (err) {
+        error.OutOfMemory => return error.OutOfMemory,
+        else => return error.MalformedResponse,
+    };
+
+    if (header.id != id) return error.MalformedResponse;
+    if (!std.ascii.eqlIgnoreCase(header.cmd, cmd)) return error.MalformedResponse;
+
+    if (!header.ok) {
+        if (header.@"error") |failure| {
+            std.log.warn(
+                "launcher backend: {s} failed ({s}): {s}",
+                .{ cmd, failure.code, failure.message },
+            );
+        }
+        return error.BackendError;
+    }
+
+    if (header.payload.size != header.body_len) return error.MalformedResponse;
+    return .{ .body_len = header.body_len };
+}
+
+const max_header_len = 16 * 1024;
+
+const PatchPayload = struct {
+    name: []const u8,
+};
+
+const SizePayload = struct {
+    size: u64 = 0,
+};
+
+const ErrorInfo = struct {
+    code: []const u8,
+    message: []const u8,
+};
+
+const Header = struct {
+    id: u64 = 0,
+    cmd: []const u8 = "",
+    ok: bool,
+    payload: SizePayload = .{},
+    @"error": ?ErrorInfo = null,
+    body_len: u64 = 0,
+};
+
+const Response = struct {
+    body_len: u64,
+};
+
+fn readBody(reader: *std.Io.Reader, response: Response, out: *std.Io.Writer) !void {
+    reader.streamExact64(out, response.body_len) catch |err| switch (err) {
+        error.EndOfStream => return error.ConnectionClosed,
+        error.ReadFailed, error.WriteFailed => return err,
+    };
+}

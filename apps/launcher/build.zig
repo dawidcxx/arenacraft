@@ -31,10 +31,21 @@ pub fn build(b: *std.Build) !void {
         "Build with the console subsystem (debug aid; default: off)",
     ) orelse false;
 
+    // The backend the launcher talks to for patches and news. It is baked into
+    // the executable: a plain local build points at the development server,
+    // while the CI/release workflows pass the production host. Keeping the
+    // default local means a release can only reach production by explicitly
+    // asking for it in the workflow.
+    const backend = b.option(
+        []const u8,
+        "backend",
+        "Launcher backend host[:port] (default: localhost:5815)",
+    ) orelse "localhost:5815";
+
     try addLib(b, target, optimize);
     try addClay(b, target, optimize);
     try addGui(b, target, optimize);
-    try addLauncher(b, target, optimize, console_window);
+    try addLauncher(b, target, optimize, console_window, backend);
     try addRealmlistTests(b, optimize);
 
     const all_test = b.step("test", "Run all tests");
@@ -178,9 +189,13 @@ fn addLauncher(
     target: std.Build.ResolvedTarget,
     optimize: std.builtin.OptimizeMode,
     console_window: bool,
+    backend: []const u8,
 ) !void {
     const lib_mod = LIB_MOD orelse return error.MissingModule;
     const gui_mod = GUI_MOD orelse return error.MissingModule;
+
+    const options = b.addOptions();
+    options.addOption([]const u8, "backend", backend);
 
     const mod = b.createModule(.{
         .root_source_file = b.path("src/launcher/main.zig"),
@@ -192,6 +207,7 @@ fn addLauncher(
             .{ .name = "gui", .module = gui_mod },
         },
     });
+    mod.addOptions("build_options", options);
     // The application icon lives in the PE resource table (launcher.rc), so
     // Explorer and shortcuts show it too, not just the window.
     mod.addWin32ResourceFile(.{ .file = b.path("launcher.rc") });

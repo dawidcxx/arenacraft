@@ -13,6 +13,23 @@ zig build launcher        # zig-out/bin/launcher.exe
 zig build                 # same thing
 ```
 
+### Backend address
+
+The launcher reaches the Arenacraft backend for patches and launcher files, and
+the backend address is fixed when the executable is built:
+
+```sh
+zig build launcher -Dbackend=localhost:5815          # default
+zig build launcher -Dbackend=logon.arenacraft.fun:5815
+```
+
+The default is the development server, so a plain local build never touches
+production. The CI and release workflows pass the production address explicitly.
+`-Dbackend` takes `host` or `host:port` (port 5815 by default) and the value is
+validated at compile time: a scheme, path, whitespace or invalid port fails the
+build. There is deliberately no runtime override, so a shipped launcher cannot
+be redirected by a player-side setting.
+
 `windows.h` is not imported with `@cImport` (removed in Zig 0.17): `build.zig`
 runs the official [translate-c](https://codeberg.org/ziglang/translate-c)
 package to emit the `c` module from a small stub header. The translator is a
@@ -139,6 +156,9 @@ a message box explains why and the launcher stays open.
 - `src/launcher/realms_view.zig`: realm switcher and its callbacks.
 - `src/launcher/game.zig`: spawns `Wow.exe` from the installation directory.
 - `src/launcher/install.zig`: resolves the game directory (the launcher's own).
+- `src/launcher/config.zig`: build-time backend address parsing/validation.
+- `src/launcher/client.zig`: `launcher-server` client; fetches and parses patch
+  manifests and streams patch archives into a caller-supplied writer.
 - `src/launcher/realmlist.zig`: realm list parsing/rendering and the
   `realmlist.wtf` files of the installation; no Win32, tested natively.
 - `src/clay/`: the layout engine: a Zig port of Clay v0.14's solver.
