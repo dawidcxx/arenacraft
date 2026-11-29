@@ -7,13 +7,19 @@
 //!
 //! Both archives are kept in memory (the launcher downloads them through
 //! `get_patch`) and embed an archive-specific manifest at the root:
-//! `patch-D.sum.txt` / `patch-R.sum.txt`. A manifest line is
-//! `<md5>  <archive path>` and covers the *input* files only; the manifest
-//! itself is not listed.
+//! `patch-D.sum.txt` / `patch-R.sum.txt`. The manifest starts with
+//! `manifest_format` and then one `<md5>  <archive path>` line per *input*
+//! file; the manifest itself is not listed.
 
 const std = @import("std");
 
 const mpq = @import("mpq.zig");
+
+/// First manifest line, identifying the on-disk archive layout. The launcher
+/// compares raw manifest text, so bumping this makes clients replace an archive
+/// built by an older writer even when every input file checksum still matches.
+/// v2 = sector-based files with the hash table before the block table.
+pub const manifest_format = "# arenacraft-patch v2\n";
 
 /// DBCs offered to clients. Patch archives do not replace the client's whole
 /// DBC set, so every file that should be visible has to be listed here.
@@ -213,6 +219,7 @@ fn buildManifest(allocator: std.mem.Allocator, files: []const mpq.File) ![]u8 {
     var out = try std.Io.Writer.Allocating.initCapacity(allocator, 4096);
     defer out.deinit();
 
+    try out.writer.writeAll(manifest_format);
     for (files) |file| {
         var digest: [16]u8 = undefined;
         std.crypto.hash.Md5.hash(file.data, &digest, .{});
@@ -252,7 +259,8 @@ test "patch manifests are sorted md5 lines" {
 
     // MD5("a") = 0cc175b9c0f1b6a831c399e269772661, MD5("b") = 92eb5ffee6ae2fec3ad71c777531578f
     try std.testing.expectEqualStrings(
-        "0cc175b9c0f1b6a831c399e269772661  a.txt\n" ++
+        manifest_format ++
+            "0cc175b9c0f1b6a831c399e269772661  a.txt\n" ++
             "92eb5ffee6ae2fec3ad71c777531578f  b.txt\n",
         manifest,
     );
@@ -288,7 +296,7 @@ test "patch archives can be built from a data and resources tree" {
 
     const d = patches.byName("D").?;
     try std.testing.expectEqualStrings(
-        "2730f49a0b3f09dc6dcb90bfe0e9be52  DBFilesClient\\SpellIcon.dbc\n",
+        manifest_format ++ "2730f49a0b3f09dc6dcb90bfe0e9be52  DBFilesClient\\SpellIcon.dbc\n",
         d.manifest,
     );
     try std.testing.expect(d.bytes.len > 32);

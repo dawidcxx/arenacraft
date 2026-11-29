@@ -162,14 +162,19 @@ Each archive embeds its own manifest at the archive root:
 * `patch-R.sum.txt`
 
 Archive-wide names (rather than a single `sum.txt`) mean both files stay
-addressable if the client mounts both patches at once. A line is:
+addressable if the client mounts both patches at once. The first line is an
+archive-format marker (currently `# arenacraft-patch v2`), followed by one line
+per input file:
 
 ```
 <md5 hex>  <archive path>
 ```
 
 The MD5 covers the **input file bytes**, not the compressed MPQ payload. Lines
-are sorted by path. The manifest itself is not listed. A client can fetch the
+are sorted by path. The manifest itself is not listed. Bump the marker whenever
+the archive layout changes: the launcher compares raw manifest text, so the
+marker forces a re-download even when every input checksum is unchanged (which
+is exactly the case when only the MPQ writer is fixed). A client can fetch the
 manifest with `get_manifest` and compare it with the copy embedded in its local
 patch archive; the launcher does exactly that instead of hashing the whole MPQ
 on every start. MD5 is used for cheap comparison, not authentication; the
@@ -181,17 +186,27 @@ launcher transport is not a trust boundary.
 
 * v1 header, encrypted block/hash tables (the same hash/crypt table as
   `deps/libmpq`), hash table size rounded up to a power of two;
-* every file is a single-unit stream (`MPQ_FILE_SINGLE_UNIT`), so zlib
-  compresses the whole DBC as one stream instead of restarting per 4 KiB
-  sector;
-* zlib level 9 (system zlib, the same library libmpq/the client use; `mpq.zig`
-  declares `compress2`/`compressBound` directly); if compression does not make
-  the file smaller it is stored raw;
+* files are split into 4 KiB sectors and each sector is compressed on its own
+  (zlib level 9, system zlib; `mpq.zig` declares `compress2`/`compressBound`
+  directly). A compressed file starts with a `(sector_count + 1)` entry offset
+  table and each compressed sector carries a compression-method byte. Sectors
+  that do not shrink are stored raw; if no sector shrinks the file is stored
+  raw without the table;
+* **do not use `MPQ_FILE_SINGLE_UNIT`.** The 3.3.5 client ignores that flag,
+  treats the payload as a sector file, reads the compression byte as the
+  sector offset table and dies with `Not enough memory` in `MemoryStorm.cpp`;
+* the hash table must come *before* the block table **and be directly followed
+  by it**: the client reads the hash table as the span
+  `[hashTablePos, blockTablePos)` and sizes that read as
+  `blockTablePos - hashTablePos`. Block-table-first layouts make the span
+  negative and opening the archive requests `-sector_size` bytes;
 * 32-bit offsets/sizes: an archive or file above 4 GiB is rejected;
 * duplicate archive paths (after case-insensitive MPQ hashing) are rejected.
 
-Verified against the repo's libmpq: a generated `patch-D.mpq` extracts
-`DBFilesClient\Spell.dbc` byte-for-byte identical to `data/dbc/Spell.dbc`.
+Verified against StormLib (`nixpkgs#stormlib`): a generated `patch-D.mpq` opens
+and extracts `DBFilesClient\SpellIcon.dbc` byte-for-byte identical to the input,
+and the 3.3.5 client accepts the archive (it reaches graphics init instead of
+the `MemoryStorm` allocation failure).
 
 ### Configuration
 

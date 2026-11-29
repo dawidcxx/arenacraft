@@ -103,7 +103,9 @@ backend.
 - **Version check**: the local archive's embedded `patch-X.sum.txt` is read
   with `mpq.zig` and compared with the server's `get_manifest` body. This is
   O(manifest), not O(archive), so a multi-GB patch costs the same as today's
-  small one. A missing/corrupt archive counts as outdated.
+  small one. A missing/corrupt archive counts as outdated. The manifest's first
+  line is an archive-format marker (`# arenacraft-patch v2`), so changing the
+  MPQ layout forces a re-download even when every input checksum is unchanged.
 - **Patch files**: `Data/patch-D.mpq` + `Data/patch-R.mpq` while the backend
   realm is active; `Data/Arenacraft-D.disabled` +
   `Data/Arenacraft-R.disabled` for every other realm. `patcher.setEnabled`

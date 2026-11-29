@@ -5,7 +5,7 @@
 //! versions without hashing the (potentially huge) archive itself.
 //!
 //! This is deliberately not a general MPQ library. It understands the subset
-//! the server writes: v1 header, single-unit files, zlib or raw payloads. The
+//! the server writes: v1 header, sector-based files, zlib or raw payloads. The
 //! lookup walks the encrypted hash table and reads only the tables plus the one
 //! payload it was asked for.
 
@@ -14,12 +14,13 @@ const builtin = @import("builtin");
 
 const header_size = 32;
 const table_entry_size = 16;
+/// `512 << 3`, matching the sector-size shift in the archives we read.
+const sector_size: usize = 4096;
 
 const hash_free = 0xFFFF_FFFF;
 const flag_exists: u32 = 0x8000_0000;
 const flag_encrypted: u32 = 0x0001_0000;
 const flag_compress: u32 = 0x0000_0200;
-const flag_single_unit: u32 = 0x0100_0000;
 const compression_zlib: u8 = 0x02;
 
 /// Guard against a corrupt header asking for a gigantic table allocation.
@@ -108,38 +109,77 @@ pub fn readEmbeddedFileFrom(
 
     if (flags & flag_exists == 0) return error.FileNotFound;
     if (flags & flag_encrypted != 0) return error.EncryptedFile;
-    // The server stores every file as one single unit. A sector file would need
-    // per-sector offsets, which this reader intentionally does not implement.
-    if (flags & flag_single_unit == 0) return error.MultiSectorFile;
     if (unpacked_size > max_extracted_size) return error.ExtractedTooLarge;
 
     const payload_end = std.math.add(u64, offset, packed_size) catch
         return error.Truncated;
     if (payload_end > archive_size) return error.Truncated;
 
-    if (flags & flag_compress != 0) {
-        if (packed_size == 0) return error.Truncated;
-
-        const payload = try allocator.alloc(u8, packed_size);
-        defer allocator.free(payload);
-        try readAt(io, file, payload, offset);
-
-        if (payload[0] != compression_zlib) return error.UnsupportedCompression;
-
-        const out = try allocator.alloc(u8, unpacked_size);
-        errdefer allocator.free(out);
-
-        var in = std.Io.Reader.fixed(payload[1..]);
-        var window: [std.compress.flate.max_window_len]u8 = undefined;
-        var decompressor = std.compress.flate.Decompress.init(&in, .zlib, &window);
-        try decompressor.reader.readSliceAll(out);
-        return out;
-    }
+    if (flags & flag_compress != 0) return readSectors(
+        allocator,
+        io,
+        file,
+        offset,
+        packed_size,
+        unpacked_size,
+    );
 
     if (packed_size != unpacked_size) return error.SizeMismatch;
     const out = try allocator.alloc(u8, unpacked_size);
     errdefer allocator.free(out);
     try readAt(io, file, out, offset);
+    return out;
+}
+
+/// Reads a compressed sector-based file: `(sector_count + 1)` offsets relative
+/// to `offset`, followed by the sector data. A sector whose stored size equals
+/// its raw size is uncompressed; otherwise its first byte is the compression
+/// method byte. This is what the 3.3.5 client requires (it does not read the
+/// single-unit shortcut), and what `src/launcher-server/mpq.zig` writes.
+fn readSectors(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    file: std.Io.File,
+    offset: u64,
+    packed_size: u32,
+    unpacked_size: u32,
+) ![]u8 {
+    const size: usize = unpacked_size;
+    const out = try allocator.alloc(u8, size);
+    errdefer allocator.free(out);
+    if (size == 0) return out;
+
+    const sector_count = std.math.divCeil(usize, size, sector_size) catch unreachable;
+    const table_bytes = (sector_count + 1) * @sizeOf(u32);
+    if (table_bytes > packed_size) return error.Truncated;
+
+    const table = try allocator.alloc(u8, table_bytes);
+    defer allocator.free(table);
+    try readAt(io, file, table, offset);
+
+    for (0..sector_count) |index| {
+        const start: usize = readU32(table, index * 4);
+        const end: usize = readU32(table, (index + 1) * 4);
+        if (end < start or end > packed_size) return error.Truncated;
+
+        const dest = index * sector_size;
+        const expected = @min(sector_size, size - dest);
+        if (end - start == expected) {
+            try readAt(io, file, out[dest..][0..expected], offset + @as(u64, start));
+            continue;
+        }
+
+        if (end - start < 1) return error.Truncated;
+        const compressed = try allocator.alloc(u8, end - start);
+        defer allocator.free(compressed);
+        try readAt(io, file, compressed, offset + @as(u64, start));
+        if (compressed[0] != compression_zlib) return error.UnsupportedCompression;
+
+        var in = std.Io.Reader.fixed(compressed[1..]);
+        var window: [std.compress.flate.max_window_len]u8 = undefined;
+        var decompressor = std.compress.flate.Decompress.init(&in, .zlib, &window);
+        try decompressor.reader.readSliceAll(out[dest..][0..expected]);
+    }
     return out;
 }
 
@@ -285,6 +325,31 @@ test "reads a zlib embedded file" {
     try std.testing.expectEqualStrings(manifest, extracted);
 }
 
+test "reads a multi-sector embedded file" {
+    const allocator = std.testing.allocator;
+    var data: [10_000]u8 = undefined;
+    @memset(&data, 'x');
+
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+
+    const archive = try buildTestArchive(allocator, &.{
+        .{ .path = "patch-D.sum.txt", .data = &data, .compress = true },
+    });
+    defer allocator.free(archive);
+    try tmp.dir.writeFile(std.testing.io, .{ .sub_path = "patch-D.mpq", .data = archive });
+
+    const extracted = try readEmbeddedFile(
+        allocator,
+        std.testing.io,
+        tmp.dir,
+        "patch-D.mpq",
+        "patch-D.sum.txt",
+    );
+    defer allocator.free(extracted);
+    try std.testing.expectEqualStrings(&data, extracted);
+}
+
 test "missing entries and non-archives are reported" {
     const allocator = std.testing.allocator;
 
@@ -308,6 +373,64 @@ test "missing entries and non-archives are reported" {
     );
 }
 
+const Packed = struct {
+    payload: []u8,
+    compressed: bool,
+};
+
+/// Mirrors the server's per-sector packing so fixtures have the same shape as
+/// production archives.
+fn packTestFile(allocator: std.mem.Allocator, data: []const u8, allow_compress: bool) !Packed {
+    if (!allow_compress or data.len == 0) {
+        return .{ .payload = try allocator.dupe(u8, data), .compressed = false };
+    }
+
+    const sector_count = std.math.divCeil(usize, data.len, sector_size) catch unreachable;
+    var parts: std.ArrayListUnmanaged([]u8) = .empty;
+    defer {
+        for (parts.items) |part| allocator.free(part);
+        parts.deinit(allocator);
+    }
+
+    var any_compressed = false;
+    for (0..sector_count) |index| {
+        const start = index * sector_size;
+        const end = @min(start + sector_size, data.len);
+        const raw = data[start..end];
+
+        const zlib = try zlibCompress(allocator, raw);
+        if (zlib.len + 1 < raw.len) {
+            const part = try allocator.alloc(u8, zlib.len + 1);
+            part[0] = compression_zlib;
+            @memcpy(part[1..], zlib);
+            allocator.free(zlib);
+            try parts.append(allocator, part);
+            any_compressed = true;
+        } else {
+            allocator.free(zlib);
+            try parts.append(allocator, try allocator.dupe(u8, raw));
+        }
+    }
+
+    if (!any_compressed) {
+        return .{ .payload = try allocator.dupe(u8, data), .compressed = false };
+    }
+
+    var data_len: usize = 0;
+    for (parts.items) |part| data_len += part.len;
+
+    const table_len = (sector_count + 1) * @sizeOf(u32);
+    const out = try allocator.alloc(u8, table_len + data_len);
+    var cursor = table_len;
+    for (parts.items, 0..) |part, index| {
+        std.mem.writeInt(u32, out[index * 4 ..][0..4], @intCast(cursor), .little);
+        @memcpy(out[cursor..][0..part.len], part);
+        cursor += part.len;
+    }
+    std.mem.writeInt(u32, out[sector_count * 4 ..][0..4], @intCast(cursor), .little);
+    return .{ .payload = out, .compressed = true };
+}
+
 const TestEntry = struct {
     path: []const u8,
     payload: []u8,
@@ -316,7 +439,7 @@ const TestEntry = struct {
     offset: u32 = 0,
 };
 
-/// Builds the same v1/single-unit archive shape the server writes. Test-only:
+/// Builds the same v1/sector-based archive shape the server writes. Test-only:
 /// this keeps the reader tests independent of the server binary.
 fn buildTestArchive(allocator: std.mem.Allocator, files: []const TestFile) ![]u8 {
     var entries: std.ArrayListUnmanaged(TestEntry) = .empty;
@@ -326,49 +449,30 @@ fn buildTestArchive(allocator: std.mem.Allocator, files: []const TestFile) ![]u8
     }
 
     for (files) |file| {
-        var payload: []u8 = undefined;
-        var compressed = false;
-
-        if (file.compress) {
-            const zlib = try zlibCompress(allocator, file.data);
-            if (zlib.len < file.data.len) {
-                payload = zlib;
-                compressed = true;
-            } else {
-                allocator.free(zlib);
-                payload = try allocator.dupe(u8, file.data);
-            }
-        } else {
-            payload = try allocator.dupe(u8, file.data);
-        }
-
+        const stored = try packTestFile(allocator, file.data, file.compress);
         try entries.append(allocator, .{
             .path = file.path,
-            .payload = payload,
+            .payload = stored.payload,
             .unpacked_size = @intCast(file.data.len),
-            .compressed = compressed,
+            .compressed = stored.compressed,
         });
     }
 
-    const sector_size = 512;
-    var cursor: usize = sector_size;
+    const alignment = 512;
+    var cursor: usize = alignment;
     for (entries.items) |*entry| {
-        cursor = std.mem.alignForward(usize, cursor, sector_size);
+        cursor = std.mem.alignForward(usize, cursor, alignment);
         entry.offset = @intCast(cursor);
-        cursor += entry.payload.len + @intFromBool(entry.compressed);
+        cursor += entry.payload.len;
     }
 
-    const block_table_offset = std.mem.alignForward(usize, cursor, sector_size);
     const hash_count = std.math.ceilPowerOfTwoAssert(u32, @max(@as(u32, @intCast(entries.items.len)), 4));
-    const hash_table_offset = std.mem.alignForward(
-        usize,
-        block_table_offset + entries.items.len * table_entry_size,
-        sector_size,
-    );
+    const hash_table_offset = std.mem.alignForward(usize, cursor, alignment);
+    const block_table_offset = hash_table_offset + hash_count * table_entry_size;
     const archive_size = std.mem.alignForward(
         usize,
-        hash_table_offset + hash_count * table_entry_size,
-        sector_size,
+        block_table_offset + entries.items.len * table_entry_size,
+        alignment,
     );
 
     const out = try allocator.alloc(u8, archive_size);
@@ -386,17 +490,16 @@ fn buildTestArchive(allocator: std.mem.Allocator, files: []const TestFile) ![]u8
     std.mem.writeInt(u32, out[28..32], @intCast(entries.items.len), .little);
 
     for (entries.items, 0..) |entry, i| {
-        if (entry.compressed) out[entry.offset] = compression_zlib;
-        @memcpy(out[entry.offset + @intFromBool(entry.compressed) ..][0..entry.payload.len], entry.payload);
+        @memcpy(out[entry.offset..][0..entry.payload.len], entry.payload);
 
         const block = out[block_table_offset + i * table_entry_size ..][0..table_entry_size];
         std.mem.writeInt(u32, block[0..4], entry.offset, .little);
-        std.mem.writeInt(u32, block[4..8], @intCast(entry.payload.len + @intFromBool(entry.compressed)), .little);
+        std.mem.writeInt(u32, block[4..8], @intCast(entry.payload.len), .little);
         std.mem.writeInt(u32, block[8..12], entry.unpacked_size, .little);
         std.mem.writeInt(
             u32,
             block[12..16],
-            flag_exists | flag_single_unit | (if (entry.compressed) flag_compress else 0),
+            flag_exists | (if (entry.compressed) flag_compress else 0),
             .little,
         );
     }
