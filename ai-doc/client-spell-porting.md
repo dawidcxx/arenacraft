@@ -185,10 +185,12 @@ the rank spells and their icon in `Spell.zon` / `SpellIcon.zon`.
 Worked example: `Talent.dbc` row 1902 (Empowered Renew, Discipline tier 8,
 column 0) now points at 91004-91006 "Embraced by the Flame"; the old Empowered
 Renew spells 63534/63542/63543 stay untouched and simply stop being granted. The
-talent is a passive `SPELL_AURA_ADD_FLAT_MODIFIER` with `SPELLMOD_DOT`
+talent is a passive `SPELL_AURA_ADD_PCT_MODIFIER` with `SPELLMOD_DOT`
 (`misc 22`, `SpellClassMask` 1048576 = Holy Fire's `SpellFamilyFlags[0]`) for
-+50/100/150 periodic damage, plus a dummy effect carrying 10/20/30 for the
-tooltip. The armor-reduction part has to land on the target, so it is a script:
++100/150/200% periodic damage, plus a dummy effect carrying 10/20/30 for the
+tooltip. The display icon is the stock `SpellIconID` 292
+(`Spell_Holy_Excorcism_02`), so no custom `SpellIcon`/BLP is needed. The
+armor-reduction part has to land on the target, so it is a script:
 `spell_pri_embraced_by_the_flame` is bound to `-14914` (all Holy Fire ranks) in
 `spell_script_names`. For a quick test, `.learn 91004` (or 91005/91006) grants a
 talent rank without spending the point. A character that already spent the point

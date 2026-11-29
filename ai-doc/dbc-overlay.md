@@ -32,14 +32,14 @@ all eight DBCs are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4404:
+`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404:
 
 ```zig
 .{
     .{ 4400, "Interface\\Icons\\priest_spell_leapoffaith_a" },
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },
     .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
-    .{ 4403, "Interface\\Icons\\Spell_Holy_SearingLightPriest" },
+    .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
 }
 ```
 
@@ -94,9 +94,10 @@ talent therefore keeps the row id, tab, tier and column and only repoints the
 (Discipline, tier 8, column 0) with Embraced by the Flame (91004-91006). The old
 Empowered Renew spells 63534/63542/63543 stay untouched in `Spell.dbc`; they
 simply stop being granted by the tree. The replacement spells live in
-`Spell.zon`, use `SpellIconID` 4403 from `SpellIcon.zon`, and implement the
-talent as a passive `SPELL_AURA_ADD_FLAT_MODIFIER` (SPELLMOD_DOT) plus a dummy
-marker; the target-side armor debuff is applied by
+`Spell.zon`, use the stock `SpellIconID` 292 (`Spell_Holy_Excorcism_02`), and
+implement the talent as a passive `SPELL_AURA_ADD_PCT_MODIFIER` (SPELLMOD_DOT)
+for +100/150/200% periodic damage plus a dummy marker; the target-side armor
+debuff is applied by
 `spell_pri_embraced_by_the_flame` (bound to Holy Fire in
 `spell_script_names`).
 

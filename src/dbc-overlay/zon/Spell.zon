@@ -1014,14 +1014,14 @@
     // moved.
     //
     // Rank spells are plain passive talents (no cast). Effect 0 is the standard
-    // SPELL_AURA_ADD_FLAT_MODIFIER / SPELLMOD_DOT shape used by talents such as
-    // Searing Light: +50/100/150 to Holy Fire's periodic damage, matched through
-    // the SpellClassMask (Holy Fire's SpellFamilyFlags[0] = 1048576).
+    // SPELL_AURA_ADD_PCT_MODIFIER / SPELLMOD_DOT shape used by talents such as
+    // Searing Light: +100/150/200% to Holy Fire's periodic damage, matched
+    // through the SpellClassMask (Holy Fire's SpellFamilyFlags[0] = 1048576).
     //
     // Effect 1 is a DUMMY marker carrying the armor-reduction percentage
     // (10/20/30) both for the tooltip ($s2) and for the Holy Fire aura script
-    // (spell_pri_embraced_by_the_flame), which finds it through the unique
-    // SpellIconID 4403. See SpellIcon.zon.
+    // (spell_pri_embraced_by_the_flame), which finds it through SpellIconID 292
+    // (the stock Exorcism icon). No custom icon row/BLP is needed.
     .{
         91004, // 0 Id
         0, // 1 Category
@@ -1094,7 +1094,7 @@
         -1, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA (flat DoT modifier)
+        6, // 71 Effect[0] - APPLY_AURA (percentage DoT modifier)
         6, // 72 Effect[1] - APPLY_AURA (talent marker)
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0] (value = base points + 1)
@@ -1103,7 +1103,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        49, // 80 EffectBasePoints[0] - Holy Fire periodic damage +50
+        99, // 80 EffectBasePoints[0] - Holy Fire periodic damage +100%
         9, // 81 EffectBasePoints[1] - armor reduction 10%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -1118,7 +1118,7 @@
         0, // 92 EffectRadiusIndex[0]
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        107, // 95 EffectApplyAuraName[0] - ADD_FLAT_MODIFIER
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
         4, // 96 EffectApplyAuraName[1] - DUMMY (talent marker)
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
@@ -1156,7 +1156,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
@@ -1193,7 +1193,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases the periodic damage of your Holy Fire by $s1, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
+        "Increases the periodic damage of your Holy Fire by $s1%, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -1328,7 +1328,7 @@
         -1, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA (flat DoT modifier)
+        6, // 71 Effect[0] - APPLY_AURA (percentage DoT modifier)
         6, // 72 Effect[1] - APPLY_AURA (talent marker)
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0] (value = base points + 1)
@@ -1337,7 +1337,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        99, // 80 EffectBasePoints[0] - Holy Fire periodic damage +100
+        149, // 80 EffectBasePoints[0] - Holy Fire periodic damage +150%
         19, // 81 EffectBasePoints[1] - armor reduction 20%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -1352,7 +1352,7 @@
         0, // 92 EffectRadiusIndex[0]
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        107, // 95 EffectApplyAuraName[0] - ADD_FLAT_MODIFIER
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
         4, // 96 EffectApplyAuraName[1] - DUMMY (talent marker)
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
@@ -1390,7 +1390,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
@@ -1427,7 +1427,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases the periodic damage of your Holy Fire by $s1, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
+        "Increases the periodic damage of your Holy Fire by $s1%, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -1562,7 +1562,7 @@
         -1, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA (flat DoT modifier)
+        6, // 71 Effect[0] - APPLY_AURA (percentage DoT modifier)
         6, // 72 Effect[1] - APPLY_AURA (talent marker)
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0] (value = base points + 1)
@@ -1571,7 +1571,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        149, // 80 EffectBasePoints[0] - Holy Fire periodic damage +150
+        199, // 80 EffectBasePoints[0] - Holy Fire periodic damage +200%
         29, // 81 EffectBasePoints[1] - armor reduction 30%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -1586,7 +1586,7 @@
         0, // 92 EffectRadiusIndex[0]
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        107, // 95 EffectApplyAuraName[0] - ADD_FLAT_MODIFIER
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
         4, // 96 EffectApplyAuraName[1] - DUMMY (talent marker)
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
@@ -1624,7 +1624,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
@@ -1661,7 +1661,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases the periodic damage of your Holy Fire by $s1, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
+        "Increases the periodic damage of your Holy Fire by $s1%, and causes it to reduce the target's armor by $s2% for the duration.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -1862,7 +1862,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
@@ -2090,7 +2090,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
@@ -2318,7 +2318,7 @@
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        4403, // 133 SpellIconID - SpellIcon 4403 (Spell_Holy_SearingLightPriest)
+        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Embraced by the Flame", // 136 SpellName[0]
