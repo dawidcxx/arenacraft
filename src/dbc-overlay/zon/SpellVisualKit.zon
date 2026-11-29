@@ -1,0 +1,49 @@
+// SpellVisualKit.dbc fields:
+//   0: ID
+//   1: StartAnimID
+//   2: AnimID
+//   3: HeadEffect
+//   4: ChestEffect
+//   5: BaseEffect
+//   6: LeftHandEffect
+//   7: RightHandEffect
+//   8: BreathEffect
+//   9: LeftWeaponEffect
+//  10: RightWeaponEffect
+//  11-13: SpecialEffect[0..2]
+//  14: WorldEffect
+//  15: SoundID
+//  16: ShakeID
+//  17-20: CharProc[0..3] (-1 = none)
+//  21-36: CharParamZero/One/Two/Three (float[4] each)
+//  37: Flags
+//
+// Effect slots hold SpellVisualEffectName ids, so the BaseEffect slot is what
+// ties this kit to the smoke-bomb model in SpellVisualEffectName.dbc. Base is
+// the slot the stock client uses for "model that sits on the unit for as long
+// as the buff lasts" (Ice Block, Divine Shield, Anti-Magic Shell, ...).
+.{
+    .{
+        6360, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        6360, // 5 BaseEffect -> SpellVisualEffectName 6360
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+}

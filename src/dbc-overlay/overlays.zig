@@ -39,6 +39,9 @@ fn build() [generated.files.len]Overlay {
 fn rowsOf(comptime rows: anytype) []const []const Value {
     const count = @typeInfo(@TypeOf(rows)).@"struct".field_names.len;
     const out = comptime blk: {
+        // Wide DBCs (Spell.dbc rows carry 200+ cells) exceed the default
+        // 1000-branch evaluation quota while unrolling these loops.
+        @setEvalBranchQuota(100_000);
         var result: [count][]const Value = undefined;
         for (rows, 0..) |row, index| result[index] = rowOf(row);
         break :blk result;
@@ -49,6 +52,7 @@ fn rowsOf(comptime rows: anytype) []const []const Value {
 fn rowOf(comptime row: anytype) []const Value {
     const count = @typeInfo(@TypeOf(row)).@"struct".field_names.len;
     const cells = comptime blk: {
+        @setEvalBranchQuota(100_000);
         var result: [count]Value = undefined;
         for (row, 0..) |cell, index| result[index] = valueOf(cell);
         break :blk result;

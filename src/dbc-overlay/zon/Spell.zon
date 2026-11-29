@@ -86,4 +86,458 @@
         0, // 79 EffectRealPointsPerLevel[2]
         9, // 80 EffectBasePoints[0] (base 4 -> 9)
     },
+
+// ---------------------------------------------------------------------------
+// Smoke Bomb (91000) - custom, see ai-doc/research/spell-visual-retroporting.md
+// ---------------------------------------------------------------------------
+//
+// 91000 is what a GM learns: an instant, self-centred area aura that marks
+// units within 8 yards for 5 sec (SPELL_EFFECT_APPLY_AREA_AURA_ENEMY +
+// SPELL_AURA_DUMMY). The marker is the whole mechanic - see SmokeBomb.cpp. It is
+// NO_AURA_CANCEL so it cannot be clicked off to escape the cloud. Effect 1
+// triggers 91001 on the caster.
+//
+// The marker is for enemies only: Smoke Bomb is an offensive ability, so the
+// area aura rides on Unit::_IsValidAttackTarget and the caster's team never gets
+// it (and never gets cut off by it). Note for testing: .gm on makes the tester
+// friendly to everybody, so a GM's cloud marks nobody - test with .gm off.
+//
+// The debuff is marked AURA_IS_DEBUFF so the client frames it red. Carrying the
+// aura is what "standing in the cloud" means, so the only rule the core adds is
+// "units in the same cloud can target each other, units in different clouds (or
+// none) cannot" plus breaking stealth - see src/game/Arenacraft/SmokeBomb.cpp,
+// keyed on these spell ids.
+//
+// 91001 is the rogue's own buff for as long as the cloud lasts. It exists because
+// a SpellVisual StateKit is rendered on *every* unit carrying the spell's aura:
+// putting the model on 91000 would draw a cloud on each marked enemy, so the
+// model lives on this second, caster-only spell. It is a plain positive aura, so
+// the rogue sees a green "Smoke Bomb" buff - which is also what makes him
+// untargetable from outside, since carrying this aura is what "inside" means.
+//
+// Cells are positional: cell N is field N of the record. A new record starts
+// zero-filled and only the leading cells listed here are written, so the rows
+// are listed in full up to StartRecoveryTime (206).
+//
+// Fields 131-133 (SpellVisual, SpellIconID) reference the rows added by
+// SpellVisual.zon, SpellVisualEffectName.zon, SpellVisualKit.zon and
+// SpellIcon.zon.
+    .{
+        91000, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        2214854672, // 4 Attributes (IS_ABILITY | DO_NOT_SHEATH | AURA_IS_DEBUFF | NO_AURA_CANCEL)
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex (instant)
+        60000, // 29 RecoveryTime (60 s cooldown)
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance (always procs)
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass (no weapon requirement)
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        129, // 71 Effect[0] (APPLY_AREA_AURA_ENEMY)
+        64, // 72 Effect[1] (TRIGGER_SPELL -> 91001)
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0] (aura amount unused)
+        -1, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CASTER)
+        1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        14, // 92 EffectRadiusIndex[0] (SpellRadius 14 = 8 yd)
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - the marker the core reads)
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        91001, // 117 EffectTriggerSpell[1] (visual anchor spell)
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        6360, // 131 SpellVisual[0] (SpellVisual 6360)
+        0, // 132 SpellVisual[1]
+        4401, // 133 SpellIconID (SpellIcon 4401)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Smoke Bomb", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Creates a cloud of thick smoke in an 8 yard radius for 5 sec. Units inside cannot target units outside it, and units outside cannot target them. Stealth is broken.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Inside the smoke: you cannot target units outside the cloud, and they cannot target you. Stealth is broken.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        133, // 205 StartRecoveryCategory (global cooldown)
+        1000, // 206 StartRecoveryTime
+    },
+    .{
+        91001, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        2147483664, // 4 Attributes (IS_ABILITY | NO_AURA_CANCEL) - a positive buff
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex (instant)
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] (APPLY_AURA)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CASTER)
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - carries the visual)
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        6360, // 131 SpellVisual[0] (SpellVisual 6360 (StateKit))
+        0, // 132 SpellVisual[1]
+        4401, // 133 SpellIconID (SpellIcon 4401)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Smoke Bomb", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        0, // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Enemies outside the cloud cannot target you.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+    },
 }

@@ -1,0 +1,52 @@
+// SpellVisual.dbc fields (3.3.5):
+//   0: ID
+//   1: PrecastKit            9:  MissilePathType         17-21: MissileFollowGround*
+//   2: CastKit              10:  MissileDestinationAtt   22: MissileMotion
+//   3: ImpactKit            11:  MissileSound            22: MissileTargetingKit
+//   4: StateKit             12:  AnimEventSoundID        23: InstantAreaKit
+//   5: StateDoneKit         13:  Flags                    24: ImpactAreaKit
+//   6: ChannelKit           14:  CasterImpactKit          25: PersistentAreaKit
+//   7: HasMissile           15:  TargetImpactKit          26-28: MissileCastOffset
+//   8: MissileModel         16:  MissileAttachment (-1)   29-31: MissileImpactOffset
+//
+// StateKit is the kit the client keeps on a unit for as long as it carries the
+// spell's aura - that is how a self-buff gets a persistent model. Spell 91001
+// (the aura anchor triggered by 91000) points here, so only the rogue carrying
+// that anchor ever renders the cloud, never the enemies carrying the marker
+// debuff from 91000.
+.{
+    .{
+        6360, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        6360, // 4 StateKit -> SpellVisualKit 6360
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
+        0, // 24 ImpactAreaKit
+        0, // 25 PersistentAreaKit
+        0.0, // 26 MissileCastOffset[0]
+        0.0, // 27 MissileCastOffset[1]
+        0.0, // 28 MissileCastOffset[2]
+        0.0, // 29 MissileImpactOffset[0]
+        0.0, // 30 MissileImpactOffset[1]
+        0.0, // 31 MissileImpactOffset[2]
+    },
+}

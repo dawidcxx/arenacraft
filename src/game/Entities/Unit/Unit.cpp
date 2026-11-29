@@ -53,6 +53,7 @@
 #include "Player.h"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
+#include "SmokeBomb.hpp"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -2692,6 +2693,10 @@ void Unit::AttackerStateUpdate(Unit* victim, WeaponAttackType attType /*= BASE_A
   }
 
   if (!victim->IsAlive())
+    return;
+
+  // Arenacraft: a swing that started before the cloud dropped still has to stop.
+  if (arenacraft::smokeBomb::separates(this, victim))
     return;
 
   if ((attType == BASE_ATTACK || attType == OFF_ATTACK) && !IsWithinLOSInMap(victim))
@@ -14274,6 +14279,11 @@ bool Unit::_IsValidAttackTarget(Unit const* target, SpellInfo const* bySpell, Wo
 
   // can't attack self
   if (this == target)
+    return false;
+
+  // Arenacraft: Smoke Bomb (see SmokeBomb.hpp) - carrying the cloud aura is what
+  // "inside" means, so units on opposite sides cannot target each other.
+  if (arenacraft::smokeBomb::separates(this, target))
     return false;
 
   // can't attack unattackable units or GMs

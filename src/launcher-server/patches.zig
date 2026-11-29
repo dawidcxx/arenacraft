@@ -21,16 +21,13 @@ const mpq = @import("mpq.zig");
 /// v2 = sector-based files with the hash table before the block table.
 pub const manifest_format = "# arenacraft-patch v2\n";
 
-/// DBCs offered to clients. Patch archives do not replace the client's whole
-/// DBC set, so every file that should be visible has to be listed here.
-///
-/// `Spell.dbc` is a ~47 MB input (it compresses to a few MB in the archive),
-/// so it is only shipped because `Spell.zon` needs it (Hunger For Blood damage
-/// override). Keep an entry here only while an overlay actually patches that
-/// DBC.
+/// DBCs offered to clients
 pub const dbc_files = [_][]const u8{
     "Spell.dbc",
     "SpellIcon.dbc",
+    "SpellVisual.dbc",
+    "SpellVisualEffectName.dbc",
+    "SpellVisualKit.dbc",
 };
 
 pub const Options = struct {

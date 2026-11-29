@@ -1,0 +1,25 @@
+// SpellVisualEffectName.dbc fields:
+//   0: ID (uint32)
+//   1: Name (string)
+//   2: FileName (string)
+//   3: AreaEffectSize (float)
+//   4: Scale (float)
+//   5: MinAllowedScale (float)
+//   6: MaxAllowedScale (float)
+//
+// ID 6360 is unused in 3.3.5 and is reused as the smoke-bomb id across this
+// table, SpellVisualKit and SpellVisual so the chain is easy to follow.
+// The .mdx path is the client's legacy spelling: it appends the real extension
+// when resolving the file, so `Spells\Rogue_Smokebomb_01.mdx` loads
+// `Spells\Rogue_Smokebomb_01.m2` shipped in patch-R.
+.{
+    .{
+        6360, // 0 Id
+        "Smoke Bomb", // 1 Name
+        "Spells\\Rogue_Smokebomb_01.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        1.0, // 4 Scale
+        0.01, // 5 MinAllowedScale
+        100.0, // 6 MaxAllowedScale
+    },
+}

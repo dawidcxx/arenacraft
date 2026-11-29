@@ -126,3 +126,23 @@ Requires `tar` and `zstd` (both in `nix develop`) plus a working `docker` CLI - 
 the podman `docker` shim both work. Volumes are unpacked through a throwaway container running
 the helper image (`docker.io/library/mysql:8.0` by default, `--helper-image` to change). Each
 archive is integrity-checked before any container is stopped or volume touched.
+
+## m2_downport
+
+Converts a Cataclysm/MoP M2 model (v265..v272, MD20) into a 3.3.5 one (v264) so a
+backported spell visual can ship in `patch-R`. It rewrites the version and
+`global_flags`, drops the 16-byte multi-texture tail from the Cata+ 492-byte
+particle records (padding the array so no other offset moves), clamps unknown
+emitter types and emits the stock 0x30-byte empty skin.
+
+```bash
+bun scripts/m2_downport "$HOME/Games/mop/.../Rogue_Smokebomb_01.M2" \
+  resources/Spells/Rogue_Smokebomb_01.m2 \
+  "$HOME/Games/mop/.../Rogue_Smokebomb_0100.skin" \
+  resources/Spells/Rogue_Smokebomb_0100.skin
+```
+
+It refuses chunked Legion+ (`MD21`) models and skins that carry geometry - those
+need M2Mod/MultiConverter. See
+[ai-doc/client-spell-porting](../ai-doc/client-spell-porting.md#custom-spell-models-backported-visuals)
+for the DBC side of the chain.

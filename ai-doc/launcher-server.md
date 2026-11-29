@@ -135,12 +135,13 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently `Spell.dbc` and
-`SpellIcon.dbc`). The whitelist only decides what is packed; it does not imply
-an overlay exists. `Spell.dbc` is a ~47 MB input (it compresses to a few MB in
-the archive) and is only shipped because `Spell.zon` patches it (Hunger For
-Blood); an entry should stay only while an overlay actually needs that DBC.
-Files are stored under `DBFilesClient\...`, which is
+directory (`dbc_files` in `patches.zig`; currently `Spell.dbc`,
+`SpellIcon.dbc`, `SpellVisual.dbc`, `SpellVisualEffectName.dbc` and
+`SpellVisualKit.dbc`). The whitelist only decides what is packed; it does not
+imply an overlay exists. `Spell.dbc` is a ~47 MB input (it compresses to a few
+MB in the archive) and is only shipped because `Spell.zon` patches it (Hunger
+For Blood, custom Smoke Bomb); an entry should stay only while an overlay
+actually needs that DBC. Files are stored under `DBFilesClient\...`, which is
 the path the 3.3.5a client uses (see `src/tools/map_extractor/System.cpp`). Add
 a name to the whitelist when the client should receive it; files not listed are
 ignored.

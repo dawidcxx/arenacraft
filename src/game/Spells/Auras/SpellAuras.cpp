@@ -26,6 +26,7 @@
 #include "Opcodes.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "SmokeBomb.hpp"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
@@ -617,6 +618,10 @@ void Aura::UpdateTargetMap(Unit* caster, bool apply)
   //       target, effMask
   std::map<Unit*, uint8> targets;
 
+  // Arenacraft: a Smoke Bomb's own scan is what hands the marker out, so the
+  // cloud rule must stand down for it (see SmokeBomb.hpp).
+  arenacraft::smokeBomb::MembershipScan const scan(GetId() == arenacraft::smokeBomb::DebuffSpellId);
+
   FillTargetMap(targets, caster);
 
   UnitList targetsToRemove;
@@ -731,7 +736,12 @@ void Aura::UpdateTargetMap(Unit* caster, bool apply)
                   itr->first->IsInWorld() ? itr->first->GetMap()->GetId() : uint32(-1));
         ABORT();
       }
-      itr->first->_CreateAuraApplication(this, itr->second);
+      // Arenacraft: joining a Smoke Bomb cloud drags the unit out of stealth.
+      // This is the moment a unit is added to the cloud - both at cast time and
+      // when it later walks in. Only enemies are marked, so allies are untouched.
+      if (itr->first->_CreateAuraApplication(this, itr->second) &&
+          GetId() == arenacraft::smokeBomb::DebuffSpellId)
+        arenacraft::smokeBomb::breakStealth(itr->first);
       ++itr;
     }
   }

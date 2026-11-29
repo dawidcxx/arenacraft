@@ -178,11 +178,114 @@ Things to check before assuming a DBC edit is enough:
 - The existing icon example: `src/dbc-overlay/zon/SpellIcon.zon` adds icon
   4400 pointing at `Interface\Icons\BTNpriest_spell_leapoffaith_a`, and the
   BLP lives under `resources/Interface/Icons/`.
-- Future custom animations/models: put the files under `resources/` at the
-  exact client path and reference them from the DBC overlay. For now spell work
-  stays DBC-only; no animation assets are needed.
+- Custom models/animations: put the files under `resources/` at the exact
+  client path and reference them from a DBC overlay - see
+  [Custom spell models](#custom-spell-models-backported-visuals).
 - A DBC change and any resource it references ship together: the launcher
   downloads and verifies both archives before installing either.
+
+## Custom spell models (backported visuals)
+
+A spell visual that does not exist in 3.3.5 needs four things: the model files
+in `patch-R`, and three DBC rows plus a `SpellVisual` id on the spell.
+
+### Asset layout
+
+```
+resources/Spells/Rogue_Smokebomb_01.m2       the model (M2 v264)
+resources/Spells/Rogue_Smokebomb_0100.skin   LOD 0 skin, `<name>00.skin`
+resources/Spells/<textures>.blp              every BLP the M2 references
+```
+
+`patch-R` mirrors the tree at the archive root, so the DBC path
+`Spells\Rogue_Smokebomb_01.mdx` resolves `resources/Spells/Rogue_Smokebomb_01.m2`.
+The client rewrites the `.mdx` extension itself; keep the legacy spelling in the
+DBC.
+
+Only ship textures 3.3.5 does not already have. Spell textures are shared -
+`SPELLS\T_VFX_FLARE05_A.BLP` exists in both clients with different contents, so
+overriding it from a MoP pull would silently change unrelated effects. Compare
+before shipping (`md5sum` of the extracted copies).
+
+### Downporting the M2
+
+`scripts/m2_downport <in.m2> <out.m2> [<in.skin> <out.skin>]` rewrites a
+Cataclysm/MoP model (v265..v272) as a 3.3.5 one (v264):
+
+- the headers are layout-identical across those versions, so only `version`
+  (0x04) and the post-3.3.5 `global_flags` bits (0x10) change;
+- Cata+ particle records are 492 bytes, 3.3.5 reads 476: the trailing 16 bytes
+  (multi-texture scroll) are dropped by inserting `16 * count` zero bytes after
+  the particle array and cutting 16 bytes from each record, which keeps every
+  other block at its original offset;
+- emitter types above 4 are clamped to 4, packed multi-texture ids are folded to
+  their first texture;
+- an empty skin (pure particle emitter, the usual shape of a spell visual) is
+  emitted as the stock 0x30-byte WotLK header.
+
+It refuses chunked Legion+ (`MD21`) models and skins that carry geometry; those
+need M2Mod/MultiConverter. The conversion is validated against
+`SPELLS\Kologarn_Arm_FadeIn.M2`, which ships in both clients: downporting the
+MoP copy reproduces Blizzard's 3.3.5 file (every u32 identical, offset fields
+shifted by the 16-byte padding trick).
+
+### DBC chain
+
+`SpellVisualEffectName` (model path) -> `SpellVisualKit` (effect slot) ->
+`SpellVisual` (stage) -> `Spell.dbc` fields 131-132. Two details that are easy
+to get wrong:
+
+- Kit effect slots hold `SpellVisualEffectName` ids directly, not
+  `SpellVisualKitModelAttach` ids. Attach rows only add a transform when the
+  model is bound to a unit's attachment point.
+- `StateKit` is rendered on **every unit carrying the spell's aura**. A spell
+  that also applies a debuff to enemies would therefore draw the model on each
+  of them. Put the visual on a separate self-only aura spell and trigger it from
+  the real spell.
+
+### Worked example: Smoke Bomb (91000)
+
+| Id | Table | Row |
+|----|-------|-----|
+| 6360 | `SpellVisualEffectName` | "Smoke Bomb" -> `Spells\Rogue_Smokebomb_01.mdx` |
+| 6360 | `SpellVisualKit` | `BaseEffect` (5) = 6360 |
+| 6360 | `SpellVisual` | `StateKit` (4) = 6360 |
+| 4401 | `SpellIcon` | `Interface\Icons\ability_rogue_smoke` |
+| 91000 | `Spell` | instant, 8 yd, 5 s: `Effect[0]=129` area aura enemy + `Aura[0]=4` marker debuff; `Effect[1]=64` triggers 91001 on the caster; cooldown 60 s |
+| 91001 | `Spell` | instant, 5 s self `Aura[0]=4` (dummy) positive buff that carries `SpellVisual` 6360 |
+
+`BaseEffect` is the slot stock buffs use for a persistent model on the unit
+(Ice Block, Divine Shield, Anti-Magic Shell), which is why the cloud follows the
+rogue. The enemy-side debuff is a pure marker and has no visual of its own.
+
+The debuff is `AURA_IS_DEBUFF`, so the client frames it red; 91001 is a plain
+positive buff, so the rogue sees a green "Smoke Bomb" for the cloud's lifetime -
+and that buff is what keeps him off-limits to anyone outside. Both need a
+`SpellIconID` or the aura frame shows the empty fallback.
+
+The rule needs no bookkeeping: **carrying the aura is being inside the cloud**.
+`src/game/Arenacraft/SmokeBomb.cpp` derives a cloud id from the aura's caster
+(`91000` for enemies, `91001` for the rogue), and two units may only target each
+other when those ids match - so two rogues' separate clouds do not open a
+corridor between them either. Hooks:
+
+- `Unit::_IsValidAttackTarget` - spells, including AoE target selection.
+- `Unit::AttackerStateUpdate` - a melee swing already in progress.
+- `Aura::UpdateTargetMap` - strips stealth from enemies the moment they join the
+  cloud (cast time and later entrants alike), and wraps the Smoke Bomb's own
+  target scan in `smokeBomb::MembershipScan`. That last bit matters: the area
+  aura picks its targets by asking `_IsValidAttackTarget`, which asks the cloud
+  rule, which asks whether the target already carries the marker - without the
+  guard the cloud would never hand the debuff to anybody.
+
+The marker is offensive: `APPLY_AREA_AURA_ENEMY` plus `_IsValidAttackTarget` mean
+only the caster's enemies are ever marked, so the caster's team is never cut off
+(`separates()` also lets anyone friendly to the cloud's owner through). Testing
+trap: `.gm on` switches the character's faction to friendly
+(`Player::SetGameMaster`), so a GM caster marks nobody - test with `.gm off`.
+
+Turning the spell into a Flare-style ground-targeted area would not change any of
+that; only `Effect[0]`/`ImplicitTargetA` would move.
 
 ## Local launcher test
 
