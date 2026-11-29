@@ -49,4 +49,29 @@
         0.0, // 30 MissileImpactOffset[1]
         0.0, // 31 MissileImpactOffset[2]
     },
+    // Stampeding Roar (spell 91002): Challenging Roar's roar cast animation
+    // (kit 812 = BattleRoar + the Challenging Roar sound), plus the two pieces
+    // MoP adds on top of it: a roar burst on impact (kit 6361) and the Sprint
+    // trail while the aura is up (kit 6362, StateKit = per buffed unit).
+    // Flags 0 keeps the impact burst caster-anchored instead of replaying it
+    // on every raid member the aura reaches.
+    .{
+        6363, // 0 Id
+        0, // 1 PrecastKit
+        812, // 2 CastKit -> BattleRoar (stock Challenging Roar)
+        6361, // 3 ImpactKit -> roar burst (HeadEffect 4729)
+        6362, // 4 StateKit -> Sprint trail (ChestEffect 1184)
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+    },
 }

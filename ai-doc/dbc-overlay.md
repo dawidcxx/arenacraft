@@ -22,9 +22,9 @@ mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 `SpellVisualKit.zon`, `SpellVisualEffectName.zon` and `SkillLineAbility.zon`
-exist (the three visual ones add the Smoke Bomb model chain; the last puts
-Stampeding Roar in the Druid Feral spellbook tab); all six DBCs are also
-whitelisted for `patch-D.mpq`.
+exist (the visual ones add the Smoke Bomb model chain and Stampeding Roar's
+roar burst/Sprint trail; the last puts Stampeding Roar in the Druid Feral
+spellbook tab); all six DBCs are also whitelisted for `patch-D.mpq`.
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
 `TextureFilename: string`) currently adds icon ID 4400:

@@ -546,8 +546,10 @@
     // reaches the caster's party/raid). The second effect is a SCRIPT_EFFECT
     // that walks the same 10 yd area and strips roots/snares once at cast time
     // (Spell::EffectScriptEffect in the core) - no immunity, no per-tick work.
-    // SpellVisual 748 is Challenging Roar's bear roar animation/sound, which is
-    // already in the 3.3.5 client; only the icon had to be added.
+    // The roar uses Challenging Roar's stock cast kit 812 (BattleRoar animation
+    // + roar sound), wrapped in our own SpellVisual 6363 so the same visual can
+    // also carry the cast roar burst and the per-buff Sprint trail without
+    // touching Challenging Roar (5209).
     // Description[0] stays the full cast description; ToolTip[0] is the aura
     // description, so the buff every raid member carries only says what the
     // aura actually does instead of repeating the cast text.
@@ -684,7 +686,7 @@
         0, // 128 EffectSpellClassMask[6]
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
-        748, // 131 SpellVisual 748 (Challenging Roar: bear roar anim + sound)
+        6363, // 131 SpellVisual 6363 (roar cast + impact burst + Sprint trail)
         0, // 132 SpellVisual[1]
         4402, // 133 SpellIcon 4402
         0, // 134 ActiveIconID

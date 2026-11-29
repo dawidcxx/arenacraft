@@ -15,7 +15,7 @@ Two real backports from this repo:
 
 | Backport | New assets | Actual work |
 |---|---|---|
-| **Stampeding Roar** (MoP 106898 -> 91002) | none; stock `SpellVisual 748` (Challenging Roar) | icon + `Spell` row + `SkillLineAbility` row (Feral tab) + one `case` for the snare break |
+| **Stampeding Roar** (MoP 106898 -> 91002) | none; stock Challenging Roar cast kit, Savage Roar impact, Dash/Sprint trail | icon + `Spell` row + `SkillLineAbility` row (Feral tab) + `SpellVisual` chain + one `case` for the snare break |
 | **Smoke Bomb** (MoP) | new M2 + skin + texture + icon | M2 downport + `SpellVisual` chain + two `Spell` rows + core aura rule |
 
 Default to the first row. The second is the exception, not the template.

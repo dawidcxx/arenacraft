@@ -46,4 +46,60 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
+    // Stampeding Roar (spell 91002) cast impact: a roar burst from the bear's
+    // head. Effect 4729 is Savage Roar's own "Savage Roar Impact Head"
+    // (spells\endlessrage_impact_head.mdx), the closest stock roar visual; the
+    // MoP original (Druid_Stampeding_Roar_01) has real mesh geometry, which
+    // scripts/m2_downport does not convert. The cast kit (812) still provides
+    // the BattleRoar animation + Challenging Roar sound, so no extra sound here.
+    .{
+        6361, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        4729, // 3 HeadEffect -> Savage Roar impact roar
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        0, // 15 SoundID (the cast kit already roars)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+    // Stampeding Roar buff state: the Sprint trail. This is the exact model
+    // MoP uses (Sprint_Impact_Chest.mdx); in 3.3.5 it is effect 1184, the
+    // ChestEffect of Dash's StateKit (2111). StateKit renders on every unit
+    // carrying the aura, so all buffed party members trail while they move.
+    .{
+        6362, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        1184, // 4 ChestEffect -> Dash/Sprint trail
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
 }

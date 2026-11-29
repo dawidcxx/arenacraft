@@ -333,6 +333,13 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
 6. **Empty skins are normal.** Stock 3.3.5 particle-only models ship a 48-byte all-zero
    `SKIN` with `0x15` in the last header word; some are even 0 bytes. A downported
    emitter needs no skin translation.
+7. **The MoP Stampeding Roar model is not particle-only.** `Druid_Stampeding_Roar_01.m2`
+   has 4 emitters *and* a 33-vertex / 60-triangle / 6-submesh mesh (848-byte `SKIN`
+   with 6 batches), so `m2_downport` refuses it — geometry skins are out of scope.
+   91002 uses stock 3.3.5 visuals instead: Challenging Roar's cast kit 812
+   (BattleRoar), Savage Roar's roar burst (`SpellVisualEffectName` 4729,
+   `spells\endlessrage_impact_head.mdx`) as the impact kit, and Sprint/Dash's
+   `Spells\Sprint_Impact_Chest.mdx` (effect 1184) as the buff `StateKit` trail.
 
 Still open:
 
@@ -340,7 +347,7 @@ Still open:
 2. Verify the Legion index-only (0.85 GB) partial-CASC read before committing to 74 GB.
 3. Decide: fork MultiConverter (unlicensed, C#, Windows GUI) vs. build on wowlib (MIT,
    scriptable) for models with real geometry — the in-repo tool deliberately handles
-   only pure particle emitters.
+   only pure particle emitters (see Stampeding Roar above).
 4. Multi-texture particles (flags 0x10000000) and ribbons still need manual work; the
    Smoke Bomb model uses neither.
 5. Confirm in-game look/scale: the model's 4 emitters use `T_VFX_FLARE05_A`,
