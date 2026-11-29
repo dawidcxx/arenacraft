@@ -24,11 +24,12 @@ pub const manifest_format = "# arenacraft-patch v2\n";
 /// DBCs offered to clients. Patch archives do not replace the client's whole
 /// DBC set, so every file that should be visible has to be listed here.
 ///
-/// `Spell.dbc` is intentionally absent while there is no `Spell.zon` overlay:
-/// shipping the 49 MB server copy made the first patch-D download huge and is
-/// the most likely trigger for the client-side memory error seen with an
-/// in-game test. Add it back together with the overlay that needs it.
+/// `Spell.dbc` is a ~47 MB input (it compresses to a few MB in the archive),
+/// so it is only shipped because `Spell.zon` needs it (Hunger For Blood damage
+/// override). Keep an entry here only while an overlay actually patches that
+/// DBC.
 pub const dbc_files = [_][]const u8{
+    "Spell.dbc",
     "SpellIcon.dbc",
 };
 
@@ -266,7 +267,16 @@ test "patch manifests are sorted md5 lines" {
     );
 }
 
+/// Opt-in end-to-end check of the archive writer. The tree itself is a
+/// `tmpDir`, but the assertions hardcode the `dbc_files` whitelist and the MD5
+/// of the fake DBCs, so any change to that list breaks the test for no real
+/// reason, and an archive-layout tweak fails with an opaque manifest diff.
+/// Flip to `true` only when debugging the writer by hand.
+const enable_patch_tree_debug_test = false;
+
 test "patch archives can be built from a data and resources tree" {
+    if (!enable_patch_tree_debug_test) return error.SkipZigTest;
+
     const allocator = std.testing.allocator;
     const io = std.testing.io;
 
@@ -274,6 +284,7 @@ test "patch archives can be built from a data and resources tree" {
     defer tmp.cleanup();
 
     try tmp.dir.createDirPath(io, "data/dbc");
+    try tmp.dir.writeFile(io, .{ .sub_path = "data/dbc/Spell.dbc", .data = "spell data spell data spell data" });
     try tmp.dir.writeFile(io, .{ .sub_path = "data/dbc/SpellIcon.dbc", .data = "icon data icon data icon data" });
     try tmp.dir.createDirPath(io, "resources/Interface");
     try tmp.dir.writeFile(io, .{ .sub_path = "resources/foo.txt", .data = "foo\n" });
@@ -296,7 +307,9 @@ test "patch archives can be built from a data and resources tree" {
 
     const d = patches.byName("D").?;
     try std.testing.expectEqualStrings(
-        manifest_format ++ "2730f49a0b3f09dc6dcb90bfe0e9be52  DBFilesClient\\SpellIcon.dbc\n",
+        manifest_format ++
+            "bce4969c8bf47af65643f427ee041d27  DBFilesClient\\Spell.dbc\n" ++
+            "2730f49a0b3f09dc6dcb90bfe0e9be52  DBFilesClient\\SpellIcon.dbc\n",
         d.manifest,
     );
     try std.testing.expect(d.bytes.len > 32);

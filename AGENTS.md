@@ -131,6 +131,9 @@ patch the code path instead when the rule is ours.
 - Custom player lifecycle (login/level-80 flow): write plain core code in
   `src/game/`.
 - Spell fixes:
+  - **client-visible spell data + launcher delivery** → start with
+    `ai-doc/client-spell-porting.md` (dbc-overlay → patch-D whitelist →
+    launcher flow, Spell.dbc field map, verification)
   - runtime DBC-level corrections → `src/game/Spells/SpellInfoCorrections.cpp`
     (`ApplySpellFix(...)`); our server-side balance one-liners there are tracked
     in `ai-doc/server_side_balance.md`

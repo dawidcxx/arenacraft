@@ -1,0 +1,89 @@
+.{
+    .{
+        // 63848 Hunger For Blood (the buff triggered by 51662).
+        // EffectBasePoints[0] goes 4 -> 9. Percent effects encode as
+        // basePoints + 1, so the damage bonus is 10% (was 5%). The client
+        // tooltip reads $s1 from this record, so client and server agree.
+        63848, // 0 Id
+        0, // 1 Category
+        9, // 2 Dispel
+        31, // 3 Mechanic
+        327696, // 4 Attributes
+        32, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances (ShapeshiftMask)
+        0, // 13 unk_320_2
+        0, // 14 StancesNot (ShapeshiftExclude)
+        0, // 15 unk_320_3
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        3, // 40 DurationIndex
+        3, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        9, // 80 EffectBasePoints[0] (base 4 -> 9)
+    },
+}

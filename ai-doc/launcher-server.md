@@ -135,13 +135,14 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently only `SpellIcon.dbc`). The
-whitelist only decides what is packed; it does not imply an overlay exists.
-`Spell.dbc` stays out until a `Spell.zon` overlay needs it: shipping the 49 MB
-server copy for no reason made first-download needlessly large. Files are
-stored under `DBFilesClient\...`, which is the path
-the 3.3.5a client uses (see `src/tools/map_extractor/System.cpp`). Add a name
-to the whitelist when the client should receive it; files not listed are
+directory (`dbc_files` in `patches.zig`; currently `Spell.dbc` and
+`SpellIcon.dbc`). The whitelist only decides what is packed; it does not imply
+an overlay exists. `Spell.dbc` is a ~47 MB input (it compresses to a few MB in
+the archive) and is only shipped because `Spell.zon` patches it (Hunger For
+Blood); an entry should stay only while an overlay actually needs that DBC.
+Files are stored under `DBFilesClient\...`, which is
+the path the 3.3.5a client uses (see `src/tools/map_extractor/System.cpp`). Add
+a name to the whitelist when the client should receive it; files not listed are
 ignored.
 
 The DBCs are packed as they are on disk. To apply the repository's server-hosted
@@ -204,9 +205,9 @@ launcher transport is not a trust boundary.
 * duplicate archive paths (after case-insensitive MPQ hashing) are rejected.
 
 Verified against StormLib (`nixpkgs#stormlib`): a generated `patch-D.mpq` opens
-and extracts `DBFilesClient\SpellIcon.dbc` byte-for-byte identical to the input,
-and the 3.3.5 client accepts the archive (it reaches graphics init instead of
-the `MemoryStorm` allocation failure).
+and extracts `DBFilesClient\Spell.dbc` / `SpellIcon.dbc` byte-for-byte identical
+to the input, and the 3.3.5 client accepts the archive (it reaches graphics init
+instead of the `MemoryStorm` allocation failure).
 
 ### Configuration
 

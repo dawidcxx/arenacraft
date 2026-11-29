@@ -4,6 +4,8 @@
 overrides into the `.dbc` files under `target_directory`. It is the tool behind
 "hostable DBC edits": patch the DBCs, then let `ac launcher-server` pack them
 into `patch-D.mpq` (see [launcher-server](launcher-server.md#patch-archives)).
+For the end-to-end spell workflow, start at
+[client-spell-porting](client-spell-porting.md).
 
 Source: `src/dbc-overlay/`. The Zig side (`dbc.zig`, `overlays.zig`,
 `apply.zig`, `main.zig`) does the work; `Cli.cpp` only parses the target
@@ -18,8 +20,8 @@ that does not exist in the target directory fails with an error (a case-only
 mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 `spellicon.dbc`; rename the overlay to `SpellIcon.zon`"). Only the `.dbc` files
 named by a non-empty overlay are touched; other files in the target directory
-are left alone. Today the only overlay is `SpellIcon.zon`; `Spell.dbc` is
-whitelisted for `patch-D.mpq` but has no overlay.
+are left alone. Today `SpellIcon.zon` and `Spell.zon` exist; both DBCs are also
+whitelisted for `patch-D.mpq`.
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
 `TextureFilename: string`) currently adds icon ID 4400:
@@ -29,6 +31,12 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
     .{ 4400, "Interface\\Icons\\BTNpriest_spell_leapoffaith_a" },
 }
 ```
+
+`src/dbc-overlay/zon/Spell.zon` overrides record 63848 ("Hunger For Blood"):
+`EffectBasePoints[0]` (field 80) changes from 4 to 9. Percent effects encode
+as base points + 1, so the buff goes from 5% to 10% damage. Because only a
+leading prefix is written, changing field 80 means reproducing fields 0-79;
+fields 81+ keep the base DBC values.
 
 DBC fields are positional, so cell `N` maps to field `N`. Cell types are
 inferred from the literal:
