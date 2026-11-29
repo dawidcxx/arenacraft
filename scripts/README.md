@@ -62,6 +62,32 @@ build, same ids as 3.3.5) and spell names/icons from Wowhead's tooltip API:
 ```bash
 bun scripts/gen_armory_data --wago 3.4.3.54261
 ```
+## sync_data_and_resources
+
+Publishes the local `data/` and `resources/` working trees to the PTR host and
+restarts the launcher container. The PTR containers mount those trees read-only
+(`~/ptr/data` -> `AC_DATA_DIR`, `~/ptr/resources` -> `AC_RESOURCES_DIR`), and
+`ac launcher-server` packs `patch-D`/`patch-R` once at startup, so the restart is
+what makes a DBC or resource change reach clients.
+
+```bash
+./scripts/sync_data_and_resources
+```
+
+It takes no options and always does the same three things:
+
+1. runs `ac dbc-overlay data/dbc`, so `src/dbc-overlay/zon/*.zon` is reflected
+   in the uploaded DBCs regardless of local state;
+2. rsyncs `data/` and `resources/` to `~/ptr/` on
+   `arenacraft@logon.arenacraft.fun` (`data/sql` is excluded: the image carries
+   its own migrations and the PTR mount has no `sql` tree);
+3. restarts `podman-arenacraft-launcher` via `sudo`.
+
+rsync runs with `--checksum`, so unchanged files are not rewritten under the
+running server, and it is additive (nothing is deleted). The restart needs the
+`NOPASSWD` rule for that unit in `arenacraft-infra`
+(`hosts/netcupbox/arenacraft/default.nix`).
+
 ## restore_local_backup
 
 Loads a production volume bundle (the `.tar` written by the server-side

@@ -241,6 +241,11 @@ AC_DATA_DIR="$PWD/data" \
   ./zig-out/bin/ac launcher-server --root ./launcher-files
 ```
 
+The PTR deployment mounts these two trees from `~/ptr` on the host; after a
+local DBC/resource change, `./scripts/sync_data_and_resources` re-applies the
+overlays, rsyncs both trees there and restarts the launcher container so it
+rebuilds the archives (see `scripts/README.md`).
+
 `ping` and `echo`:
 
 ```sh
