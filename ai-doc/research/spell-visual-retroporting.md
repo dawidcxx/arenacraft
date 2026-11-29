@@ -1,7 +1,10 @@
 # Backporting future-expansion spell visuals to 3.3.5 — tools, pipeline, sources
 
-Status: **research** (2026-11-29). Nothing implemented in the core yet; this is the
-persisted map of what exists, what works, and where the sharp edges are.
+Status: **research** (2026-11-29). For the short path, start with
+[spell-backport-playbook.md](../spell-backport-playbook.md) and
+[client-spell-porting.md](../client-spell-porting.md); that pipeline is
+implemented (Smoke Bomb, Stampeding Roar). This file is the deep reference for
+the cases that actually need a new M2/model.
 
 Goal: take a spell effect that only exists in Cata/MoP/WoD/Legion and make it play
 on our 3.3.5 realm: (a) a client asset bundle the WotLK client can load,

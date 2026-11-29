@@ -135,6 +135,9 @@ patch the code path instead when the rule is ours.
 - Custom player lifecycle (login/level-80 flow): write plain core code in
   `src/game/`.
 - Spell fixes:
+  - **backporting a spell from a later expansion** → start with
+    `ai-doc/spell-backport-playbook.md` (most need only an icon + `Spell` row;
+    reuse stock `SpellVisual`s, convert an M2 only if nothing matches)
   - **client-visible spell data + launcher delivery** → start with
     `ai-doc/client-spell-porting.md` (dbc-overlay → patch-D whitelist →
     launcher flow, Spell.dbc field map, verification)

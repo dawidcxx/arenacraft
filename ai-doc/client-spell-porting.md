@@ -4,6 +4,11 @@ How to change a 3.3.5 spell **on both the server and the client** and ship the
 client half through the launcher. Read this first; the deep details live in
 [dbc-overlay](dbc-overlay.md) and [launcher-server](launcher-server.md).
 
+> **Backporting a spell from a later expansion?** Start with
+> [spell-backport-playbook.md](spell-backport-playbook.md). This file is the
+> field-by-field reference; the playbook is the short path (and says when *not*
+> to convert a model).
+
 ## TL;DR recipe
 
 1. Find the DBC record that owns the value (not necessarily the spell the
