@@ -50,8 +50,9 @@ The launcher's backend address (the server behind patch/manifest/file
 downloads) is a build-time constant, not a runtime setting. `build.zig` exposes
 `-Dbackend=host[:port]`:
 
-- default: `localhost:5815`, so a plain `zig build launcher` is a development
-  build;
+- default: `127.0.0.1:5815`, so a plain `zig build launcher` is a development
+  build. It is a literal instead of `localhost` on purpose: a DNS/hosts lookup
+  is one more thing that can fail in a local build;
 - CI and release workflows: `-Dbackend=logon.arenacraft.fun:5815`, so a shipped
   launcher always points at production.
 
@@ -88,6 +89,27 @@ All calls open one connection, block, and therefore belong on a worker
 (`io.concurrent`/`io.async`); post results back to the GUI thread (see I/O
 below), never run them on the message loop.
 
+## Logging
+
+`std_options` in `main.zig` routes `std.log` through `log.zig`, which writes each
+line to stderr and to `Arenacraft-launcher.log` in the game folder, truncated
+once per start (`log.open` runs as soon as the install directory is known;
+failure to create the file is not fatal). Debug level stays enabled in release
+builds: the GUI subsystem PE has no console, so that file is the only thing a
+player can send back.
+
+Worth knowing when reading a report:
+
+- startup logs the baked-in backend (`host:port`), install directory and active
+  realm, plus the patch gate decision (`syncPatchState`);
+- `client.zig` logs the connect target, every request/response id, the raw
+  header when parsing fails, and the fetched manifest (size, line count, first
+  lines);
+- `patcher.zig` logs why a local archive counts as stale: unreadable (with the
+  error name) or a manifest mismatch with both lengths and first lines;
+- a post-download `ManifestMismatch` in `home_view.zig` logs both manifests'
+  sizes, first lines and first differing byte offset.
+
 ## Asset updates
 
 Launching on the built-in backend realm first brings the local patch set up to
@@ -96,10 +118,9 @@ backend.
 
 - **Realm gate**: compare `realms.activeHost()` with `app.backend.host`
   case-insensitively. The realmlist has no port, so the port is ignored. Any
-  other host (including an IP alias of the same server) is a foreign realm.
-  A development build therefore needs `localhost` in its realm list to exercise
-  updates, because its backend is `localhost:5815` rather than the production
-  logon host.
+  other host is a foreign realm. A development build therefore needs its
+  backend address (`127.0.0.1` by default) in the realm list to exercise
+  updates, because the production logon host is a different realm.
 - **Version check**: the local archive's embedded `patch-X.sum.txt` is read
   with `mpq.zig` and compared with the server's `get_manifest` body. This is
   O(manifest), not O(archive), so a multi-GB patch costs the same as today's
@@ -435,7 +456,7 @@ and `Data\common.MPQ`. The MSI build only runs on the Windows runner.
 - Build with ReleaseSafe: the launcher has no performance-critical path, and
   safety checks make a bad build fail loudly instead of silently.
 - Pass `-Dbackend=logon.arenacraft.fun:5815`: the release artifact must target
-  production, while the build.zig default stays on localhost for development.
+  production, while the build.zig default stays on `127.0.0.1` for development.
 - Run the workflow on the tag ref
   (`gh workflow run launcher-release.yml --ref launcher-x.y.z -f tag=launcher-x.y.z`).
   The provenance attestation records `github.ref`; running on a branch makes

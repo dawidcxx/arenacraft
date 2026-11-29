@@ -185,6 +185,11 @@ pub const App = struct {
     /// after showing the reason when the rename fails.
     pub fn syncPatchState(self: *App) bool {
         const enabled = patcher.isBackendRealm(self.realms.activeHost(), backend.host);
+        std.log.info("patch state: {s} (realm {s}, backend {s})", .{
+            if (enabled) "enabled" else "disabled",
+            self.realms.activeHost(),
+            backend.host,
+        });
         const dir = self.openDataDir() catch |err| {
             patchStateError(err);
             return false;

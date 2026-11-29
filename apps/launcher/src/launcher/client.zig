@@ -122,7 +122,9 @@ pub const Client = struct {
         var body: std.Io.Writer.Allocating = .init(self.allocator);
         errdefer body.deinit();
         try readBody(&reader.interface, response, &body.writer, null);
-        return body.toOwnedSlice();
+        const text = try body.toOwnedSlice();
+        logManifest(patch, text);
+        return text;
     }
 
     /// Fetch and parse the current manifest for `patch`.
@@ -173,16 +175,39 @@ pub const Client = struct {
         );
         try readBody(&reader.interface, response, out, progress);
         try out.flush();
+        std.log.info("downloaded {s} patch: {d} bytes", .{ patch.wireName(), response.body_len });
     }
 
     fn connect(self: Client) !std.Io.net.Stream {
+        std.log.debug("connecting to launcher backend {s}:{d}", .{ self.backend.host, self.backend.port });
+
         if (std.Io.net.IpAddress.parse(self.backend.host, self.backend.port)) |address| {
-            return address.connect(self.io, .{ .mode = .stream });
+            return address.connect(self.io, .{ .mode = .stream }) catch |err| {
+                std.log.err("cannot connect to {s}:{d} ({s})", .{
+                    self.backend.host,
+                    self.backend.port,
+                    @errorName(err),
+                });
+                return err;
+            };
         } else |_| {}
 
-        std.Io.net.HostName.validate(self.backend.host) catch return error.InvalidHost;
+        std.Io.net.HostName.validate(self.backend.host) catch |err| {
+            std.log.err("backend host '{s}' is not a valid host name ({s})", .{
+                self.backend.host,
+                @errorName(err),
+            });
+            return error.InvalidHost;
+        };
         const host: std.Io.net.HostName = .{ .bytes = self.backend.host };
-        return std.Io.net.HostName.connect(host, self.io, self.backend.port, .{ .mode = .stream });
+        return std.Io.net.HostName.connect(host, self.io, self.backend.port, .{ .mode = .stream }) catch |err| {
+            std.log.err("cannot resolve/connect to {s}:{d} ({s})", .{
+                self.backend.host,
+                self.backend.port,
+                @errorName(err),
+            });
+            return err;
+        };
     }
 };
 
@@ -210,37 +235,76 @@ fn exchange(
     try stringify.endObject();
     try writer.writeByte('\n');
     try writer.flush();
+    std.log.debug("-> {s} {s} (id {d})", .{ cmd, patch.wireName(), id });
 
     const line = reader.takeDelimiter('\n') catch |err| switch (err) {
-        error.StreamTooLong => return error.ResponseTooLarge,
-        error.ReadFailed => return error.ReadFailed,
-    } orelse return error.ConnectionClosed;
+        error.StreamTooLong => {
+            std.log.err("{s}: response header exceeds {d} bytes", .{ cmd, max_header_len });
+            return error.ResponseTooLarge;
+        },
+        error.ReadFailed => {
+            std.log.err("{s}: read failed while waiting for the response header", .{cmd});
+            return error.ReadFailed;
+        },
+    } orelse {
+        std.log.err("{s}: connection closed before a response header arrived", .{cmd});
+        return error.ConnectionClosed;
+    };
     const trimmed = std.mem.trimEnd(u8, line, "\r");
-    if (trimmed.len == 0) return error.MalformedResponse;
+    if (trimmed.len == 0) {
+        std.log.err("{s}: backend sent an empty response line", .{cmd});
+        return error.MalformedResponse;
+    }
 
     const header = std.json.parseFromSliceLeaky(Header, arena, trimmed, .{
         .allocate = .alloc_always,
         .ignore_unknown_fields = true,
     }) catch |err| switch (err) {
         error.OutOfMemory => return error.OutOfMemory,
-        else => return error.MalformedResponse,
+        else => {
+            std.log.err("{s}: cannot parse the response header ({s}): {s}", .{
+                cmd,
+                @errorName(err),
+                head(trimmed),
+            });
+            return error.MalformedResponse;
+        },
     };
 
-    if (header.id != id) return error.MalformedResponse;
-    if (!std.ascii.eqlIgnoreCase(header.cmd, cmd)) return error.MalformedResponse;
+    if (header.id != id) {
+        std.log.err("{s}: response id {d} does not match request id {d}", .{ cmd, header.id, id });
+        return error.MalformedResponse;
+    }
+    if (!std.ascii.eqlIgnoreCase(header.cmd, cmd)) {
+        std.log.err("{s}: response cmd '{s}' does not match the request", .{ cmd, header.cmd });
+        return error.MalformedResponse;
+    }
 
     if (!header.ok) {
         if (header.@"error") |failure| {
-            std.log.warn(
-                "launcher backend: {s} failed ({s}): {s}",
-                .{ cmd, failure.code, failure.message },
-            );
+            std.log.err("launcher backend: {s} failed ({s}): {s}", .{ cmd, failure.code, failure.message });
+        } else {
+            std.log.err("launcher backend: {s} failed without an error payload", .{cmd});
         }
         return error.BackendError;
     }
 
-    if (header.payload.size != header.body_len) return error.MalformedResponse;
+    if (header.payload.size != header.body_len) {
+        std.log.err("{s}: payload.size {d} does not match body_len {d}", .{
+            cmd,
+            header.payload.size,
+            header.body_len,
+        });
+        return error.MalformedResponse;
+    }
+
+    std.log.debug("<- {s} {s} ok, body {d} bytes", .{ cmd, patch.wireName(), header.body_len });
     return .{ .body_len = header.body_len };
+}
+
+/// First `max` bytes of a wire line, for error messages.
+fn head(line: []const u8) []const u8 {
+    return line[0..@min(line.len, 256)];
 }
 
 const max_header_len = 16 * 1024;
@@ -270,6 +334,24 @@ const Header = struct {
 const Response = struct {
     body_len: u64,
 };
+
+/// Record what the server claims the current archives are, so a "manifest
+/// mismatch" can be compared against what was actually downloaded.
+fn logManifest(patch: Patch, text: []const u8) void {
+    std.log.info("manifest {s}: {d} bytes", .{ patch.wireName(), text.len });
+
+    var lines = std.mem.splitScalar(u8, text, '\n');
+    var count: usize = 0;
+    while (lines.next()) |raw| {
+        if (raw.len == 0) continue;
+        count += 1;
+        if (count <= 8) std.log.debug(
+            "  {s} | {s}",
+            .{ patch.wireName(), std.mem.trimEnd(u8, raw, "\r") },
+        );
+    }
+    std.log.info("manifest {s}: {d} lines", .{ patch.wireName(), count });
+}
 
 fn readBody(
     reader: *std.Io.Reader,

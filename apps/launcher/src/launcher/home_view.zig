@@ -13,6 +13,7 @@ const gui = @import("gui");
 const app_mod = @import("app.zig");
 const client = @import("client.zig");
 const game = @import("game.zig");
+const log = @import("log.zig");
 const mpq = @import("mpq.zig");
 const patcher = @import("patcher.zig");
 
@@ -110,9 +111,16 @@ fn onLaunch(app: *App) void {
     // here even if the player never opened the switcher.
     if (!app.writeRealms()) return;
 
+    std.log.info("launch requested: realm {s}, backend {s}:{d}", .{
+        app.realms.activeHost(),
+        app_mod.backend.host,
+        app_mod.backend.port,
+    });
+
     if (!patcher.isBackendRealm(app.realms.activeHost(), app_mod.backend.host)) {
         // Foreign realm: never contact our backend and make sure the client
         // cannot load Arenacraft's custom DBCs/assets.
+        std.log.info("realm is not this launcher's backend; skipping the asset update", .{});
         if (!app.syncPatchState()) return;
         launchNow(app);
         return;
@@ -169,6 +177,7 @@ fn runUpdate(app: *App) std.Io.Cancelable!void {
     defer dir.close(io);
 
     patcher.cleanupTemps(io, dir);
+    std.log.info("update check: data dir {s}/Data", .{app.install_dir});
 
     const expected_d = app.backend_client.fetchManifestText(.d) catch |err| {
         if (err == error.Canceled) return error.Canceled;
@@ -192,6 +201,10 @@ fn runUpdate(app: *App) std.Io.Cancelable!void {
             finishFailure(app, .check_local, patch, err);
             return;
         };
+        std.log.info("update check: {s} is {s}", .{
+            patcher.displayName(patch),
+            if (candidates[index] == null) "missing or stale" else "up to date",
+        });
     }
 
     const stale = staleCount(candidates);
@@ -200,6 +213,7 @@ fn runUpdate(app: *App) std.Io.Cancelable!void {
         finishSuccess(app);
         return;
     }
+    std.log.info("update check: {d} of {d} archives need a download", .{ stale, patcher.patches.len });
 
     var committed = false;
     defer if (!committed) patcher.cleanupTemps(io, dir);
@@ -301,7 +315,37 @@ fn downloadOne(
     );
     defer allocator.free(actual);
 
-    if (!std.mem.eql(u8, actual, expected_manifest)) return error.ManifestMismatch;
+    if (!std.mem.eql(u8, actual, expected_manifest)) {
+        std.log.err("patch {s}: downloaded archive does not embed the manifest the server reported", .{
+            patcher.displayName(patch),
+        });
+        std.log.err("  downloaded {s}: {d} bytes, starts '{s}'", .{
+            patcher.manifestName(patch),
+            actual.len,
+            patcher.firstLine(actual),
+        });
+        std.log.err("  server {s}: {d} bytes, starts '{s}'", .{
+            patcher.manifestName(patch),
+            expected_manifest.len,
+            patcher.firstLine(expected_manifest),
+        });
+        if (firstDifference(actual, expected_manifest)) |offset| {
+            std.log.err("  first difference at byte {d}", .{offset});
+        }
+        return error.ManifestMismatch;
+    }
+
+    std.log.info("patch {s}: downloaded archive verified", .{patcher.displayName(patch)});
+}
+
+/// Byte offset of the first difference between two manifests, or null when one
+/// is a prefix of the other (the lengths are logged separately).
+fn firstDifference(a: []const u8, b: []const u8) ?usize {
+    const common = @min(a.len, b.len);
+    for (a[0..common], b[0..common], 0..) |x, y, index| {
+        if (x != y) return index;
+    }
+    return null;
 }
 
 fn activateCandidates(
@@ -393,6 +437,11 @@ fn finishSuccess(app: *App) void {
 }
 
 fn finishFailure(app: *App, stage: app_mod.UpdateStage, patch: ?client.Patch, err: anyerror) void {
+    std.log.err("update failed while {s} ({s}): {s}", .{
+        @tagName(stage),
+        if (patch) |p| patcher.displayName(p) else "patch set",
+        @errorName(err),
+    });
     app.finishUpdate(.{ .stage = stage, .patch = patch, .err = err });
     app.window.dispatcher().post(.bind(app, onUpdateFinished)) catch {};
 }
@@ -430,14 +479,15 @@ fn showUpdateFailure(failure: app_mod.UpdateFailure) void {
         else => "The launcher could not update the Arenacraft assets.",
     };
 
-    var buffer: [1024]u8 = undefined;
+    var buffer: [1536]u8 = undefined;
     const patch = if (failure.patch) |p| patcher.displayName(p) else "the patch set";
     const text = std.fmt.bufPrint(
         &buffer,
         "Arenacraft could not update its game assets.\n\n" ++
             "While {s} ({s}).\n\n{s}\n\n({s})\n\n" ++
+            "Details were written to {s} next to the game.\n\n" ++
             "The game was not started. You can retry, or switch to another realm.",
-        .{ stage, patch, hint, @errorName(failure.err) },
+        .{ stage, patch, hint, @errorName(failure.err), log.file_name },
     ) catch "Arenacraft could not update its game assets.\n\nYou can retry, or switch to another realm.";
     app_mod.alert(.critical, "{s}", .{text});
 }

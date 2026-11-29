@@ -41,8 +41,8 @@ pub fn build(b: *std.Build) !void {
     const backend = b.option(
         []const u8,
         "backend",
-        "Launcher backend host[:port] (default: localhost:5815)",
-    ) orelse "localhost:5815";
+        "Launcher backend host[:port] (default: 127.0.0.1:5815)",
+    ) orelse "127.0.0.1:5815";
 
     try addLib(b, target, optimize);
     try addClay(b, target, optimize);

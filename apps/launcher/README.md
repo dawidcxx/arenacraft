@@ -23,7 +23,7 @@ The launcher reaches the Arenacraft backend for patches and launcher files, and
 the backend address is fixed when the executable is built:
 
 ```sh
-zig build launcher -Dbackend=localhost:5815          # default
+zig build launcher -Dbackend=127.0.0.1:5815          # default
 zig build launcher -Dbackend=logon.arenacraft.fun:5815
 ```
 
@@ -33,7 +33,9 @@ Unquoted, PowerShell splits it at the first dot into `-Dbackend=logon` and
 
 The default is the development server, so a plain local build never touches
 production. The CI and release workflows pass the production address explicitly.
-`-Dbackend` takes `host` or `host:port` (port 5815 by default) and the value is
+The default is spelled `127.0.0.1` rather than `localhost` so a local build does
+not depend on a DNS/hosts lookup. `-Dbackend` takes `host` or `host:port` (port
+5815 by default) and the value is
 validated at compile time: a scheme, path, whitespace or invalid port fails the
 build. There is deliberately no runtime override, so a shipped launcher cannot
 be redirected by a player-side setting.
@@ -62,6 +64,21 @@ Arguments after `--` are forwarded to the program.
 wine is not in the dev shell. Note that `pkgs.wine` is 32-bit-only and cannot
 load an x86_64 PE; `wineWow64Packages` can. Use a dedicated `WINEPREFIX` if
 `~/.wine` was created by the 32-bit build.
+
+## Logs
+
+The launcher writes every `std.log` line to stderr and to
+`Arenacraft-launcher.log` in the game folder, truncated on each start. The GUI
+subsystem has no console, so that file is the only artifact on a player's
+machine; `-Dconsole-window=true` builds print to the terminal as well, and wine
+forwards stderr to the launching shell either way.
+
+The log records the baked-in backend address and install directory at startup,
+the realm/patch gate, every backend request and response header, the fetched
+manifests, and the local vs server manifest comparison that decides whether an
+archive is stale (`patcher.zig`) or rejected after download (`ManifestMismatch`
+in `home_view.zig`, which logs both manifest lengths, their first lines and the
+first differing byte).
 
 ## Tests
 

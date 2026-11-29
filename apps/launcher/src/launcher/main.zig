@@ -11,10 +11,19 @@ const zio = @import("zio");
 const app_mod = @import("app.zig");
 const client_mod = @import("client.zig");
 const install = @import("install.zig");
+const log = @import("log.zig");
 const realmlist = @import("realmlist.zig");
 
 const allocator = app_mod.allocator;
 const alert = app_mod.alert;
+
+/// `std.log` goes to stderr and to `Arenacraft-launcher.log` (see `log.zig`).
+/// Debug lines stay enabled in release builds on purpose: the launcher is a
+/// small GUI app whose only forensic artifact is that file.
+pub const std_options: std.Options = .{
+    .log_level = .debug,
+    .logFn = log.logFn,
+};
 
 pub fn main() void {
     // zio implements std.Io on IOCP (including Wine), unlike std's own Windows
@@ -48,6 +57,24 @@ pub fn main() void {
     };
     defer game_dir.close(io);
 
+    // Log into the game folder: the launcher already needs it writable to
+    // install patches, and it is the one place a player can always find.
+    var log_path_buffer: [std.fs.max_path_bytes]u8 = undefined;
+    const log_path = std.fmt.bufPrint(
+        &log_path_buffer,
+        "{s}{c}{s}",
+        .{ install_dir, std.fs.path.sep, log.file_name },
+    ) catch log.file_name;
+    log.open(io, game_dir, log_path);
+    defer log.close();
+
+    std.log.info("Arenacraft launcher starting", .{});
+    std.log.info("install dir: {s}", .{install_dir});
+    std.log.info("backend: {s}:{d} (built into this executable)", .{
+        app_mod.backend.host,
+        app_mod.backend.port,
+    });
+
     var client = realmlist.Client.init(io, allocator, game_dir) catch |err| {
         if (err == error.OutOfMemory) unreachable;
         alert(.critical, "Could not inspect the game folder for realmlist.wtf ({s}).", .{@errorName(err)});
@@ -63,6 +90,7 @@ pub fn main() void {
     defer realms.deinit();
 
     realms.ensurePresets() catch unreachable;
+    std.log.info("active realm: {s}", .{realms.activeHost()});
 
     const window = gui.createWindow(.{
         .io = io,

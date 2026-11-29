@@ -1,11 +1,12 @@
 //! Build-time configuration of the launcher.
 //!
 //! The address is fixed when the executable is built: a plain local build talks
-//! to the development backend on `localhost:5815`, while the CI and release
-//! workflows pass `-Dbackend=logon.arenacraft.fun:5815`. There is deliberately
-//! no runtime setting: a shipped launcher must not be able to end up pointing at
-//! a developer's machine, and updating the address is a release concern, not a
-//! player-visible option.
+//! to the development backend on `127.0.0.1:5815` (a literal, not `localhost`,
+//! so no DNS or hosts-file lookup can break a local build), while the CI and
+//! release workflows pass `-Dbackend=logon.arenacraft.fun:5815`. There is
+//! deliberately no runtime setting: a shipped launcher must not be able to end
+//! up pointing at a developer's machine, and updating the address is a release
+//! concern, not a player-visible option.
 
 const std = @import("std");
 

@@ -101,12 +101,42 @@ fn matches(
         error.OutOfMemory => return error.OutOfMemory,
         // Missing, corrupt, encoded differently, or from an older writer: ask
         // for a fresh download rather than guessing.
-        else => return null,
+        else => {
+            std.log.debug("patch {s}: {s} is not a usable archive ({s})", .{
+                displayName(patch),
+                path,
+                @errorName(err),
+            });
+            return null;
+        },
     };
     defer allocator.free(local);
 
-    if (!std.mem.eql(u8, local, expected_manifest)) return null;
+    if (!std.mem.eql(u8, local, expected_manifest)) {
+        std.log.info("patch {s}: {s} is stale (local manifest {d} bytes, server {d} bytes)", .{
+            displayName(patch),
+            path,
+            local.len,
+            expected_manifest.len,
+        });
+        logFirstLines(patch, local, expected_manifest);
+        return null;
+    }
+
+    std.log.debug("patch {s}: {s} matches the server manifest", .{ displayName(patch), path });
     return .{ .patch = patch, .path = path, .disabled = disabled };
+}
+
+/// The first line of each manifest identifies the archive layout and is the
+/// usual cause of a mismatch after a writer change; paths follow.
+fn logFirstLines(patch: Patch, local: []const u8, expected: []const u8) void {
+    std.log.info("patch {s}: local manifest starts '{s}'", .{ displayName(patch), firstLine(local) });
+    std.log.info("patch {s}: server manifest starts '{s}'", .{ displayName(patch), firstLine(expected) });
+}
+
+pub fn firstLine(text: []const u8) []const u8 {
+    const end = std.mem.indexOfScalar(u8, text, '\n') orelse text.len;
+    return std.mem.trimEnd(u8, text[0..end], "\r");
 }
 
 /// Move the active/disabled files to the namespace for `enabled`.
@@ -180,7 +210,7 @@ fn deleteIfExists(io: std.Io, dir: std.Io.Dir, path: []const u8) !void {
 
 test "the backend host is compared case-insensitively and without a port" {
     try std.testing.expect(isBackendRealm("logon.arenacraft.fun", "LOGON.ARENACRAFT.FUN"));
-    try std.testing.expect(isBackendRealm("localhost", "localhost"));
+    try std.testing.expect(isBackendRealm("127.0.0.1", "127.0.0.1"));
     try std.testing.expect(!isBackendRealm("logon.warmane.com", "logon.arenacraft.fun"));
     try std.testing.expect(!isBackendRealm("", "logon.arenacraft.fun"));
 }

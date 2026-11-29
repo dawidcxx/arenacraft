@@ -76,6 +76,13 @@ pub fn readEmbeddedFileFrom(
     if (hash_count > max_table_entries or block_count > max_table_entries)
         return error.InvalidTables;
 
+    std.log.debug("mpq: {d} bytes on disk, {d} bytes declared, {d} hash / {d} block entries", .{
+        stat.size,
+        archive_size,
+        hash_count,
+        block_count,
+    });
+
     const hash_bytes = std.math.mul(u64, hash_count, table_entry_size) catch
         return error.InvalidTables;
     const block_bytes = std.math.mul(u64, block_count, table_entry_size) catch
@@ -110,6 +117,14 @@ pub fn readEmbeddedFileFrom(
     if (flags & flag_exists == 0) return error.FileNotFound;
     if (flags & flag_encrypted != 0) return error.EncryptedFile;
     if (unpacked_size > max_extracted_size) return error.ExtractedTooLarge;
+
+    std.log.debug("mpq: {s} at {d}, {d} packed / {d} stored bytes, flags 0x{x}", .{
+        name,
+        offset,
+        packed_size,
+        unpacked_size,
+        flags,
+    });
 
     const payload_end = std.math.add(u64, offset, packed_size) catch
         return error.Truncated;
