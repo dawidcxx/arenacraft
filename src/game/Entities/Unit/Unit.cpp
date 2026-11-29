@@ -9351,6 +9351,19 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
     }
     case SPELLFAMILY_PRIEST:
     {
+      // Arenacraft PTR: Surge of Light is split into two independent procs.
+      // The talent keeps its crit-only proc from `spell_proc_event` -33150,
+      // but the triggered buff depends on what critically hit: offensive
+      // spells grant the instant/free Flash Heal, healing spells the Smite.
+      if (arenacraft::priest::isSurgeOfLightTalent(auraSpellInfo->Id))
+      {
+        if (!procSpell)
+          return false;
+
+        trigger_spell_id = arenacraft::priest::surgeOfLightBuff(procSpell->IsPositive());
+        target           = this;
+        break;
+      }
       // Blessed Recovery
       if (auraSpellInfo->SpellIconID == 1875)
       {
@@ -18033,7 +18046,7 @@ bool Unit::IsTriggeredAtSpellProcEvent(Unit* victim, Aura* aura, WeaponAttackTyp
   // and Feral Charge (which are not all melee damage class).
   if (spellProto->Id == 16864 && !isVictim && procSpell && procSpell->DmgClass != SPELL_DAMAGE_CLASS_MELEE)
   {
-    SpellInfo const* firstRank    = procSpell->GetFirstRankSpell();
+    SpellInfo const* firstRank   = procSpell->GetFirstRankSpell();
     bool const       weaponSpeed = firstRank && arenacraft::ooc::procsAtWeaponSpeed(firstRank->Id);
     if (!weaponSpeed)
     {

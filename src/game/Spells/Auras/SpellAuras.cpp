@@ -18,6 +18,7 @@
 #include "ArenaSpectator.h"
 #include "CellImpl.h"
 #include "Common.h"
+#include "DevRealm.hpp"
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "Log.h"
@@ -25,6 +26,7 @@
 #include "ObjectMgr.h"
 #include "Opcodes.h"
 #include "Player.h"
+#include "PriestTalents.hpp"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
 #include "Spell.h"
@@ -1002,6 +1004,13 @@ uint8 Aura::CalcMaxCharges(Unit* caster) const
   uint32 maxProcCharges = m_spellInfo->ProcCharges;
   if (SpellProcEntry const* procEntry = sSpellMgr->GetSpellProcEntry(GetId()))
     maxProcCharges = procEntry->Charges;
+
+  // Arenacraft PTR: Surge of Light buffs accumulate one charge per proc instead
+  // of refreshing to their full charge count, so a second proc while the buff
+  // is active banks a second instant cast.
+  if (arenacraft::isDevRealm())
+    if (uint32 surgeMaxCharges = arenacraft::priest::surgeOfLightMaxCharges(GetId(), m_procCharges))
+      maxProcCharges = surgeMaxCharges;
 
   if (caster)
     if (Player* modOwner = caster->GetSpellModOwner())

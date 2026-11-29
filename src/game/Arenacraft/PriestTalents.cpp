@@ -54,6 +54,10 @@ constexpr uint32_t EmpoweredHealingHealSpells[] = {
 
 constexpr uint32_t EmpoweredHealingRankSpells[] = {33158, 33159, 33160, 33161, 33162};
 
+// Surge of Light rank 1/2 (Talent.dbc); the proc conditions live in
+// `spell_proc_event` row -33150 (crit only).
+constexpr uint32_t SurgeOfLightTalentSpells[] = {33150, 33154};
+
 template <std::size_t N> bool contains(uint32_t const (&list)[N], uint32_t value)
 {
   for (uint32_t entry : list)
@@ -125,5 +129,20 @@ int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spell
   }
 
   return 0;
+}
+
+bool isSurgeOfLightTalent(uint32_t spellId) { return isDevRealm() && contains(SurgeOfLightTalentSpells, spellId); }
+
+uint32_t surgeOfLightBuff(bool healingSpell)
+{
+  return healingSpell ? SurgeOfLightSmiteBuffId : SurgeOfLightFlashHealBuffId;
+}
+
+uint32_t surgeOfLightMaxCharges(uint32_t spellId, uint8_t currentCharges)
+{
+  if (spellId != SurgeOfLightFlashHealBuffId && spellId != SurgeOfLightSmiteBuffId)
+    return 0;
+
+  return currentCharges < SurgeOfLightMaxCharges ? uint32_t(currentCharges) + 1 : SurgeOfLightMaxCharges;
 }
 } // namespace arenacraft::priest

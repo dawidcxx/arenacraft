@@ -33,3 +33,35 @@ TEST_CASE("priest empowered healing heal ranks")
   CHECK_FALSE(isEmpoweredHealingHeal(596));   // Prayer of Healing
   CHECK_FALSE(isEmpoweredHealingHeal(91010)); // Archangel
 }
+
+TEST_CASE("priest surge of light split buffs")
+{
+  using arenacraft::priest::surgeOfLightBuff;
+  using arenacraft::priest::SurgeOfLightFlashHealBuffId;
+  using arenacraft::priest::SurgeOfLightSmiteBuffId;
+
+  // Offensive (non-positive) crits grant the Flash Heal buff; healing
+  // (positive) crits grant the Smite buff.
+  CHECK(surgeOfLightBuff(false) == SurgeOfLightFlashHealBuffId);
+  CHECK(surgeOfLightBuff(true) == SurgeOfLightSmiteBuffId);
+  CHECK(SurgeOfLightFlashHealBuffId != SurgeOfLightSmiteBuffId);
+}
+
+TEST_CASE("priest surge of light charge cap")
+{
+  using arenacraft::priest::SurgeOfLightFlashHealBuffId;
+  using arenacraft::priest::SurgeOfLightMaxCharges;
+  using arenacraft::priest::SurgeOfLightSmiteBuffId;
+  using arenacraft::priest::surgeOfLightMaxCharges;
+
+  // Fresh aura (0 charges) starts with 1; every proc while active adds one,
+  // capped at two.
+  CHECK(surgeOfLightMaxCharges(SurgeOfLightFlashHealBuffId, 0) == 1);
+  CHECK(surgeOfLightMaxCharges(SurgeOfLightFlashHealBuffId, 1) == SurgeOfLightMaxCharges);
+  CHECK(surgeOfLightMaxCharges(SurgeOfLightFlashHealBuffId, 2) == SurgeOfLightMaxCharges);
+  CHECK(surgeOfLightMaxCharges(SurgeOfLightSmiteBuffId, 1) == SurgeOfLightMaxCharges);
+
+  // Unrelated spells keep their DBC charge count.
+  CHECK(surgeOfLightMaxCharges(33151, 1) == 0);
+  CHECK(surgeOfLightMaxCharges(596, 0) == 0);
+}

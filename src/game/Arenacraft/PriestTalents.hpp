@@ -19,6 +19,13 @@ inline constexpr uint32_t LeapOfFaithSpellId = 91003;
 inline constexpr uint32_t ArchangelsPrayerSpellId = 91110;
 // Stock custom Archangel buff, now 12 sec and handed out by the talent.
 inline constexpr uint32_t ArchangelSpellId = 91010;
+// Surge of Light is split into two independent procs on the PTR: an offensive
+// critical grants the instant/free Flash Heal, a healing critical grants the
+// instant/free Smite. These are the two replacement buffs.
+inline constexpr uint32_t SurgeOfLightFlashHealBuffId = 91120;
+inline constexpr uint32_t SurgeOfLightSmiteBuffId     = 91121;
+// Each Surge of Light proc adds one charge, up to this cap.
+inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 
 // The seven player-castable Prayer of Healing ranks.
 [[nodiscard]] bool isPrayerOfHealing(uint32_t spellId);
@@ -38,4 +45,18 @@ inline constexpr uint32_t ArchangelSpellId = 91010;
 // PTR Empowered Healing: mana refund percentage (10/20/30/40/50) for a critical
 // Greater Heal / Flash Heal / Binding Heal, or 0 when the talent is not learned.
 [[nodiscard]] int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spellInfo);
+
+// PTR Surge of Light: the talent ranks (33150/33154) dispatch to one of the two
+// replacement buffs from Unit::HandleProcTriggerSpell. Returns false outside
+// the dev realm so production keeps the stock 33151 behavior.
+[[nodiscard]] bool isSurgeOfLightTalent(uint32_t spellId);
+
+// Buff granted by a Surge of Light critical: healing criticals (positive
+// spells) grant the Smite buff, everything else grants the Flash Heal buff.
+[[nodiscard]] uint32_t surgeOfLightBuff(bool healingSpell);
+
+// PTR Surge of Light: charge cap for one of the two buffs, given the aura's
+// current charges. Returns 0 for unrelated spells (callers keep the DBC value).
+// A fresh aura (0 charges) has a cap of 1; every refresh adds one, capped at 2.
+[[nodiscard]] uint32_t surgeOfLightMaxCharges(uint32_t spellId, uint8_t currentCharges);
 } // namespace arenacraft::priest
