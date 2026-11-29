@@ -279,8 +279,10 @@ offset fields shifted by the 16-byte padding trick).
 to get wrong:
 
 - Kit effect slots hold `SpellVisualEffectName` ids directly, not
-  `SpellVisualKitModelAttach` ids. Attach rows only add a transform when the
-  model is bound to a unit's attachment point.
+  `SpellVisualKitModelAttach` ids. An attach row is the fourth link when the
+  model has to sit on an attachment point the kit has no slot for (e.g. the
+  back): `SpellVisualKitModelAttach` (kit + effect name + attachment id +
+  transform) binds it. Append the table to `dbc_files` when you add such a row.
 - `StateKit` is rendered on **every unit carrying the spell's aura**. A spell
   that also applies a debuff to enemies would therefore draw the model on each
   of them. Put the visual on a separate self-only aura spell and trigger it from
@@ -437,6 +439,39 @@ replicated; the pull itself is a forced `MoveJump`, not a player-initiated move.
 
 The dev-realm grant is in `DevClassSpells` under `CLASS_PRIEST`; existing PTR
 characters can use `.learn 91003`.
+
+### Worked example: Archangel wings (91010)
+
+Cataclysm/MoP 81700 "Archangel" keeps its wings on the **back** attachment
+(`SpellVisualKitModelAttach` row 7670: kit 18381 -> effect name 8169, attachment
+12), not in a kit slot. 3.3.5 has no back slot, so the backport adds the missing
+table instead of forcing the model into `ChestEffect`:
+
+| Id | Table | Row |
+|----|-------|-----|
+| 6370 | `SpellVisualEffectName` | "Archangel State Back" -> `spells\priest_archangel_impact_01.mdx` |
+| 6366 | `SpellVisualKitModelAttach` | kit 6366 + effect 6370, `AttachmentID` 12 (back), zero transform |
+| 6366 | `SpellVisualKit` | state kit with no slot effects; the attach row supplies the model |
+| 6367 | `SpellVisualKit` | cast kit: `AnimID` 54 (`SpellCastOmni`), both hands = effect 131 (`Holy Precast High Hand`), sound 2562 (`Holy Cast`) - the same cast shape 3.3.5 uses for Avenging Wrath |
+| 6366 | `SpellVisual` | `CastKit` 6367, `StateKit` 6366 |
+| 4404 | `SpellIcon` | `Interface\Icons\Ability_Priest_Archangel` |
+| 91010 | `Spell` | instant self magic buff, 30 s, `Aura[0]=79` (`MOD_DAMAGE_PERCENT_DONE`, all schools) for +12%, no cooldown/GCD |
+
+The source model is a 500-vertex / 324-triangle geometry skin with 4 particle
+emitters. `scripts/m2_downport` converts it like any other geometry model; only
+`SPELLS\GLOW_256.BLP` is missing from 3.3.5, so it is shipped next to the model:
+
+```
+resources/Spells/Priest_Archangel_Impact_01.m2
+resources/Spells/Priest_Archangel_Impact_0100.skin
+resources/Spells/GLOW_256.BLP
+```
+
+`WINGS1.BLP`, `GRADIENT64FLIPA.BLP` and `CLOUDS8X8FADE.BLP` already exist in
+3.3.5 with the same sizes and are not overridden. The buff itself is deliberately
+a minimal test vehicle; the DBC/visual chain is what matters. The dev-realm grant
+is in `DevClassSpells` under `CLASS_PRIEST`; existing PTR characters can use
+`.learn 91010`.
 
 ## Local launcher test
 

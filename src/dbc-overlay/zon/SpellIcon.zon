@@ -17,4 +17,7 @@
     // talent can be found by SpellIconID (4403) without colliding with stock
     // spells.
     .{ 4403, "Interface\\Icons\\Spell_Holy_SearingLightPriest" },
+    // Archangel (spell 91010), the Cataclysm/MoP icon for 81700. The BLP is
+    // shipped in resources/Interface/Icons.
+    .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
 }

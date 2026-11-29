@@ -47,4 +47,23 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Archangel (91010), same shape as Leap of Faith: Discipline (613), Priest
+    // only (ClassMask 1 << 4 = 16), so it lands in the Discipline spellbook tab
+    // instead of General.
+    .{
+        90002, // 0 ID (unused by the client, must be unique)
+        613, // 1 SkillLine: Discipline (Priest)
+        91010, // 2 Spell: Archangel (Arenacraft)
+        0, // 3 RaceMask: all races
+        16, // 4 ClassMask: Priest (1 << 4)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }

@@ -99,4 +99,28 @@
         6365, // 15 TargetImpactKit -> spirit flare on the pulled ally
         -1, // 16 MissileAttachment
     },
+    // Archangel (spell 91010): backported Cataclysm/MoP wings. CastKit 6367 is
+    // the hand-glow cast; StateKit 6366 keeps the real priest_archangel_impact_01
+    // model on the caster's back for the whole 30 s buff. The model itself is
+    // linked to kit 6366 through SpellVisualKitModelAttach.zon because 3.3.5
+    // has no "back" slot in SpellVisualKit.
+    .{
+        6366, // 0 Id
+        0, // 1 PrecastKit
+        6367, // 2 CastKit -> hand glow + Holy Cast sound
+        0, // 3 ImpactKit
+        6366, // 4 StateKit -> back-attached Archangel wings
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+    },
 }

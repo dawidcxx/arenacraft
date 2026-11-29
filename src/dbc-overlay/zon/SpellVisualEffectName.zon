@@ -36,4 +36,20 @@
         0.1, // 5 MinAllowedScale
         120.0, // 6 MaxAllowedScale
     },
+    // Archangel (spell 91010): the real Cataclysm/MoP wings. In MoP this is
+    // SpellVisualEffectName 8169 ("Archangel State Back" ->
+    // spells\priest_archangel_impact_01.mdx), downported to v264 by
+    // scripts/m2_downport and shipped in patch-R under the original path. The
+    // model is attached to the unit's back by a SpellVisualKitModelAttach row,
+    // not by a kit slot - see SpellVisualKitModelAttach.zon. 6370 is free in
+    // the 3.3.5 table (6366 is the stock "Impact Dark" model, do not reuse it).
+    .{
+        6370, // 0 Id
+        "Archangel State Back", // 1 Name
+        "spells\\priest_archangel_impact_01.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        1.0, // 4 Scale
+        0.01, // 5 MinAllowedScale
+        120.0, // 6 MaxAllowedScale
+    },
 }

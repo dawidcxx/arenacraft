@@ -21,16 +21,18 @@ mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 `spellicon.dbc`; rename the overlay to `SpellIcon.zon`"). Only the `.dbc` files
 named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
-`SpellVisualKit.zon`, `SpellVisualEffectName.zon`, `SkillLineAbility.zon` and
-`Talent.zon` exist (the visual ones add the Smoke Bomb model chain, Stampeding
-Roar's roar burst/Sprint trail and Leap of Faith's downported wings model;
-`SkillLineAbility.zon` puts Stampeding Roar in the Druid Feral tab and Leap of
-Faith in the Priest Discipline tab; `Talent.zon` replaces the Empowered Renew
-talent with Embraced by the Flame); all seven DBCs are also whitelisted for
-`patch-D.mpq` (`dbc_files` in `src/launcher-server/patches.zig`).
+`SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
+`SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon` and `Talent.zon` exist
+(the visual ones add the Smoke Bomb model chain, Stampeding Roar's roar
+burst/Sprint trail, Leap of Faith's downported wings and Archangel's
+back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
+Feral tab and Leap of Faith/Archangel in the Priest Discipline tab;
+`Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame);
+all eight DBCs are also whitelisted for `patch-D.mpq` (`dbc_files` in
+`src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4403:
+`TextureFilename: string`) currently adds icon IDs 4400-4404:
 
 ```zig
 .{

@@ -159,4 +159,59 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
+    // Archangel (spell 91010) state kit: intentionally has no slot effects.
+    // The wings are a unit-bound model attached to the back, so they live in
+    // SpellVisualKitModelAttach.dbc (row 6366 -> effect 6370, attachment 12)
+    // and the client keeps them alive for as long as the buff's StateKit runs.
+    .{
+        6366, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+    // Archangel cast kit: MoP kit 19158. SpellCastOmni animation, both hands
+    // glowing with the stock "Holy Precast High Hand" model (effect 131), and
+    // the stock "Holy Cast" sound (2562) - the same combination 3.3.5 already
+    // uses for Avenging Wrath's cast kit. The wings are not in this kit; they
+    // come from the state kit above.
+    .{
+        6367, // 0 Id
+        -1, // 1 StartAnimID
+        54, // 2 AnimID (SpellCastOmni)
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        131, // 6 LeftHandEffect -> Holy Precast High Hand
+        131, // 7 RightHandEffect -> Holy Precast High Hand
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        2562, // 15 SoundID (Holy Cast)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
 }

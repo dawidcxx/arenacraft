@@ -11,12 +11,13 @@ the field-by-field reference is in [client-spell-porting.md](client-spell-portin
 after proving that no stock 3.3.5 visual already plays the right animation and
 sound.
 
-Three real backports from this repo:
+Four real backports from this repo:
 
 | Backport | New assets | Actual work |
 |---|---|---|
 | **Stampeding Roar** (MoP 106898 -> 91002) | none; stock Challenging Roar cast kit, Savage Roar impact, Dash/Sprint trail | icon + `Spell` row + `SkillLineAbility` row (Feral tab) + `SpellVisual` chain + one `case` for the snare break |
 | **Leap of Faith** (MoP 73325 -> 91003) | new M2 + 2 LOD skins + 2 textures + MoP icon | geometry-skin M2 downport + `SpellVisual` chain + `Spell`/`SkillLineAbility` rows + `CheckCast`/`EffectScriptEffect` cases for the pull and the no-grip-on-stunned rule |
+| **Archangel** (MoP 81700 -> 91010) | new M2 + geometry skin + 1 missing texture + MoP icon | geometry-skin M2 downport + `SpellVisualKitModelAttach` back-attach chain + `Spell`/`SkillLineAbility` rows (buff is just a test vehicle for the wings) |
 | **Smoke Bomb** (MoP) | new M2 + skin + texture + icon | M2 downport + `SpellVisual` chain + two `Spell` rows + core aura rule |
 
 Default to the first row. Shipping a model (rows 2/3) is the exception, not the
@@ -82,9 +83,9 @@ For 3.3.5 values always use **our** `data/dbc/Spell.dbc`
 
 - Custom spell ids: **91000+** (Smoke Bomb 91000/91001, Stampeding Roar 91002,
   Leap of Faith 91003, Embraced by the Flame 91004/91005/91006 +
-  91007/91008/91009 armor debuffs).
+  91007/91008/91009 armor debuffs, Archangel 91010).
 - Custom icon ids: **4400+** (4400 leap of faith, 4401 smoke bomb, 4402 stampeding
-  roar, 4403 embraced by the flame).
+  roar, 4403 embraced by the flame, 4404 archangel).
 - Add rows to `src/dbc-overlay/zon/<DbcName>.zon`; the file name is the target
   DBC name exactly (`Spell.zon` -> `Spell.dbc`).
 - Overlay rows are positional and may be **partial**: only the leading cells

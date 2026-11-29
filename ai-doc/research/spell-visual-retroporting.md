@@ -374,6 +374,17 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    `patch-R`; `T_VFX_RING_AURA.BLP`, `VALKIERWINGWHITE.BLP` and
    `BLESSINGOFPROTECTION.BLP` are stock. MoP's 10724 cast sound is the same
    SoundEntries id in 3.3.5; its dedicated 22713 impact sound is not.
+9. **Back-attached models need `SpellVisualKitModelAttach` (Archangel).** MoP
+   81700's visual 17270 keeps `priest_archangel_impact_01.mdx` (500 vertices /
+   324 triangles / 8 bones + 4 emitters) on the back through attach row 7670
+   (kit 18381 -> effect 8169, attachment 12), not a kit slot. 3.3.5 has no back
+   slot, so the fix is the attach table: custom effect name 6370 (6366 is the
+   stock "Impact Dark" effect), kit 6366, attach row 6366 (kit 6366, effect
+   6370, attachment 12), state kit 6366,
+   `SpellVisual` 6366, `Spell` 91010. `scripts/m2_downport` handles the
+   geometry skin; only `SPELLS\GLOW_256.BLP` is missing from 3.3.5. The table
+   must also be added to `dbc_files` in `patches.zig` or the client never sees
+   the row.
 
 Still open:
 

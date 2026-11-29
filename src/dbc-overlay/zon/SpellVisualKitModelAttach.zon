@@ -1,0 +1,30 @@
+// SpellVisualKitModelAttach.dbc fields (3.3.5, 10 fields):
+//   0: ID
+//   1: KitID              (SpellVisualKit.dbc row)
+//   2: EffectNameID       (SpellVisualEffectName.dbc row -> model path)
+//   3: AttachmentID       (M2 attachment point; 12 = back)
+//   4-6: OffsetX/Y/Z      (float)
+//   7-9: Yaw/Pitch/Roll   (float)
+//
+// A kit's effect slots can only put a model on fixed points (head, chest, base,
+// hands, weapons, world). Unit-bound models that need another attachment point
+// are linked here instead; the client creates the model on that bone whenever
+// the kit plays, including a StateKit that lasts as long as the aura.
+//
+// Archangel (spell 91010) uses the real Cataclysm/MoP wings model on the back,
+// exactly like MoP attach row 7670 (kit 18381 -> effect name 8169, attachment
+// 12). The attachment transform is all zeroes in the source data.
+.{
+    .{
+        6366, // 0 Id
+        6366, // 1 KitID -> SpellVisualKit 6366 (Archangel state)
+        6370, // 2 EffectNameID -> SpellVisualEffectName 6370 (Archangel wings)
+        12, // 3 AttachmentID - back
+        0.0, // 4 OffsetX
+        0.0, // 5 OffsetY
+        0.0, // 6 OffsetZ
+        0.0, // 7 Yaw
+        0.0, // 8 Pitch
+        0.0, // 9 Roll
+    },
+}

@@ -29,6 +29,7 @@ pub const dbc_files = [_][]const u8{
     "SpellVisual.dbc",
     "SpellVisualEffectName.dbc",
     "SpellVisualKit.dbc",
+    "SpellVisualKitModelAttach.dbc",
     "Talent.dbc",
 };
 
