@@ -246,9 +246,10 @@ AC_DATA_DIR="$PWD/data" \
 ```
 
 The PTR deployment mounts these two trees from `~/ptr` on the host; after a
-local DBC/resource change, `./scripts/sync_data_and_resources` re-applies the
-overlays, rsyncs both trees there and restarts the launcher container so it
-rebuilds the archives (see `scripts/README.md`).
+local resource change, `./scripts/sync_resources` rsyncs `resources/` there and
+restarts the launcher container so it rebuilds `patch-R` (see
+`scripts/README.md`). DBCs and the other `data/` trees are deployed separately,
+not by this script.
 
 `ping` and `echo`:
 
