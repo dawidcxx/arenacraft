@@ -3,8 +3,8 @@
 Status: **research** (2026-11-29). For the short path, start with
 [spell-backport-playbook.md](../spell-backport-playbook.md) and
 [client-spell-porting.md](../client-spell-porting.md); that pipeline is
-implemented (Smoke Bomb, Stampeding Roar). This file is the deep reference for
-the cases that actually need a new M2/model.
+implemented and shipped (Smoke Bomb, Stampeding Roar, Leap of Faith). This file
+is the deep reference for the cases that actually need a new M2/model.
 
 Goal: take a spell effect that only exists in Cata/MoP/WoD/Legion and make it play
 on our 3.3.5 realm: (a) a client asset bundle the WotLK client can load,
@@ -15,17 +15,19 @@ on our 3.3.5 realm: (a) a client asset bundle the WotLK client can load,
 
 ## 0. Verdict
 
-There is **no end-to-end converter**. Nobody has written "MoP spell → working 3.3.5
-spell". The available stack is:
+There is **no general-purpose end-to-end converter**, but this repo has a working
+spell-visual pipeline: `scripts/m2_downport` for v264 models/skins plus the `.zon`
+overlays and launcher for the DBC/client half. The wider ecosystem is:
 
 | Stage | Tool | Quality |
 |---|---|---|
 | Get source assets | MPQ (MoP and older) / CASC (WoD+) extraction | mature |
-| M2 layout downport | **MultiConverter** (Adspartan → callumhutchy/Tyrallis fork) | works, lossy on particles |
+| M2 layout downport | **`scripts/m2_downport`** (this repo) | v264 models + skins; lossy on multi-texture particles |
+| M2 layout downport (fallback) | **MultiConverter** (Adspartan → callumhutchy/Tyrallis fork) | MD21 / `>= 0x8000` cases; lossy on particles |
 | Particle / ribbon repair | **010 Editor** + templates, **Wallcraft M2 Workshop** | manual but capable |
 | Texture paths | `TXID` → path fixer (needed for Legion+) | works |
 | DBC wiring | **Stoneharry Spell Editor** / WDBX / our own `.zon` overlays | easy, no automation for *new* chains |
-| Writing our own converter | **wowlib** (MIT) as the file layer | best long-term option |
+| Further converter work | **wowlib** (MIT) as the file layer | option for the unsupported cases |
 
 The Java tool people remember is `jM2converter`/`jM2lib` (Koward, GPL-2). It is dead
 (last working ~BfA 8.0), M2-layout only, and does not touch DBCs.
@@ -245,8 +247,10 @@ Everything else is exes, dlls, addons and `Data/Interface/Cinematics/*.avi` (~1.
 ```
 1. Extract from MPQ       MPQEditor (or StormLib + listfile) → Data/model.MPQ, expansion2.MPQ,
                           wow-update-base-*.MPQ; search for "spells\\<name>"
-2. Structural downport    MultiConverter (Tyrallis fork): drop .m2 + .skin + .skel,
-                          listfile.csv beside the exe, Fix
+2. Structural downport    bun scripts/m2_downport <in.m2> <out.m2> <in.skin> <out.skin>
+                          (once per LOD). Rewrites version/global_flags, particles,
+                          skin layout, batches and textureCoordCombos. Fall back to
+                          MultiConverter only for MD21 or post-3.3.5 batch shaders.
 3. LOD fix                rename <name>_lod00_0N.skin → <name>0N.skin, set numSkinProfiles
 4. Particle repair        010 + Wallcraft M2 Workshop: restore texture layers, blend,
                           colour/scale keys, emitter velocity; fix ribbons by hand
@@ -259,11 +263,21 @@ Everything else is exes, dlls, addons and `Data/Interface/Cinematics/*.avi` (~1.
 Same, plus mandatory extras: community **listfile** for `TXID`, **M2Mod 9** round-trip
 (`.skel` rename quirk), and expect more particle loss (multi-texture everywhere).
 
-### 4.3 If we build our own converter (recommended long-term)
-`wowlib` Python bindings as reader/writer; port the ~1000-line `ModelConverter.cs`
-logic (it is a single class) + the era translation wowlib left as a stub. Output:
-M2 v264 + skins + a generated `.zon` fragment. MIT-licensed, scriptable, and ends the
-Windows-GUI dependency.
+### 4.3 In-repo converter (`scripts/m2_downport`)
+
+Implemented in TypeScript on plain `Uint8Array` (no wowlib dependency):
+
+- v272→v264 `version` and `global_flags` (masked to v264's bits 0..4);
+- 492→476 particle records with the insert-padding trick, emitter-type clamp and
+  multi-texture id folding;
+- skin rebuild (0x30 header, five data blocks, `boneCountMax`) and a
+  MultiConverter-style batch rewrite (shader id 0, `textureCoordComboIndex`
+  pointed at a `textureCoordCombos` table appended to the M2).
+
+Validated byte-for-byte against MultiConverter on the Leap of Faith model and
+against `SPELLS\Kologarn_Arm_FadeIn.M2` (ships in both clients). Still out of
+scope: MD21 `.skel` merge, post-3.3.5 shader ids (`>= 0x8000`), texture-combiner
+blend overrides, multi-texture particles/ribbons and geoset remapping.
 
 ---
 
@@ -276,7 +290,7 @@ Windows-GUI dependency.
 | Wrong colours | Cata+ per-particle colour tracks not folded into the 3 WotLK keys |
 | Only one texture layer | expected — WotLK has no multi-texture particles (Word/Inico workaround: pre-composite in Photoshop + tiles) |
 | Ribbons missing/exploding | never converted by MultiConverter — needs manual 010 work |
-| Crash on load | `.skel` left in root, `numSkinProfiles` mismatch, >21845 verts, bad offset after manual hex edit |
+| Crash on load | `.skel` left in root, `numSkinProfiles` mismatch, >21845 verts, Cata+ skin header left in place, batches pointing at a missing `textureCoordCombos` entry, or a bad offset after manual hex edit |
 | Spell casts but nothing shows | DBC chain incomplete (kit → effect name → attach) or `SpellVisualID` not set on the spell |
 | Works on server, not client | DBC only applied to `data/dbc`, not shipped in `patch-D` |
 | Fly/swim animations swapped | WotLK merged them; newer models split them — fix sequence ids by hand |
@@ -303,7 +317,8 @@ Windows-GUI dependency.
 
 ## 7. Answers after the first end-to-end (2026-11-29)
 
-Done, in-repo: Smoke Bomb (spell 91000) is wired end to end — see
+Done, in-repo: Smoke Bomb (91000/91001), Stampeding Roar (91002) and Leap of
+Faith (91003) are wired end to end — see
 [client-spell-porting](../client-spell-porting.md#custom-spell-models-backported-visuals)
 and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
 
@@ -330,9 +345,10 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    pattern). `StateKit` renders per unit carrying the aura, so a spell that debuffs
    enemies needs a separate self-only aura spell for the model — that is why Smoke
    Bomb is two spells (91000 marker debuff + targeting rule, 91001 visual anchor).
-6. **Empty skins are normal.** Stock 3.3.5 particle-only models ship a 48-byte all-zero
-   `SKIN` with `0x15` in the last header word; some are even 0 bytes. A downported
-   emitter needs no skin translation.
+6. **Empty skins are normal for particle-only models.** Stock 3.3.5 particle-only
+   models ship a 48-byte all-zero `SKIN` with `0x15` in the last header word; some
+   are even 0 bytes. A downported emitter needs no skin translation; geometry
+   skins are rebuilt (point 8).
 7. **The MoP Stampeding Roar model is not particle-only.** `Druid_Stampeding_Roar_01.m2`
    has 4 emitters *and* a 33-vertex / 60-triangle / 6-submesh mesh (848-byte `SKIN`
    with 6 batches). This backport predates geometry-skin support, so 91002 uses
@@ -340,37 +356,34 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    Savage Roar's roar burst (`SpellVisualEffectName` 4729,
    `spells\endlessrage_impact_head.mdx`) as the impact kit, and Sprint/Dash's
    `Spells\Sprint_Impact_Chest.mdx` (effect 1184) as the buff `StateKit` trail.
-   (Point 8 below added geometry-skin conversion to `m2_downport`.)
-8. **Geometry skins are convertible after all (Leap of Faith).** MoP 73325's
+8. **Geometry skins are convertible (Leap of Faith).** MoP 73325's
    visual 18409 uses `SpellVisualEffectName` 7903 ->
    `spells\priest_leapoffate_impact_02.mdx`: 307 vertices / 410 triangles / 31
    bones plus 6 particle emitters (the separate `priest_leapoffate_impact_01.mdx`
    is 94 vertices / 162 triangles and is not used by visual 18409). The v264 and
    v272 `.skin` blocks are identical except for the header size (0x40 Cata+ vs
-   0x30 WotLK) and the Cata+ shadow-batch array; `scripts/m2_downport` now drops
-   the shadow batches, rebuilds the header, 16-byte-aligns the five data blocks
-   and recomputes `boneCountMax` (21/53/64/256), so the real MoP wings/feathers
-   model ships for 91003. The batches also need rewriting for 3.3.5: shader id 0
-   on disk (the runtime derives it), `textureCoordComboIndex` pointing into a
-   `textureCoordCombos` table generated from the skin and appended to the M2
-   (an empty table is an out-of-bounds read and crashed the client), and
-   `global_flags` masked to v264's bits 0..4. It still refuses post-3.3.5 batch
-   shader ids (`>= 0x8000`). Missing 3.3.5 textures `STARBURST_BLUE.BLP` and
-   `FEATHER_04.BLP` ship in `patch-R`; `T_VFX_RING_AURA.BLP`,
-   `VALKIERWINGWHITE.BLP` and `BLESSINGOFPROTECTION.BLP` are stock. MoP's 10724
-   cast sound is the same SoundEntries id in 3.3.5; its dedicated 22713 impact
-   sound is not.
+   0x30 WotLK) and the Cata+ shadow-batch array; `scripts/m2_downport` drops the
+   shadow batches, rebuilds the header, 16-byte-aligns the five data blocks and
+   recomputes `boneCountMax` (21/53/64/256), so the real MoP wings/feathers model
+   ships for 91003. The batches also need rewriting for 3.3.5: shader id 0 on
+   disk (the runtime derives it), `textureCoordComboIndex` pointing into a
+   `textureCoordCombos` table generated from the skin and appended to the M2 (an
+   empty table is an out-of-bounds read), and `global_flags` masked to v264's
+   bits 0..4. Post-3.3.5 batch shader ids (`>= 0x8000`) are still refused.
+   Missing 3.3.5 textures `STARBURST_BLUE.BLP` and `FEATHER_04.BLP` ship in
+   `patch-R`; `T_VFX_RING_AURA.BLP`, `VALKIERWINGWHITE.BLP` and
+   `BLESSINGOFPROTECTION.BLP` are stock. MoP's 10724 cast sound is the same
+   SoundEntries id in 3.3.5; its dedicated 22713 impact sound is not.
 
 Still open:
 
 1. Which other spells to port (list first, then batch by shared model).
 2. Verify the Legion index-only (0.85 GB) partial-CASC read before committing to 74 GB.
-3. MultiConverter-only cases still remain: chunked Legion+ (`MD21`/`.skel`),
-   post-3.3.5 batch shader ids (`>= 0x8000`) and submesh/geoset remapping. The
-   in-repo tool now covers the common Cata/MoP geometry skin (Leap of Faith).
-4. Multi-texture particles (flags 0x10000000) and ribbons still need manual work; the
-   Smoke Bomb model uses neither.
-5. Confirm in-game look/scale: the model's 4 emitters use `T_VFX_FLARE05_A`,
+3. The in-repo tool does not cover: chunked Legion+ (`MD21`/`.skel`), post-3.3.5
+   batch shader ids (`>= 0x8000`), texture-combiner blend overrides, geoset
+   remapping, multi-texture particles (flags 0x10000000) or ribbons. Those still
+   need MultiConverter/M2Mod/manual 010 work.
+4. Smoke Bomb's look/scale in game: its 4 emitters use `T_VFX_FLARE05_A`,
    `T_VFX_FREEZE_C`, `T_VFX_FLAR_BLUR_64` and `FIRE05`; only `FIRE05.BLP` is missing
    from 3.3.5 and is shipped in `patch-R`.
 

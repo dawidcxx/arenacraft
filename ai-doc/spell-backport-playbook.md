@@ -80,7 +80,8 @@ For 3.3.5 values always use **our** `data/dbc/Spell.dbc`
 
 ## 2. Choosing ids and writing the overlay
 
-- Custom spell ids: **91000+** (Smoke Bomb 91000/91001, Stampeding Roar 91002).
+- Custom spell ids: **91000+** (Smoke Bomb 91000/91001, Stampeding Roar 91002,
+  Leap of Faith 91003).
 - Custom icon ids: **4400+** (4400 leap of faith, 4401 smoke bomb, 4402 stampeding roar).
 - Add rows to `src/dbc-overlay/zon/<DbcName>.zon`; the file name is the target
   DBC name exactly (`Spell.zon` -> `Spell.dbc`).

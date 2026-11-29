@@ -155,6 +155,7 @@ the tool generates that table from the converted skin and appends it to the M2.
 Shipping a geometry skin without it makes 3.3.5 read past the empty table and
 crash. The tool refuses chunked Legion+ (`MD21`) models and Cata+ batch shader
 ids >= 0x8000 (multi-texture/combiner rewrite), which need M2Mod/MultiConverter.
-See
+Output is validated against `SPELLS\Kologarn_Arm_FadeIn.M2` (ships in both
+clients) and against MultiConverter on the Leap of Faith model. See
 [ai-doc/client-spell-porting](../ai-doc/client-spell-porting.md#custom-spell-models-backported-visuals)
 for the DBC side of the chain.

@@ -330,12 +330,12 @@ had to join the `patch-D.mpq` whitelist.
 
 `CastKit` 812 comes from stock Challenging Roar (AnimID 55 + sound 3326), so the
 bear roar animation and sound come for free. MoP adds a dedicated
-`Druid_Stampeding_Roar_01` chest model on impact, but it was not downported (the
-tool now supports geometry skins, but this backport predates that and uses the
-stock Savage Roar roar visual instead). The buff trail is the exact MoP choice: Sprint's
-`Sprint_Impact_Chest.mdx` (WotLK effect 1184), which Dash already uses as its
-`StateKit` chest effect. A `StateKit` renders on **every** unit carrying the
-aura, so each buffed party member trails while moving.
+`Druid_Stampeding_Roar_01` chest model on impact, but it was not downported; the
+impact burst uses the stock Savage Roar roar visual instead. The buff trail is
+the exact MoP choice: Sprint's `Sprint_Impact_Chest.mdx` (WotLK effect 1184),
+which Dash already uses as its `StateKit` chest effect. A `StateKit` renders on
+**every** unit carrying the aura, so each buffed party member trails while
+moving.
 
 The row was built from 5209's bear/cooldown/range frame with the taunt replaced.
 The snare break is not an aura: a `SPELL_EFFECT_SCRIPT_EFFECT` with
@@ -367,18 +367,17 @@ downported to v264, and a small visual chain:
 | 6364 | `SpellVisual` | `CastKit` 6364, `TargetImpactKit` 6365 (like Intervene's ally-impact kit), no missile |
 
 The MoP model (`spells\priest_leapoffate_impact_02.mdx`, effect name 7903) has
-307 vertices / 410 triangles / 31 bones plus 6 particle emitters. Its `.skin`
-carries real mesh data, which the tool originally refused; `scripts/m2_downport`
-now converts geometry skins too. The five skin data blocks (vertex lookup,
-indices, per-vertex bones, 0x30-byte submeshes, 0x18-byte batches) are
-layout-identical between v264 and Cata+/MoP, so the conversion drops the Cata+
-shadow-batch array, rebuilds the 0x30 header, 16-byte-aligns the blocks and
-recomputes `boneCountMax` (21/53/64/256). It also rewrites the batches the way
-MultiConverter's `SkinFix` does: 3.3.5 keeps shader id 0 on disk (the shader is
-derived at runtime) and the batch's `textureCoordComboIndex` has to index the
+307 vertices / 410 triangles / 31 bones plus 6 particle emitters.
+`scripts/m2_downport` handles geometry skins like this one: the five data blocks
+(vertex lookup, indices, per-vertex bones, 0x30-byte submeshes, 0x18-byte
+batches) are layout-identical between v264 and Cata+/MoP, so the conversion drops
+the Cata+ shadow-batch array, rebuilds the 0x30 header, 16-byte-aligns the blocks
+and recomputes `boneCountMax` (21/53/64/256). It also rewrites the batches the
+way MultiConverter's `SkinFix` does: 3.3.5 keeps shader id 0 on disk (the shader
+is derived at runtime) and the batch's `textureCoordComboIndex` has to index the
 M2's `textureCoordCombos` table, which the tool generates from the skin and
-appends to the M2. Skipping that table was the first shipping crash: the client
-indexed past its end. The tool still refuses post-3.3.5 shader ids
+appends to the M2. Shipping that table is required: without it the client indexes
+past an empty array and crashes. The tool still refuses post-3.3.5 shader ids
 (`>= 0x8000`). The two LOD skins are both shipped:
 
 ```
@@ -388,6 +387,9 @@ resources/Spells/Priest_LeapofFate_Impact_0201.skin   LOD 1
 resources/Spells/STARBURST_BLUE.BLP                   missing from 3.3.5
 resources/Spells/FEATHER_04.BLP                       missing from 3.3.5
 ```
+
+Confirmed in the 3.3.5 client: the wings/feathers adornment renders on both the
+cast and the target-impact kit.
 
 `T_VFX_RING_AURA.BLP`, `VALKIERWINGWHITE.BLP` and `BLESSINGOFPROTECTION.BLP`
 already exist in 3.3.5 and are not shipped (overriding shared textures would

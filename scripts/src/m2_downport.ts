@@ -19,8 +19,8 @@
  *      convertSkin.
  *   4. `textureCoordCombos` (the skin batches' texture-unit lookup, M2 header
  *      0x88/0x8C) is generated from the skin batches. Without it every
- *      `textureCoordComboIndex` indexes an empty array and the client reads
- *      out of bounds - the reason a converted mesh used to crash the client.
+ *      `textureCoordComboIndex` indexes an empty array and the client reads out
+ *      of bounds, so the converter always emits it.
  *
  * Multi-texture data (the trailing 16 bytes) has no WotLK equivalent, so it is
  * dropped: the same trade-off MultiConverter makes, and the reason a downported
