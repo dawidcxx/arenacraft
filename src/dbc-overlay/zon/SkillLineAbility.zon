@@ -1,0 +1,31 @@
+// SkillLineAbility.dbc fields (3.3.5, 14 fields):
+//   0: ID
+//   1: SkillLine            5: ExcludeRace           10: TrivialSkillLineRankHigh
+//   2: Spell                6: ExcludeClass          11: TrivialSkillLineRankLow
+//   3: RaceMask             7: MinSkillLineRank      12: CharacterPoints[0]
+//   4: ClassMask            8: SupercededBySpell     13: CharacterPoints[1]
+//                           9: AcquireMethod
+//
+// The client places a spell in the spellbook tab of its SkillLine, so a custom
+// spell with no row here shows up in the General tab. Rows are keyed by field 0
+// (the row id); the (SkillLine, Spell) pair is what the client groups on.
+// Stampeding Roar (91002) gets the same shape as Challenging Roar (5209,
+// row 3306): Feral Combat (134), Druid only (ClassMask 1 << (11 - 1) = 1024).
+.{
+    .{
+        90000, // 0 ID (unused by the client, must be unique)
+        134, // 1 SkillLine: Feral Combat (Druid)
+        91002, // 2 Spell: Stampeding Roar (Arenacraft)
+        0, // 3 RaceMask: all races
+        1024, // 4 ClassMask: Druid (1 << 10)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
+}

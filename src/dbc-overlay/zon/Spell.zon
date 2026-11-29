@@ -548,6 +548,10 @@
     // (Spell::EffectScriptEffect in the core) - no immunity, no per-tick work.
     // SpellVisual 748 is Challenging Roar's bear roar animation/sound, which is
     // already in the 3.3.5 client; only the icon had to be added.
+    // Description[0] stays the full cast description; ToolTip[0] is the aura
+    // description, so the buff every raid member carries only says what the
+    // aura actually does instead of repeating the cast text.
+    // The Feral spellbook tab comes from SkillLineAbility.zon (SkillLine 134).
     .{
         91002, // 0 Stampeding Roar (Arenacraft)
         0, // 1 no cooldown category
@@ -736,7 +740,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "The Druid roars, increasing the movement speed of all friendly players within 10 yards by 30% for 8 sec and removing all roots and snares on those targets. Only usable in Bear Form.", // 187 ToolTip[0]
+        "Increases movement speed by 30%.", // 187 ToolTip[0] (aura/buff tooltip)
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]

@@ -15,7 +15,7 @@ Two real backports from this repo:
 
 | Backport | New assets | Actual work |
 |---|---|---|
-| **Stampeding Roar** (MoP 106898 -> 91002) | none; stock `SpellVisual 748` (Challenging Roar) | icon + `Spell` row + one `case` for the snare break |
+| **Stampeding Roar** (MoP 106898 -> 91002) | none; stock `SpellVisual 748` (Challenging Roar) | icon + `Spell` row + `SkillLineAbility` row (Feral tab) + one `case` for the snare break |
 | **Smoke Bomb** (MoP) | new M2 + skin + texture + icon | M2 downport + `SpellVisual` chain + two `Spell` rows + core aura rule |
 
 Default to the first row. The second is the exception, not the template.
@@ -124,6 +124,11 @@ Other traps:
   auras; do not "fix" it to `1` without a reason.
 - `Attributes` `0x40010` = ability + don't sheathe; `0x04000000` is
   `AURA_IS_DEBUFF` (red), so leave it off for buffs.
+- The spellbook tab is **not** a `Spell.dbc` field. The client files a spell
+  under the `SkillLine` of its `SkillLineAbility.dbc` rows; with no row it lands
+  in General. Add a `SkillLineAbility.zon` row (and whitelist that DBC in
+  `patches.zig`) — Stampeding Roar 91002 uses Feral Combat `134`, ClassMask
+  `1024`, mirroring Challenging Roar 5209.
 
 ## 4. Reusing stock visuals (the big time saver)
 

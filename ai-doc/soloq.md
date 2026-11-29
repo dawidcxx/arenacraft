@@ -5,7 +5,8 @@ Living notes for the arena solo-queue subsystem. Code lives in
 
 Status: the isolated queue/matchmaker, the post-match rating adjustment and the
 arena pop are implemented. The matchmaker has two runtime-selectable modes
-(`flex` by default and `mch`; see Matchmaker modes below). A temporary NPC
+(`flex` by default and `mch`, controlled by `AC_SOLOQ_MODE`; see Matchmaker modes
+below). A temporary NPC
 front-end exists for end-to-end testing; players get the client "in queue"
 badge and, when a match forms, the rated 5v5 arena invite ("Enter Battle")
 dialog. The queue/badge track is 5v5
@@ -114,7 +115,10 @@ The composition rule is a runtime-selectable strategy. There are two today:
 | `flex` (default) | any two DPS (melee or caster) plus one healer | at least 4 DPS and 2 healers |
 | `mch` | exactly one melee, one caster and one healer | at least 2 of each role |
 
-`flex` is the default at startup. An admin switches at runtime with
+`flex` is the default at startup. The default is set in C++ from the config option
+`Soloq.Mode`, which in this repo is read from the environment variable
+`AC_SOLOQ_MODE` (`flex` when unset, `mch` for the strict composition). It is
+applied on startup and on `reload config`. An admin switches at runtime with
 `.soloq mode flex` or `.soloq mode mch`; `.soloq mode` alone prints the current
 one. The waiting queue is kept across the switch: role, wait time and MMR do not
 depend on the composition rule, so queued players simply become eligible under
@@ -129,7 +133,8 @@ compatibility, the avoid list, team imbalance and the fairness ordering.
 `FlexMatchmaker` and `MchMatchmaker` are the current implementations, built by
 `makeMatchmaker`. Adding a mode means implementing the interface, adding an
 enum value, a factory case and cases in `parseMode`, `modeName` and
-`modeRequirement`. The mode is runtime state only: a restart returns to `flex`.
+`modeRequirement`. The mode is runtime state only: a restart returns to the
+configured default (`flex` unless `AC_SOLOQ_MODE=mch`).
 
 ## Matchmaking (`SoloqQueue`)
 
@@ -594,7 +599,9 @@ Admin commands:
   Does not clear the per-character pass cache.
 - `.soloq mode [flex|mch]` - print or switch the runtime matchmaker
   (`SoloqService::setMode`). Changing it keeps the waiting queue and running
-  arenas intact; no one has to requeue. A restart returns to `flex`.
+  arenas intact; no one has to requeue. A restart (or `reload config`) returns to
+  the configured default: `Soloq.Mode` / `AC_SOLOQ_MODE`, `flex` unless set to
+  `mch`.
 
 ## Wiring
 

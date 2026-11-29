@@ -47,12 +47,17 @@ public:
                                    char const* code) override;
 };
 
-// Sets up the SoloQ NPC's shared creature template at startup.
+// Sets up the SoloQ NPC's shared creature template at startup and applies the
+// configured default matchmaker mode.
 class SoloqNpcSetup : public WorldScript
 {
 public:
-  SoloqNpcSetup() : WorldScript("arenacraft::soloq::SoloqNpcSetup", {WORLDHOOK_ON_STARTUP}) {}
+  SoloqNpcSetup()
+      : WorldScript("arenacraft::soloq::SoloqNpcSetup", {WORLDHOOK_ON_AFTER_CONFIG_LOAD, WORLDHOOK_ON_STARTUP})
+  {
+  }
 
+  void OnAfterConfigLoad(bool reload) override;
   void OnStartup() override;
 };
 

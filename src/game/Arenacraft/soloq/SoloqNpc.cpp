@@ -8,6 +8,7 @@
 #include "CharacterCache.h"
 #include "CharacterCheck.hpp"
 #include "Chat.h"
+#include "Config.h"
 #include "GameTime.h"
 #include "Log.h"
 #include "ObjectAccessor.h"
@@ -24,6 +25,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -243,6 +245,20 @@ void SoloqNpc::OnCreatureAddWorld(Creature* creature)
 {
   if (creature->GetEntry() == Entry)
     creature->ReplaceAllNpcFlags(UNIT_NPC_FLAG_GOSSIP);
+}
+
+void SoloqNpcSetup::OnAfterConfigLoad(bool /*reload*/)
+{
+  std::string const value = sConfigMgr->GetOption<std::string>("Soloq.Mode", "flex");
+
+  SoloqMode mode = SoloqMode::Flex;
+  if (std::optional<SoloqMode> const parsed = parseMode(value))
+    mode = *parsed;
+  else
+    LOG_ERROR("server.loading", "Soloq.Mode: unknown mode '{}' (expected 'flex' or 'mch'), using flex", value);
+
+  SoloqService::instance().setMode(mode);
+  LOG_INFO("server.loading", "SoloQ matchmaker mode: {} (AC_SOLOQ_MODE)", modeName(mode));
 }
 
 void SoloqNpcSetup::OnStartup()

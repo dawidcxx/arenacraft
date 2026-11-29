@@ -23,6 +23,7 @@ pub const manifest_format = "# arenacraft-patch v2\n";
 
 /// DBCs offered to clients
 pub const dbc_files = [_][]const u8{
+    "SkillLineAbility.dbc",
     "Spell.dbc",
     "SpellIcon.dbc",
     "SpellVisual.dbc",

@@ -88,11 +88,16 @@ The authoritative layout is `struct SpellEntry` in
 | `116-118` | EffectTriggerSpell[0..2] |
 | `136-151` | SpellName[16 locales] |
 | `153-168` | Rank[16 locales] |
-| `170-185` | Description[16 locales] |
-| `187-202` | ToolTip[16 locales] |
+| `170-185` | Description[16 locales] (spellbook/action-bar text) |
+| `187-202` | ToolTip[16 locales] (aura/buff/debuff text) |
 | `208` | SpellFamilyName |
 | `216-218` | EffectDamageMultiplier[0..2] |
 | `229-231` | EffectBonusMultiplier[0..2] |
+
+`Description` is what the spellbook and action bar show; `ToolTip` is the text
+on the aura icon a unit carries. They are separate fields, so a buff can carry a
+short effect description while the cast spell keeps the full explanation
+(Stampeding Roar 91002: `ToolTip[0]` = "Increases movement speed by 30%.").
 
 Inspect a record:
 
@@ -300,7 +305,14 @@ client already has, so 91002 only needed an icon and a `Spell` row:
 | Id | Table | Row |
 |----|-------|-----|
 | 4402 | `SpellIcon` | `Interface\Icons\Spell_Druid_stampedingroar_cat` |
+| 90000 | `SkillLineAbility` | Feral Combat (134), Druid (ClassMask 1024), same shape as Challenging Roar (5209); puts the spell in the Feral tab instead of General |
 | 91002 | `Spell` | instant, 10 yd, 8 s, 3 min CD, Bear/Dire Bear only (`Stances` 144); `Effect[0]=65` raid speed aura (+30%), `Effect[1]=77` script effect that strips roots/snares once |
+
+Spellbook tabs are not a `Spell.dbc` field: the client files a spell under the
+`SkillLine` of every `SkillLineAbility` row that names it, and a spell with no
+row lands in General. Row 90000 adds Feral Combat 134 for 91002, which is why
+the spell shows up in the Druid's Feral tab; `SkillLineAbility.dbc` therefore
+had to join the `patch-D.mpq` whitelist.
 
 `SpellVisual` 748 is stock Challenging Roar (`CastKit` 812: AnimID 55 + sound
 3326), so the bear roar animation and sound come for free. The row was built from
@@ -309,7 +321,10 @@ an aura: a `SPELL_EFFECT_SCRIPT_EFFECT` with `ImplicitTargetA =
 TARGET_UNIT_CASTER_AREA_RAID` reaches the same party members, and
 `Spell::EffectScriptEffect` removes `SPELL_AURA_MOD_ROOT` /
 `SPELL_AURA_MOD_DECREASE_SPEED` once at cast time. That avoids the continuous
-immunity an aura would give and keeps late joiners unaffected.
+immunity an aura would give and keeps late joiners unaffected. `Description[0]`
+keeps the full cast text; `ToolTip[0]` (the aura description) is just
+"Increases movement speed by 30%.", so the buff every raid member carries reads
+like a normal aura instead of repeating the cast rules.
 
 The starting-spell grant is gated on `arenacraft::isDevRealm()`
 (`AC_IS_DEV_REALM`), so the live realm never learns it; existing PTR characters
