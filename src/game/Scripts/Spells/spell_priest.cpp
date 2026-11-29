@@ -32,6 +32,9 @@
 enum PriestSpells
 {
   SPELL_PRIEST_DIVINE_AEGIS                    = 47753,
+  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1  = 91007,
+  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2  = 91008,
+  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3  = 91009,
   SPELL_PRIEST_EMPOWERED_RENEW                 = 63544,
   SPELL_PRIEST_GLYPH_OF_CIRCLE_OF_HEALING      = 55675,
   SPELL_PRIEST_GLYPH_OF_LIGHTWELL              = 55673,
@@ -60,6 +63,7 @@ enum PriestSpells
 enum PriestSpellIcons
 {
   PRIEST_ICON_ID_BORROWED_TIME          = 2899,
+  PRIEST_ICON_ID_EMBRACED_BY_THE_FLAME  = 4403,
   PRIEST_ICON_ID_EMPOWERED_RENEW_TALENT = 3021,
   PRIEST_ICON_ID_PAIN_AND_SUFFERING     = 2874,
 };
@@ -826,6 +830,88 @@ class spell_pri_renew : public AuraScript
   }
 };
 
+// 14914 - Holy Fire (all ranks)
+// Embraced by the Flame (91004-91006, Discipline tier 8): while the Holy Fire
+// damage-over-time effect burns, it also reduces the target's armor by the
+// percentage carried by the talent rank. The periodic-damage bonus itself is a
+// plain SPELLMOD_DOT spell mod in Spell.dbc; only the target-side debuff needs
+// a script.
+class spell_pri_embraced_by_the_flame : public AuraScript
+{
+  PrepareAuraScript(spell_pri_embraced_by_the_flame);
+
+  bool Validate(SpellInfo const* /*spellInfo*/) override
+  {
+    return ValidateSpellInfo({SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1, SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
+                              SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3});
+  }
+
+  // Rank index (0..2) of the caster's talent, or -1 when it is not learned.
+  // The talent's dummy effect stores 10/20/30 percent, so it doubles as the
+  // rank marker (see Spell.zon, effect 1).
+  int32 GetTalentRank(Unit* caster) const
+  {
+    AuraEffect const* marker =
+        caster->GetDummyAuraEffect(SPELLFAMILY_PRIEST, PRIEST_ICON_ID_EMBRACED_BY_THE_FLAME, EFFECT_1);
+    if (!marker)
+      return -1;
+
+    if (marker->GetAmount() >= 30)
+      return 2;
+    if (marker->GetAmount() >= 20)
+      return 1;
+    return 0;
+  }
+
+  void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
+  {
+    Unit* caster = GetCaster();
+    Unit* target = GetTarget();
+    if (!caster || !target)
+      return;
+
+    int32 rank = GetTalentRank(caster);
+    if (rank < 0)
+      return;
+
+    static uint32 const armorSpells[3] = {SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1,
+                                          SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
+                                          SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3};
+
+    // Armor percentage debuffs do not stack: only the strongest rank applies.
+    for (int32 stronger = rank + 1; stronger < 3; ++stronger)
+      if (target->HasAura(armorSpells[stronger]))
+        return;
+
+    for (int32 weaker = 0; weaker < rank; ++weaker)
+      target->RemoveAurasDueToSpell(armorSpells[weaker]);
+
+    caster->CastSpell(target, armorSpells[rank], true, nullptr, aurEff);
+  }
+
+  void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+  {
+    Unit* caster = GetCaster();
+    Unit* target = GetTarget();
+    if (!caster || !target)
+      return;
+
+    // The talent may already be gone (respec while the DoT is running), so
+    // remove every armor rank this caster owns instead of re-resolving it.
+    for (uint32 armorSpell : {SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1, SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
+                              SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3})
+      target->RemoveAura(armorSpell, caster->GetGUID());
+  }
+
+  void Register() override
+  {
+    OnEffectApply += AuraEffectApplyFn(spell_pri_embraced_by_the_flame::HandleApply, EFFECT_1,
+                                       SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
+    OnEffectRemove += AuraEffectRemoveFn(spell_pri_embraced_by_the_flame::HandleRemove, EFFECT_1,
+                                         SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
+  }
+};
+
 // -32379 - Shadow Word Death
 class spell_pri_shadow_word_death : public SpellScript
 {
@@ -968,6 +1054,7 @@ void AddSC_priest_spell_scripts()
   RegisterSpellScript(spell_pri_circle_of_healing);
   RegisterSpellScript(spell_pri_divine_aegis);
   RegisterSpellScript(spell_pri_divine_hymn);
+  RegisterSpellScript(spell_pri_embraced_by_the_flame);
   RegisterSpellScript(spell_pri_glyph_of_prayer_of_healing);
   RegisterSpellScript(spell_pri_guardian_spirit);
   RegisterSpellScript(spell_pri_hymn_of_hope);

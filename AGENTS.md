@@ -161,6 +161,11 @@ patch the code path instead when the rule is ours.
 - Repo was restructured from upstream: `src/server/game/...` → `src/game/...`.
   AC wiki docs and old diffs reference stale paths.
 - `.env` holds secrets; never commit it.
+- **Do NOT update the website or armory for PTR content.** `apps/site/**`,
+  including the generated
+  `apps/site/packages/backend/src/features/armory/generated/armoryData.ts`, is
+  out of scope for PTR/gameplay work and will be synced much later. Do not
+  regenerate or hand-edit it when adding custom spells/talents.
 - `ai-doc/` holds living reference notes (e.g. `ai-doc/vendor.md`). If a doc is
   outdated or wrong when you touch the area it describes, update/reify it in the
   same change — don't leave it stale.

@@ -1,0 +1,64 @@
+// Talent.dbc fields (3.3.5, 23 fields):
+//   0: ID
+//   1: TabID           (TalentTab.dbc)
+//   2: TierID
+//   3: ColumnIndex
+//   4: SpellRank[0]    (Spell.dbc)
+//   5: SpellRank[1]
+//   6: SpellRank[2]
+//   7: SpellRank[3]
+//   8: SpellRank[4]
+//   9: SpellRank[5]
+//   10: SpellRank[6]
+//   11: SpellRank[7]
+//   12: SpellRank[8]
+//   13: PrereqTalent[0] (Talent.dbc)
+//   14: PrereqTalent[1]
+//   15: PrereqTalent[2]
+//   16: PrereqRank[0]
+//   17: PrereqRank[1]
+//   18: PrereqRank[2]
+//   19: Flags
+//   20: RequiredSpellID (Spell.dbc)
+//   21: CategoryMask[0] (CreatureFamily.dbc)
+//   22: CategoryMask[1]
+//
+// A talent's ranks are the Spell.dbc rows the client learns per point spent;
+// the icon and tooltip come from the first non-empty rank's spell, not from
+// this table. Adding/replacing a talent therefore means: keep the row id and
+// position, point SpellRank at the new spells, and add those spells (and their
+// icon) to Spell.zon / SpellIcon.zon.
+//
+// Row 1902 is the Discipline tier 8 / column 0 talent that ships as Empowered
+// Renew (63534/63542/63543). We replace its rank list with Embraced by the
+// Flame (91004/91005/91006, see Spell.zon); the old Empowered Renew spells are
+// left untouched and simply stop being granted by the tree. PrereqRank[0] = 2
+// is copied from the original row (there is no PrereqTalent, so it is inert);
+// keeping it avoids changing anything else about the slot.
+.{
+    .{
+        1902, // 0 ID - Empowered Renew slot
+        202, // 1 TabID - Discipline (Priest)
+        8, // 2 TierID
+        0, // 3 ColumnIndex
+        91004, // 4 SpellRank[0] - Embraced by the Flame, rank 1
+        91005, // 5 SpellRank[1] - Embraced by the Flame, rank 2
+        91006, // 6 SpellRank[2] - Embraced by the Flame, rank 3
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        2, // 16 PrereqRank[0] (inert without a PrereqTalent; copied from the stock row)
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        0, // 19 Flags
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
+}

@@ -21,19 +21,23 @@ mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 `spellicon.dbc`; rename the overlay to `SpellIcon.zon`"). Only the `.dbc` files
 named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
-`SpellVisualKit.zon`, `SpellVisualEffectName.zon` and `SkillLineAbility.zon`
-exist (the visual ones add the Smoke Bomb model chain, Stampeding Roar's
-roar burst/Sprint trail and Leap of Faith's downported wings model; the last puts
-Stampeding Roar in the Druid Feral tab and Leap of Faith in the Priest
-Discipline tab); all six DBCs are also whitelisted for `patch-D.mpq`.
+`SpellVisualKit.zon`, `SpellVisualEffectName.zon`, `SkillLineAbility.zon` and
+`Talent.zon` exist (the visual ones add the Smoke Bomb model chain, Stampeding
+Roar's roar burst/Sprint trail and Leap of Faith's downported wings model;
+`SkillLineAbility.zon` puts Stampeding Roar in the Druid Feral tab and Leap of
+Faith in the Priest Discipline tab; `Talent.zon` replaces the Empowered Renew
+talent with Embraced by the Flame); all seven DBCs are also whitelisted for
+`patch-D.mpq` (`dbc_files` in `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon ID 4400:
+`TextureFilename: string`) currently adds icon IDs 4400-4403:
 
 ```zig
 .{
     .{ 4400, "Interface\\Icons\\priest_spell_leapoffaith_a" },
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },
+    .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
+    .{ 4403, "Interface\\Icons\\Spell_Holy_SearingLightPriest" },
 }
 ```
 
@@ -62,6 +66,44 @@ Strings are reused if an identical entry already exists in the string block, and
 files are only rewritten when their bytes actually change, so running the tool
 repeatedly is idempotent. Writes go through a temporary file and an atomic
 replace.
+
+## Replacing a talent (Talent.dbc)
+
+`Talent.dbc` is 23 positional fields. A talent's **rank spells** are the
+`Spell.dbc` rows the client learns per point spent; the tree icon and tooltip
+come from the first non-empty rank's spell, not from `Talent.dbc`. Replacing a
+talent therefore keeps the row id, tab, tier and column and only repoints the
+`SpellRank` list:
+
+| Field | Meaning |
+|-------|---------|
+| `0` | ID |
+| `1` | `TabID` (`TalentTab.dbc`) |
+| `2` | `TierID` |
+| `3` | `ColumnIndex` |
+| `4-12` | `SpellRank[0..8]` (`Spell.dbc`) |
+| `13-15` | `PrereqTalent[0..2]` (`Talent.dbc`) |
+| `16-18` | `PrereqRank[0..2]` |
+| `19` | Flags |
+| `20` | `RequiredSpellID` (`Spell.dbc`) |
+| `21-22` | `CategoryMask[0..1]` (`CreatureFamily.dbc`) |
+
+`src/dbc-overlay/zon/Talent.zon` replaces Empowered Renew in row 1902
+(Discipline, tier 8, column 0) with Embraced by the Flame (91004-91006). The old
+Empowered Renew spells 63534/63542/63543 stay untouched in `Spell.dbc`; they
+simply stop being granted by the tree. The replacement spells live in
+`Spell.zon`, use `SpellIconID` 4403 from `SpellIcon.zon`, and implement the
+talent as a passive `SPELL_AURA_ADD_FLAT_MODIFIER` (SPELLMOD_DOT) plus a dummy
+marker; the target-side armor debuff is applied by
+`spell_pri_embraced_by_the_flame` (bound to Holy Fire in
+`spell_script_names`).
+
+Check the patched row before shipping:
+
+```sh
+bun scripts/dbc_dump /tmp/stage/dbc/Talent.dbc -f 1,2,3,4,5,6,7,8,9,10,11,12
+# 1902  202 8 0 91004 91005 91006 0 0 0 0 0 0
+```
 
 ## Build integration
 
