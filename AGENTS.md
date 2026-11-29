@@ -128,6 +128,10 @@ patch the code path instead when the rule is ours.
 - Write custom systems directly in the core (`src/game/`). For event hooks use
   the script registries in `src/game/Scripting/ScriptDefines/` (PlayerScript,
   AllCreatureScript, ArenaScript, ...).
+- Work-in-progress content meant only for the PTR realm must gate on
+  `arenacraft::isDevRealm()` (`src/game/Arenacraft/DevRealm.hpp`): it is true
+  only when `AC_IS_DEV_REALM=1`, which `arenacraft-infra` sets on the PTR world
+  container and leaves unset (false) on production.
 - Custom player lifecycle (login/level-80 flow): write plain core code in
   `src/game/`.
 - Spell fixes:
