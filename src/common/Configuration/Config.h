@@ -50,10 +50,10 @@ public:
   std::optional<std::size_t> ApplyEnvFile(std::string const& path);
 
   std::string const GetDataPath();
-  std::string const GetAssetsPath();
+  std::string const GetResourcesPath();
 
   /// Resolves a relative path against the executable directory, matching how
-  /// DataDir/AssetsDir are treated. Absolute paths are returned unchanged.
+  /// DataDir/ResourcesDir are treated. Absolute paths are returned unchanged.
   static std::string ResolvePath(std::string const& path);
 
   /// Directory containing the running executable - all relative dir/file

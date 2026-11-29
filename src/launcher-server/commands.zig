@@ -128,7 +128,7 @@ fn resolveArchive(
 ) ResolvedArchive {
     const patches = ctx.patches orelse return .{ .response = failure(
         "patches_disabled",
-        "launcher-server has no patch archives (start it with the data and assets directories)",
+        "launcher-server has no patch archives (start it with the data and resources directories)",
     ) };
 
     const payload = protocol.parsePayload(protocol.PatchPayload, allocator, request.payload) catch |err| {

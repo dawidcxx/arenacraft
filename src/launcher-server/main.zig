@@ -21,14 +21,14 @@ pub const Config = extern struct {
     /// NUL-terminated `DataDir` (the directory containing `dbc/`).
     data_dir: ?[*:0]const u8,
     /// NUL-terminated directory whose tree becomes `patch-R.mpq`.
-    assets_dir: ?[*:0]const u8,
+    resources_dir: ?[*:0]const u8,
 };
 
 comptime {
     const pointer = @alignOf(usize);
     std.debug.assert(@offsetOf(Config, "root") == pointer);
     std.debug.assert(@offsetOf(Config, "data_dir") == pointer * 2);
-    std.debug.assert(@offsetOf(Config, "assets_dir") == pointer * 3);
+    std.debug.assert(@offsetOf(Config, "resources_dir") == pointer * 3);
 }
 
 /// std.Io.Threaded allocates its task/thread bookkeeping from here from worker
@@ -97,10 +97,10 @@ fn serve(config: Config) !void {
     if (root_dir == null) std.log.info("launcher-server file serving disabled (pass --root)", .{});
 
     const data_dir = if (config.data_dir) |path| std.mem.span(path) else return error.MissingDataDir;
-    const assets_dir = if (config.assets_dir) |path| std.mem.span(path) else return error.MissingAssetsDir;
+    const resources_dir = if (config.resources_dir) |path| std.mem.span(path) else return error.MissingResourcesDir;
     var patches = try patches_mod.Patches.init(io, allocator, .{
         .data_dir = data_dir,
-        .assets_dir = assets_dir,
+        .resources_dir = resources_dir,
     });
     defer patches.deinit();
 

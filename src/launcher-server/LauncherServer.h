@@ -3,7 +3,7 @@
  * launcher-server implementation (main.zig).
  *
  * Keep the struct layout in sync with `Config` in main.zig. `root`,
- * `data_dir` and `assets_dir` are NUL-terminated paths; the pointers follow
+ * `data_dir` and `resources_dir` are NUL-terminated paths; the pointers follow
  * the port and are naturally aligned.
  */
 
@@ -22,7 +22,7 @@ extern "C"
     std::uint16_t port;
     char const*   root;
     char const*   data_dir;
-    char const*   assets_dir;
+    char const*   resources_dir;
   };
 
   int launcherServerRun(struct LauncherServerConfig const* config);

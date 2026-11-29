@@ -146,7 +146,7 @@ starting the server; see [dbc-overlay](dbc-overlay.md).
 
 ### `patch-R.mpq`
 
-Packs every regular file below `<AssetsDir>` (default `<DataDir>/../assets`).
+Packs every regular file below `<ResourcesDir>` (default `<DataDir>/../resources`).
 The directory tree is mirrored at the archive root; `/` becomes `\` so paths
 are canonical MPQ paths. Symlinks and directories are skipped.
 
@@ -192,30 +192,30 @@ Verified against the repo's libmpq: a generated `patch-D.mpq` extracts
 
 The patch inputs are configured by environment variables only (`Cli.cpp`
 loads `.env` and `ConfigMgr` like the other `ac` subcommands). There are
-deliberately no `--data-dir`/`--assets-dir` flags, so there is one source of
+deliberately no `--data-dir`/`--resources-dir` flags, so there is one source of
 truth:
 
 | env              | default             | meaning |
 |------------------|---------------------|---------|
 | `AC_DATA_DIR`    | `<exe dir>/data`    | directory containing `dbc/` |
-| `AC_ASSETS_DIR`  | `<DataDir>/../assets` | tree packed into `patch-R.mpq` |
+| `AC_RESOURCES_DIR`  | `<DataDir>/../resources` | tree packed into `patch-R.mpq` |
 
 Relative paths resolve against the executable directory, matching `DataDir`
 elsewhere. Paths are normalized (`.`/`..` and trailing separators), so
-`AC_DATA_DIR=/srv/ac/data/` still derives `/srv/ac/assets`. `AssetsDir`
-defaults to the `assets` **sibling of the resolved data directory**, so the
+`AC_DATA_DIR=/srv/ac/data/` still derives `/srv/ac/resources`. `ResourcesDir`
+defaults to the `resources` **sibling of the resolved data directory**, so the
 usual repo layout (`AC_DATA_DIR=../../data`) automatically picks up
-`../../assets` without a second variable. A missing
-`<DataDir>/dbc/<whitelisted file>` or an unreadable `<AssetsDir>` fails
+`../../resources` without a second variable. A missing
+`<DataDir>/dbc/<whitelisted file>` or an unreadable `<ResourcesDir>` fails
 startup: a launcher downloading a stale/absent patch is worse than a server
-that refuses to start. An existing but empty assets tree is allowed and
+that refuses to start. An existing but empty resources tree is allowed and
 produces an archive containing only its manifest.
 
 ## Examples
 
 ```sh
-# builds patch-D.mpq/patch-R.mpq from ./data/dbc and ./assets, then listens.
-# patch-R defaults to the `assets` sibling of AC_DATA_DIR.
+# builds patch-D.mpq/patch-R.mpq from ./data/dbc and ./resources, then listens.
+# patch-R defaults to the `resources` sibling of AC_DATA_DIR.
 AC_DATA_DIR="$PWD/data" \
   ./zig-out/bin/ac launcher-server --root ./launcher-files
 ```

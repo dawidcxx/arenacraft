@@ -21,7 +21,7 @@ constexpr std::uint16_t DefaultPort = 5815;
 
 static_assert(offsetof(LauncherServerConfig, root) == sizeof(void*), "layout must match Config in main.zig");
 static_assert(offsetof(LauncherServerConfig, data_dir) == sizeof(void*) * 2, "layout must match Config in main.zig");
-static_assert(offsetof(LauncherServerConfig, assets_dir) == sizeof(void*) * 3, "layout must match Config in main.zig");
+static_assert(offsetof(LauncherServerConfig, resources_dir) == sizeof(void*) * 3, "layout must match Config in main.zig");
 } // namespace
 
 int launcher_server_main(int argc, char** argv)
@@ -79,12 +79,12 @@ int launcher_server_main(int argc, char** argv)
   std::string const root = parser.get<std::string>("--root");
   config.root            = root.empty() ? nullptr : root.c_str();
 
-  // Patch inputs are configured by AC_DATA_DIR / AC_ASSETS_DIR only; keeping
+  // Patch inputs are configured by AC_DATA_DIR / AC_RESOURCES_DIR only; keeping
   // them off the CLI avoids two code paths with different defaults.
-  std::string const dataDir   = sConfigMgr->GetDataPath();
-  std::string const assetsDir = sConfigMgr->GetAssetsPath();
-  config.data_dir             = dataDir.c_str();
-  config.assets_dir           = assetsDir.c_str();
+  std::string const dataDir      = sConfigMgr->GetDataPath();
+  std::string const resourcesDir = sConfigMgr->GetResourcesPath();
+  config.data_dir                = dataDir.c_str();
+  config.resources_dir           = resourcesDir.c_str();
 
   return launcherServerRun(&config);
 }

@@ -383,7 +383,7 @@ std::filesystem::path NormalizePath(std::filesystem::path path)
 }
 } // namespace
 
-// Paths like DataDir and AssetsDir are resolved relative to the executable
+// Paths like DataDir and ResourcesDir are resolved relative to the executable
 // ("data" means <exe dir>/data). Absolute paths are used as-is.
 std::string ConfigMgr::ResolvePath(std::string const& path)
 {
@@ -397,17 +397,17 @@ std::string ConfigMgr::ResolvePath(std::string const& path)
 
 std::string const ConfigMgr::GetDataPath() { return ResolvePath(GetOption<std::string>("DataDir", "data")); }
 
-std::string const ConfigMgr::GetAssetsPath()
+std::string const ConfigMgr::GetResourcesPath()
 {
-  // Default to an `assets` sibling of the resolved data directory, so the
-  // usual repo layout (AC_DATA_DIR=../../data) also finds ../../assets
-  // without a second variable. An explicit AssetsDir still wins.
-  std::string const configured = GetOption<std::string>("AssetsDir", "");
+  // Default to a `resources` sibling of the resolved data directory, so the
+  // usual repo layout (AC_DATA_DIR=../../data) also finds ../../resources
+  // without a second variable. An explicit ResourcesDir still wins.
+  std::string const configured = GetOption<std::string>("ResourcesDir", "");
   if (!configured.empty())
     return ResolvePath(configured);
 
   std::filesystem::path const dataDir = NormalizePath(std::filesystem::path(GetDataPath()));
-  return (dataDir.parent_path() / "assets").generic_string();
+  return (dataDir.parent_path() / "resources").generic_string();
 }
 
 void ConfigMgr::Configure() {}

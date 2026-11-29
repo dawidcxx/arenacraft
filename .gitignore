@@ -126,10 +126,6 @@ zig-pkg
 /ac
 
 # launcher resource tree: patch-R.mpq is built from this at server startup.
-# Everything except the checked-in sample is local content.
-/assets/*
-!/assets/foo.txt
-
-# Local resources (contents ignored, .gitkeep tracked)
+# Everything except the checked-in .gitkeep is local content.
 /resources/*
 !/resources/.gitkeep

@@ -62,7 +62,7 @@ patch the code path instead when the rule is ours.
 - Single unified binary `ac`; subcommands: `ac worldserver`, `ac authserver`,
   `ac launcher-server` (Zig TCP RPC server, `--port`/`--root`, default port
   5815; builds `patch-D.mpq` from `AC_DATA_DIR`/dbc and `patch-R.mpq` from
-  `AC_ASSETS_DIR`; see `ai-doc/launcher-server.md`), `ac dbc-overlay`
+  `AC_RESOURCES_DIR`; see `ai-doc/launcher-server.md`), `ac dbc-overlay`
   (upserts `src/dbc-overlay/*.zon` overrides into a DBC directory; see
   `ai-doc/dbc-overlay.md`), `ac db-update`, `ac map_extractor`,
   `ac vmap4_extractor`, `ac vmap4_assembler`, `ac mmaps_generator`.

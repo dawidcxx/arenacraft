@@ -2,7 +2,7 @@
 //!
 //! * `patch-D.mpq` contains the whitelisted DBCs from `<DataDir>/dbc`, stored
 //!   under `DBFilesClient\...` where the client looks for them.
-//! * `patch-R.mpq` contains every regular file below `<AssetsDir>`, mirroring
+//! * `patch-R.mpq` contains every regular file below `<ResourcesDir>`, mirroring
 //!   the directory tree at the archive root.
 //!
 //! Both archives are kept in memory (the launcher downloads them through
@@ -23,7 +23,7 @@ pub const dbc_files = [_][]const u8{
 
 pub const Options = struct {
     data_dir: []const u8,
-    assets_dir: []const u8,
+    resources_dir: []const u8,
 };
 
 pub const Archive = struct {
@@ -49,7 +49,7 @@ pub const Patches = struct {
         errdefer allocator.free(result.archives[0].bytes);
         errdefer allocator.free(result.archives[0].manifest);
 
-        result.archives[1] = try buildR(io, allocator, options.assets_dir);
+        result.archives[1] = try buildR(io, allocator, options.resources_dir);
         errdefer allocator.free(result.archives[1].bytes);
         errdefer allocator.free(result.archives[1].manifest);
 
@@ -117,15 +117,15 @@ fn buildD(io: std.Io, allocator: std.mem.Allocator, data_dir: []const u8) !Archi
     }, files.items);
 }
 
-fn buildR(io: std.Io, allocator: std.mem.Allocator, assets_dir: []const u8) !Archive {
-    std.log.info("launcher-server: building patch-R.mpq from {s}", .{assets_dir});
+fn buildR(io: std.Io, allocator: std.mem.Allocator, resources_dir: []const u8) !Archive {
+    std.log.info("launcher-server: building patch-R.mpq from {s}", .{resources_dir});
 
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     const scratch = arena.allocator();
 
-    const root = openDir(io, assets_dir, .{ .iterate = true }) catch |err| {
-        std.log.err("patch-R: cannot open assets directory '{s}': {s}", .{ assets_dir, @errorName(err) });
+    const root = openDir(io, resources_dir, .{ .iterate = true }) catch |err| {
+        std.log.err("patch-R: cannot open resources directory '{s}': {s}", .{ resources_dir, @errorName(err) });
         return err;
     };
     defer root.close(io);
@@ -172,7 +172,7 @@ fn finishArchive(
         }
     }.lessThan);
 
-    // With no inputs (an empty assets dir) `mpq.build` would make a valid but
+    // With no inputs (an empty resources dir) `mpq.build` would make a valid but
     // useless archive; the manifest is still worth serving, so keep it.
     const manifest = try buildManifest(allocator, input_files);
     errdefer allocator.free(manifest);
@@ -253,7 +253,7 @@ test "patch manifests are sorted md5 lines" {
     );
 }
 
-test "patch archives can be built from a data and assets tree" {
+test "patch archives can be built from a data and resources tree" {
     const allocator = std.testing.allocator;
     const io = std.testing.io;
 
@@ -262,18 +262,18 @@ test "patch archives can be built from a data and assets tree" {
 
     try tmp.dir.createDirPath(io, "data/dbc");
     try tmp.dir.writeFile(io, .{ .sub_path = "data/dbc/Spell.dbc", .data = "spell data spell data spell data" });
-    try tmp.dir.createDirPath(io, "assets/Interface");
-    try tmp.dir.writeFile(io, .{ .sub_path = "assets/foo.txt", .data = "foo\n" });
-    try tmp.dir.writeFile(io, .{ .sub_path = "assets/Interface/bar.txt", .data = "bar\n" });
+    try tmp.dir.createDirPath(io, "resources/Interface");
+    try tmp.dir.writeFile(io, .{ .sub_path = "resources/foo.txt", .data = "foo\n" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "resources/Interface/bar.txt", .data = "bar\n" });
 
     const data_path = try tmp.dir.realPathFileAlloc(io, "data", allocator);
     defer allocator.free(data_path);
-    const assets_path = try tmp.dir.realPathFileAlloc(io, "assets", allocator);
-    defer allocator.free(assets_path);
+    const resources_path = try tmp.dir.realPathFileAlloc(io, "resources", allocator);
+    defer allocator.free(resources_path);
 
     var patches = try Patches.init(io, allocator, .{
         .data_dir = data_path,
-        .assets_dir = assets_path,
+        .resources_dir = resources_path,
     });
     defer patches.deinit();
 
@@ -293,7 +293,7 @@ test "patch archives can be built from a data and assets tree" {
     try std.testing.expect(std.mem.indexOf(u8, r.manifest, "Interface\\bar.txt\n") != null);
 }
 
-test "asset paths become backslash separated archive paths" {
+test "resource paths become backslash separated archive paths" {
     const allocator = std.testing.allocator;
     const path = try toArchivePath(allocator, "Interface/AddOns/foo.toc");
     defer allocator.free(path);
