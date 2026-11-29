@@ -11,6 +11,7 @@ const build_options = @import("build_options");
 const config = @import("config.zig");
 const client_mod = @import("client.zig");
 const home_view = @import("home_view.zig");
+const patcher = @import("patcher.zig");
 const realmlist = @import("realmlist.zig");
 const realms_view = @import("realms_view.zig");
 
@@ -27,6 +28,49 @@ pub const backend: config.Backend = config.parse(build_options.backend) catch |e
 
 /// Which view the window currently shows.
 pub const View = enum { home, realms };
+
+/// Where the launch-time patch update currently is. `done` is a one-shot state
+/// the GUI reads before returning to `idle` or launching the game.
+pub const UpdatePhase = enum { idle, checking, downloading, installing, done };
+
+/// Which operation failed. Kept separate from `anyerror` so the message can
+/// name the step in player terms.
+pub const UpdateStage = enum {
+    prepare,
+    manifest,
+    check_local,
+    download,
+    verify,
+    install,
+};
+
+pub const UpdateFailure = struct {
+    stage: UpdateStage,
+    patch: ?client_mod.Patch = null,
+    err: anyerror,
+};
+
+/// Progress shared between the update worker and the GUI thread. The worker is
+/// the only writer; the GUI locks only to copy a snapshot or take the result.
+pub const Update = struct {
+    mutex: std.Io.Mutex = .init,
+    phase: UpdatePhase = .idle,
+    patch: client_mod.Patch = .d,
+    done: u64 = 0,
+    total: u64 = 0,
+    failure: ?UpdateFailure = null,
+};
+
+pub const UpdateSnapshot = struct {
+    phase: UpdatePhase,
+    patch: client_mod.Patch,
+    done: u64,
+    total: u64,
+};
+
+pub const UpdateResult = struct {
+    failure: ?UpdateFailure,
+};
 
 /// Taglines shown under the launcher title, picked once per start. They are
 /// stored uppercase because the native `STATIC` has no letter-spacing control;
@@ -63,6 +107,12 @@ pub const App = struct {
     /// Borrowed from `main`; the committed list Launch Game writes.
     realms: *realmlist.List,
     view: View = .home,
+    /// Shared with the update worker while a launch is checking/downloading.
+    update: Update = .{},
+    /// Progress bar and status label of the updating home view; null in every
+    /// other view or state.
+    update_progress: ?*gui.Progress = null,
+    update_status: ?*gui.Label = null,
     /// Tagline under the title, chosen once per start by `pickTagline`.
     tagline: []const u8,
     /// Controls of the realm view; reset by `showView` since the switch
@@ -79,6 +129,8 @@ pub const App = struct {
         self.discardDraft();
         self.switcher = .{};
         self.view = view;
+        self.update_progress = null;
+        self.update_status = null;
 
         // The switcher must not mutate the committed list while the player is
         // still deciding, so it starts from a deep copy.
@@ -112,6 +164,106 @@ pub const App = struct {
         self.realms.deinit();
         self.realms.* = committed;
         return true;
+    }
+
+    // -- Patch state and update progress ------------------------------------
+
+    /// Data directory of the game client. Every patch file lives there so the
+    /// final rename is same-volume and immediate.
+    pub fn openDataDir(self: *App) !std.Io.Dir {
+        const path = try std.fs.path.join(allocator, &.{ self.install_dir, "Data" });
+        defer allocator.free(path);
+
+        return if (std.fs.path.isAbsolute(path))
+            std.Io.Dir.openDirAbsolute(self.io, path, .{ .iterate = true })
+        else
+            std.Io.Dir.cwd().openDir(self.io, path, .{ .iterate = true });
+    }
+
+    /// Rename the patch files to match the committed realm: enabled for the
+    /// build's backend, disabled for every other logon server. Returns false
+    /// after showing the reason when the rename fails.
+    pub fn syncPatchState(self: *App) bool {
+        const enabled = patcher.isBackendRealm(self.realms.activeHost(), backend.host);
+        const dir = self.openDataDir() catch |err| {
+            patchStateError(err);
+            return false;
+        };
+        defer dir.close(self.io);
+
+        patcher.setEnabled(self.io, dir, enabled) catch |err| {
+            patchStateError(err);
+            return false;
+        };
+        return true;
+    }
+
+    pub fn beginUpdate(self: *App) void {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+
+        self.update.phase = .checking;
+        self.update.done = 0;
+        self.update.total = 0;
+        self.update.failure = null;
+    }
+
+    pub fn setUpdateDownloading(self: *App, patch: client_mod.Patch, done: u64, total: u64) void {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+
+        self.update.phase = .downloading;
+        self.update.patch = patch;
+        self.update.done = done;
+        self.update.total = total;
+    }
+
+    pub fn setUpdateInstalling(self: *App) void {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+        self.update.phase = .installing;
+    }
+
+    pub fn finishUpdate(self: *App, failure: ?UpdateFailure) void {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+
+        self.update.phase = .done;
+        self.update.failure = failure;
+    }
+
+    pub fn updateSnapshot(self: *App) UpdateSnapshot {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+
+        return .{
+            .phase = self.update.phase,
+            .patch = self.update.patch,
+            .done = self.update.done,
+            .total = self.update.total,
+        };
+    }
+
+    /// Consume the finished state. The caller owns the result and decides
+    /// whether to launch, retry, or quit.
+    pub fn takeUpdateResult(self: *App) UpdateResult {
+        self.update.mutex.lockUncancelable(self.io);
+        defer self.update.mutex.unlock(self.io);
+
+        const failure = self.update.failure;
+        self.update.phase = .idle;
+        self.update.patch = .d;
+        self.update.done = 0;
+        self.update.total = 0;
+        self.update.failure = null;
+        return .{ .failure = failure };
+    }
+
+    /// Cancel the current update task and return to an idle home view.
+    pub fn cancelUpdate(self: *App) void {
+        self.window.cancelTasks();
+        _ = self.takeUpdateResult();
+        self.showView(.home);
     }
 
     fn buildUi(self: *App) void {
@@ -162,7 +314,25 @@ pub const App = struct {
 /// binary, so this is how every failure reaches the player. When the text does
 /// not fit the buffer the unformatted template is shown instead.
 pub fn alert(kind: gui.MessageKind, comptime format: []const u8, args: anytype) void {
-    var buffer: [512]u8 = undefined;
+    var buffer: [2048]u8 = undefined;
     const text = std.fmt.bufPrint(&buffer, format, args) catch format;
     gui.showMessage(kind, title, text);
+}
+
+/// Renaming the patch files failed. Write-protected installs are common (a
+/// game under Program Files, or a `readonly` attribute copied with the folder),
+/// so name that cause instead of only echoing the error code.
+fn patchStateError(err: anyerror) void {
+    const hint: []const u8 = switch (err) {
+        error.AccessDenied, error.PermissionDenied, error.ReadOnlyFileSystem => "Windows denied writing to the game folder.\n\n" ++
+            "Check that the Data folder is not read-only. If the game is in Program Files, " ++
+            "move it somewhere writable or start the launcher as administrator.",
+        error.FileNotFound, error.NotDir => "The game folder has no Data directory.",
+        else => "The game folder could not be updated.",
+    };
+    alert(
+        .critical,
+        "Could not prepare the Arenacraft patch files.\n\n{s}\n\n({s})",
+        .{ hint, @errorName(err) },
+    );
 }

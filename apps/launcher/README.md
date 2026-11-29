@@ -6,6 +6,10 @@ MinGW-w64 headers bundled with Zig; no Windows SDK or C toolchain.
 The launcher targets `x86_64-windows-gnu` only, so `build.zig` exposes no
 `-Dtarget`.
 
+The I/O runtime is [`zio`](https://github.com/lalinsky/zio), imported as a Zig
+package. It implements `std.Io` over IOCP on Windows and works under Wine;
+Zig's own Windows `Io.Threaded` networking does not (see `ai-doc/launcher.md`).
+
 ## Build
 
 ```sh
@@ -70,8 +74,10 @@ nix-shell -p wineWow64Packages.stable \
 tests are pure Zig with no libc or Win32 dependency, so they build and run
 natively: `zig build clay-test` needs no wine. The `realmlist` parser and file
 selection are plain `std` too, so `zig build realmlist-test` also runs natively.
-`zig build test` runs all three; `zig build lib-test`, `zig build clay-test`
-and `zig build realmlist-test` run one at a time.
+The patch MPQ reader (`zig build mpq-test`) and patch-file state machine
+(`zig build patcher-test`) are also native. `zig build test` runs all five;
+`zig build lib-test`, `zig build clay-test`, `zig build realmlist-test`,
+`zig build mpq-test` and `zig build patcher-test` run one at a time.
 
 ## Icon
 
@@ -150,6 +156,22 @@ launcher's own executable (not the current working directory), and starts it
 with that directory as the child's working directory. The launcher closes once
 the game has started. If `Wow.exe` is missing or the process cannot be created,
 a message box explains why and the launcher stays open.
+
+### Asset updates
+
+Before starting the game on the configured backend realm, the launcher compares
+the manifest embedded in each local `Data/patch-*.mpq` with the server's
+manifest. If either differs it downloads the stale archive(s) to
+`Data/Download-patch-*.mpq`, verifies the embedded manifest, and only then
+renames them into place. The launch button becomes a progress bar with a
+**Cancel Download** action while this runs; Change Realm is unavailable and the
+window close button still quits. A failed update keeps the old files, explains
+the reason, and does not start the game.
+
+On any other realm the launcher does not contact the backend at all: the patch
+files are renamed to `Data/Arenacraft-D.disabled` / `Data/Arenacraft-R.disabled`
+so the client does not load Arenacraft's custom DBCs and assets, and renamed
+back when the Arenacraft realm is selected again.
 
 ## Modules
 

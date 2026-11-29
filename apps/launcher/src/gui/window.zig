@@ -38,6 +38,7 @@ const button = @import("button.zig");
 const edit = @import("edit.zig");
 const label = @import("label.zig");
 const listbox = @import("listbox.zig");
+const progress = @import("progress.zig");
 const Callback = @import("callback.zig").Callback;
 const text_util = @import("text.zig");
 
@@ -97,6 +98,7 @@ const Control = union(enum) {
     edit: *edit.Edit,
     label: *label.Label,
     list_box: *listbox.ListBox,
+    progress: *progress.Progress,
 
     fn hwnd(self: Control) c.HWND {
         return switch (self) {
@@ -290,6 +292,29 @@ pub const Window = struct {
         if (options.selected) |index| selectListItem(widget, index);
 
         self.track(.{ .list_box = widget });
+        return widget;
+    }
+
+    /// Add a native common-controls progress bar as a child of the currently
+    /// open container.
+    pub fn addProgress(self: *Window, options: progress.Options) *progress.Progress {
+        self.assertRecording();
+
+        const child = self.createChild(
+            std.unicode.utf8ToUtf16LeStringLiteral("msctls_progress32"),
+            "",
+            c.PBS_SMOOTH,
+            .body,
+        );
+
+        const widget = allocator.create(progress.Progress) catch unreachable;
+        widget.* = .{
+            .hwnd = child,
+            .sizing = options.sizing,
+        };
+        _ = c.SendMessageW(child, c.PBM_SETRANGE32, 0, progress.range_max);
+
+        self.track(.{ .progress = widget });
         return widget;
     }
 
@@ -507,9 +532,15 @@ pub const Window = struct {
 
     // -- Internals ----------------------------------------------------------
 
+    /// Cancel the window's background tasks and wait for their cleanup. Public
+    /// so a view can offer a Cancel action without destroying the window.
+    pub fn cancelTasks(self: *Window) void {
+        self.cancelAndDrain(self.hwnd);
+    }
+
     /// Cancel and await every task, then drop callbacks they left queued.
     /// Runs while the handle is still valid, so no task can post afterwards.
-    fn cancelTasks(self: *Window, hwnd: c.HWND) void {
+    fn cancelAndDrain(self: *Window, hwnd: c.HWND) void {
         self.tasks.cancel(self.io);
 
         var message: c.MSG = undefined;
@@ -633,6 +664,9 @@ pub const Window = struct {
             .list_box => |widget| try self.engine.open(.{ .layout = .{
                 .sizing = layout.toClaySizing(widget.sizing),
             } }),
+            .progress => |widget| try self.engine.open(.{ .layout = .{
+                .sizing = layout.toClaySizing(widget.sizing),
+            } }),
             .label => |widget| node: {
                 // A STATIC clips its text at the control's right edge, and
                 // `GetTextExtentPoint32W` reports glyph advances without the
@@ -713,7 +747,7 @@ pub const Window = struct {
             switch (control) {
                 .button => |widget| if (notification == c.BN_CLICKED) widget.callback.call(),
                 .list_box => |widget| if (notification == c.LBN_SELCHANGE) widget.callback.call(),
-                .edit, .label => {},
+                .edit, .label, .progress => {},
             }
             return;
         }
@@ -814,10 +848,28 @@ fn textExtent(window: *Window, font: c.HFONT, text: []const u16) clay.Size {
     };
 }
 
+/// Common controls used by the launcher. Buttons/edits/statics/list boxes are
+/// user32 classes, but the progress bar lives in comctl32 and needs the
+/// progress class registered before `CreateWindowExW`.
+fn ensureCommonControls() void {
+    const classes = struct {
+        var initialized = false;
+    };
+    if (classes.initialized) return;
+
+    var icc: c.INITCOMMONCONTROLSEX = .{
+        .dwSize = @sizeOf(c.INITCOMMONCONTROLSEX),
+        .dwICC = c.ICC_PROGRESS_CLASS,
+    };
+    if (c.InitCommonControlsEx(&icc) == 0) @panic("gui: could not initialize common controls");
+    classes.initialized = true;
+}
+
 /// Create and show the window. The returned pointer is owned by the caller and
 /// must be released with `Window.deinit`.
 pub fn create(options: Options) !*Window {
     ensureDpiAware();
+    ensureCommonControls();
     try ensureClass();
 
     const self = try allocator.create(Window);
@@ -1032,7 +1084,7 @@ fn windowProc(hwnd: c.HWND, message: c.UINT, wparam: c.WPARAM, lparam: c.LPARAM)
             callback.call();
             return 0;
         },
-        c.WM_DESTROY => window.cancelTasks(hwnd),
+        c.WM_DESTROY => window.cancelAndDrain(hwnd),
         c.WM_NCDESTROY => {
             setUserData(hwnd, null);
             window.hwnd = null;

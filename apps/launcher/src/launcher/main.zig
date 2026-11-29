@@ -6,6 +6,7 @@
 
 const std = @import("std");
 const gui = @import("gui");
+const zio = @import("zio");
 
 const app_mod = @import("app.zig");
 const client_mod = @import("client.zig");
@@ -16,13 +17,21 @@ const allocator = app_mod.allocator;
 const alert = app_mod.alert;
 
 pub fn main() void {
-    // Single I/O instance for the process. `Io.Threaded` runs blocking
-    // syscalls on its worker pool; `io.async`/`io.concurrent` let future work
-    // (asset downloads, patching) stay off the GUI thread. Windows has no
-    // `Io.Evented` backend in Zig 0.17, so Threaded is the implementation.
-    var threaded: std.Io.Threaded = .init(allocator, .{});
-    defer threaded.deinit();
-    const io = threaded.io();
+    // zio implements std.Io on IOCP (including Wine), unlike std's own Windows
+    // Threaded implementation, whose AFD path rejects SO_REUSE_UNICASTPORT and
+    // whose hosts lookup crashes on Wine.
+    var runtime = zio.Runtime.init(allocator, .{
+        // The launcher GUI thread blocks in the Win32 message loop, so it
+        // cannot also pump zio's event loop. Keep every executor on background
+        // threads and leave the main thread to the window.
+        .enable_main_executor = false,
+        .executors = .exact(1),
+    }) catch |err| {
+        alert(.critical, "Could not start the launcher I/O runtime ({s}).", .{@errorName(err)});
+        return;
+    };
+    defer runtime.deinit();
+    const io = runtime.io();
 
     const install_dir = install.dir(io, allocator) catch |err| {
         if (err == error.OutOfMemory) unreachable;
@@ -81,6 +90,11 @@ pub fn main() void {
     };
     // The switcher's uncommitted draft is owned by the app, not by `main`.
     defer app.deinit();
+
+    // Make the patch namespace match the realm loaded from realmlist.wtf even
+    // before the player presses Launch, so a direct Wow.exe start cannot pick
+    // up Arenacraft's patches on a foreign realm (and vice versa).
+    _ = app.syncPatchState();
 
     app.showView(.home);
     gui.run();

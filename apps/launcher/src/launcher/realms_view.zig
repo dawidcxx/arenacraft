@@ -180,7 +180,9 @@ fn onSave(app: *App) void {
     }
 
     // Apply also closes the switcher: the home view is the confirmation that
-    // the new address is the one the launch will use.
+    // the new address is the one the launch will use. Patch files follow the
+    // realm immediately so a direct Wow.exe start is safe too.
+    _ = app.syncPatchState();
     app.showView(.home);
 }
 

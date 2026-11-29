@@ -29,6 +29,7 @@ const button_widget = @import("button.zig");
 const edit_widget = @import("edit.zig");
 const label = @import("label.zig");
 const listbox_widget = @import("listbox.zig");
+const progress_widget = @import("progress.zig");
 const text_util = @import("text.zig");
 const window = @import("window.zig");
 
@@ -46,6 +47,9 @@ pub const EditOptions = edit_widget.Options;
 
 pub const ListBox = listbox_widget.ListBox;
 pub const ListBoxOptions = listbox_widget.Options;
+
+pub const Progress = progress_widget.Progress;
+pub const ProgressOptions = progress_widget.Options;
 
 pub const Label = label.Label;
 pub const LabelOptions = label.Options;

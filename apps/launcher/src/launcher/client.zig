@@ -94,8 +94,10 @@ pub const Client = struct {
         return .{ .io = io, .allocator = allocator, .backend = backend };
     }
 
-    /// Fetch and parse the current manifest for `patch`.
-    pub fn fetchManifest(self: Client, patch: Patch) !Manifest {
+    /// Fetch the raw `patch-<X>.sum.txt` text. The update check compares this
+    /// with the manifest embedded in the local archive, so the bytes have to be
+    /// kept exactly as the server sent them.
+    pub fn fetchManifestText(self: Client, patch: Patch) ![]u8 {
         var arena = std.heap.ArenaAllocator.init(self.allocator);
         defer arena.deinit();
 
@@ -115,19 +117,42 @@ pub const Client = struct {
             arena.allocator(),
         );
 
-        // Manifests are small, so buffering one is fine and lets `Manifest`
-        // parse the whole text before the connection goes away.
+        // Manifests are small, so buffering one is fine and lets the caller
+        // compare the whole text before the connection goes away.
         var body: std.Io.Writer.Allocating = .init(self.allocator);
-        defer body.deinit();
-        try readBody(&reader.interface, response, &body.writer);
-        return Manifest.parse(self.allocator, body.written());
+        errdefer body.deinit();
+        try readBody(&reader.interface, response, &body.writer, null);
+        return body.toOwnedSlice();
     }
+
+    /// Fetch and parse the current manifest for `patch`.
+    pub fn fetchManifest(self: Client, patch: Patch) !Manifest {
+        const text = try self.fetchManifestText(patch);
+        defer self.allocator.free(text);
+        return Manifest.parse(self.allocator, text);
+    }
+
+    /// Progress reports for a download. `done` and `total` are body bytes;
+    /// `total` is the archive size from the response header.
+    pub const Progress = struct {
+        ctx: ?*anyopaque,
+        callback: *const fn (?*anyopaque, done: u64, total: u64) void,
+    };
 
     /// Download `patch` and stream the archive into `out`.
     ///
     /// The body is never buffered here: it is copied straight from the socket
     /// to `out`, which can be a file writer. `out` is flushed before returning.
     pub fn downloadPatch(self: Client, patch: Patch, out: *std.Io.Writer) !void {
+        return self.downloadPatchWithProgress(patch, out, null);
+    }
+
+    pub fn downloadPatchWithProgress(
+        self: Client,
+        patch: Patch,
+        out: *std.Io.Writer,
+        progress: ?Client.Progress,
+    ) !void {
         var arena = std.heap.ArenaAllocator.init(self.allocator);
         defer arena.deinit();
 
@@ -146,7 +171,7 @@ pub const Client = struct {
             patch,
             arena.allocator(),
         );
-        try readBody(&reader.interface, response, out);
+        try readBody(&reader.interface, response, out, progress);
         try out.flush();
     }
 
@@ -246,9 +271,27 @@ const Response = struct {
     body_len: u64,
 };
 
-fn readBody(reader: *std.Io.Reader, response: Response, out: *std.Io.Writer) !void {
-    reader.streamExact64(out, response.body_len) catch |err| switch (err) {
-        error.EndOfStream => return error.ConnectionClosed,
-        error.ReadFailed, error.WriteFailed => return err,
-    };
+fn readBody(
+    reader: *std.Io.Reader,
+    response: Response,
+    out: *std.Io.Writer,
+    progress: ?Client.Progress,
+) !void {
+    var remaining = response.body_len;
+    var buffer: [64 * 1024]u8 = undefined;
+
+    while (remaining > 0) {
+        const want: usize = @intCast(@min(@as(u64, buffer.len), remaining));
+        const read = reader.readSliceShort(buffer[0..want]) catch |err| switch (err) {
+            error.ReadFailed => return error.ReadFailed,
+        };
+        if (read == 0) return error.ConnectionClosed;
+
+        try out.writeAll(buffer[0..read]);
+        remaining -= read;
+
+        if (progress) |report| {
+            report.callback(report.ctx, response.body_len - remaining, response.body_len);
+        }
+    }
 }

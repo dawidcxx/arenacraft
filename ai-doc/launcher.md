@@ -10,7 +10,7 @@ design decisions that are easy to break.
 src/lib      raw Win32 bindings (@cImport windows.h)
 src/clay     layout engine (Zig port of Clay's solver; no Win32)
 src/gui      scoped GUI layer (windows, widgets, layout replay, message boxes)
-src/launcher app behaviour (realm selection, launch Wow.exe)
+src/launcher app behaviour (realm selection, patch updates, launch Wow.exe)
 ```
 
 - `lib` is only the translation of `windows.h`. No launcher semantics.
@@ -24,8 +24,10 @@ src/launcher app behaviour (realm selection, launch Wow.exe)
 - `launcher` never calls `gui`/`lib` from a worker thread (except
   `Dispatcher.post`), and never imports `clay`.
 - Launcher code layout: `main.zig` (startup), `app.zig` (`App`, view switching,
-  `alert`), `home_view.zig`, `realms_view.zig` (one file per view: its `build`
-  and callbacks).
+  `alert`, update state), `home_view.zig` (launch flow and update worker),
+  `realms_view.zig` (one file per view: its `build` and callbacks),
+  `patcher.zig` (local patch file state), `mpq.zig` (embedded manifest reader),
+  `client.zig` (backend RPC), `realmlist.zig` (realm list).
 - Widget and container declarations are infallible: `beginLayout`/`endLayout`,
   `container`/`endContainer`, `spacer` and the `add*` methods assert their
   invariants in debug builds and panic when a native control cannot be created.
@@ -71,16 +73,62 @@ game.
 
 `src/launcher/client.zig` is the client abstraction on top of the config:
 
-- `fetchManifest(patch)` fetches `get_manifest` and parses the server's
-  `<md5>  <archive path>` lines into a `Manifest`; the body is small, so it is
-  buffered and returned parsed.
+- `fetchManifestText(patch)` fetches `get_manifest` and returns the raw
+  `<md5>  <archive path>` text. The update check compares it byte-for-byte with
+  the manifest embedded in the local patch archive.
+- `fetchManifest(patch)` parses that text into a `Manifest` when a caller wants
+  structured entries (currently diagnostics/future use).
 - `downloadPatch(patch, writer)` fetches `get_patch` and streams the archive
   from the socket into the caller's `std.Io.Writer` (e.g. a file writer), so
   the MPQ is never held in memory.
+- `downloadPatchWithProgress(patch, writer, progress)` is the same stream with
+  a `(done, total)` callback for the progress bar.
 
-Both open one connection per call and block, so call them from a worker
-(`io.concurrent`/`io.async`) and post the result back to the GUI thread (see
-I/O above), never on the message loop.
+All calls open one connection, block, and therefore belong on a worker
+(`io.concurrent`/`io.async`); post results back to the GUI thread (see I/O
+below), never run them on the message loop.
+
+## Asset updates
+
+Launching on the built-in backend realm first brings the local patch set up to
+date; launching on any other realm disables ours and never contacts the
+backend.
+
+- **Realm gate**: compare `realms.activeHost()` with `app.backend.host`
+  case-insensitively. The realmlist has no port, so the port is ignored. Any
+  other host (including an IP alias of the same server) is a foreign realm.
+  A development build therefore needs `localhost` in its realm list to exercise
+  updates, because its backend is `localhost:5815` rather than the production
+  logon host.
+- **Version check**: the local archive's embedded `patch-X.sum.txt` is read
+  with `mpq.zig` and compared with the server's `get_manifest` body. This is
+  O(manifest), not O(archive), so a multi-GB patch costs the same as today's
+  small one. A missing/corrupt archive counts as outdated.
+- **Patch files**: `Data/patch-D.mpq` + `Data/patch-R.mpq` while the backend
+  realm is active; `Data/Arenacraft-D.disabled` +
+  `Data/Arenacraft-R.disabled` for every other realm. `patcher.setEnabled`
+  performs the renames; startup and Apply also sync immediately so a direct
+  `Wow.exe` start cannot load our custom DBCs on a foreign realm.
+- **Download**: stage into `Data/Download-patch-X.mpq`, verify the embedded
+  manifest in the temp archive, then rename it over the active file and delete
+  the disabled copy. Both stale archives are downloaded and verified before
+  either is installed, so a failed second download cannot leave mismatched D/R
+  content. The body is streamed to the file writer; never buffered in memory.
+- **No full-archive hash**: MD5 in the manifest is a content-version comparison,
+  not a security boundary. A payload corruption that leaves the manifest intact
+  is accepted; gross corruption/truncation fails the MPQ reader and redownloads.
+- **Failure policy**: record the stage, patch and error, keep the old files,
+  show the reason (with a read-only/Program Files hint for Windows permissions),
+  and do not start the game. The player can retry by pressing Launch again or
+  change realm.
+- **UI**: while updating, the launch button is replaced by a native progress bar
+  (`gui/progress.zig`, `msctls_progress32`) and a Cancel button. Change Realm is
+  unavailable; the window close button still quits. Cancel and WM_DESTROY both
+  cancel the `Io.Group` and wait for temp-file cleanup.
+- **Threading**: `runUpdate` runs in `Window.spawn`; progress is shared through
+  `App.update` guarded by `std.Io.Mutex` (`lockUncancelable`: the GUI must not
+  become cancelable while copying a snapshot). Progress posts are throttled to
+  at most one per 128 KiB.
 
 ## GUI thread
 
@@ -154,11 +202,19 @@ not add work after the callback call there.
 
 ## I/O
 
-One `std.Io.Threaded` instance is created in `main` and passed to callbacks.
-Zig 0.17 has no `Io.Evented`/fiber backend for Windows, so `Threaded` is the
-implementation: blocking syscalls run on its worker pool.
+One `zio` runtime is created in `main` and passed to callbacks as `std.Io`.
+zio implements the `std.Io` interface over IOCP on Windows and is explicitly
+tested under Wine; Zig 0.17's own Windows `Io.Threaded` path is not usable for
+the launcher (its hosts lookup dereferences PEB static data that Wine leaves
+null, and its AFD connect rejects `SO_REUSE_UNICASTPORT`). `std.Io.Evented` is
+`void` on Windows in 0.17.1, so it is not an option.
 
-Rules for future work (downloads, patching):
+The runtime is created with `enable_main_executor = false` and one background
+executor. The GUI thread blocks in the Win32 message loop, so it cannot also
+pump zio's event loop; leaving the default main executor active makes every
+task sit unscheduled (the UI would stay on "Checking for asset updates...").
+
+Rules for background work (downloads, patching):
 
 - Never `await` a long-running `Io` operation on the GUI thread; it blocks the
   message loop and freezes the window.
@@ -220,6 +276,8 @@ The engine is immediate-mode but a Win32 window only hears about resizes through
 `layout_test.zig` covers fit/grow/percent/fixed, shrink with minimums,
 alignment, wrapping modes, floating and a launcher-shaped tree; the expected
 numbers were cross-checked against upstream Clay compiled from `clay.h` v0.14.
+`zig build mpq-test` and `zig build patcher-test` cover the patch manifest
+reader and the patch-file state machine; both are plain `std` and run natively.
 
 Testing note: without a window manager, resizing the X window does not reach
 Wine's Win32 window, so no `WM_SIZE` is delivered. Drive resizes with

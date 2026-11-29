@@ -135,10 +135,10 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently `Spell.dbc` and
-`SpellIcon.dbc`). The whitelist only decides what is packed; it does not imply
-an overlay exists. Only `SpellIcon.dbc` currently has one
-(`src/dbc-overlay/zon/SpellIcon.zon`); `Spell.dbc` is packed as-is. Files are
+directory (`dbc_files` in `patches.zig`; currently only `SpellIcon.dbc`). The
+whitelist only decides what is packed; it does not imply an overlay exists.
+`Spell.dbc` stays out until a `Spell.zon` overlay needs it: shipping the 49 MB
+server copy for no reason made first-download needlessly large. Files are
 stored under `DBFilesClient\...`, which is the path
 the 3.3.5a client uses (see `src/tools/map_extractor/System.cpp`). Add a name
 to the whitelist when the client should receive it; files not listed are
@@ -169,10 +169,11 @@ addressable if the client mounts both patches at once. A line is:
 ```
 
 The MD5 covers the **input file bytes**, not the compressed MPQ payload. Lines
-are sorted by path. The manifest itself is not listed, so a client can fetch
-`get_manifest` and compare it against its local files before deciding whether
-to download `get_patch`. MD5 is used for cheap comparison, not authentication;
-the launcher transport is not a trust boundary.
+are sorted by path. The manifest itself is not listed. A client can fetch the
+manifest with `get_manifest` and compare it with the copy embedded in its local
+patch archive; the launcher does exactly that instead of hashing the whole MPQ
+on every start. MD5 is used for cheap comparison, not authentication; the
+launcher transport is not a trust boundary.
 
 ### MPQ details
 

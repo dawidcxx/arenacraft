@@ -17,6 +17,8 @@ var GUI_MOD: ?*std.Build.Module = null;
 var LIB_TEST_STEP: *std.Build.Step = undefined;
 var CLAY_TEST_STEP: *std.Build.Step = undefined;
 var REALMLIST_TEST_STEP: *std.Build.Step = undefined;
+var MPQ_TEST_STEP: *std.Build.Step = undefined;
+var PATCHER_TEST_STEP: *std.Build.Step = undefined;
 
 pub fn build(b: *std.Build) !void {
     const target = b.resolveTargetQuery(windows_target_query);
@@ -47,11 +49,14 @@ pub fn build(b: *std.Build) !void {
     try addGui(b, target, optimize);
     try addLauncher(b, target, optimize, console_window, backend);
     try addRealmlistTests(b, optimize);
+    try addLauncherLogicTests(b, optimize);
 
     const all_test = b.step("test", "Run all tests");
     all_test.dependOn(LIB_TEST_STEP);
     all_test.dependOn(CLAY_TEST_STEP);
     all_test.dependOn(REALMLIST_TEST_STEP);
+    all_test.dependOn(MPQ_TEST_STEP);
+    all_test.dependOn(PATCHER_TEST_STEP);
 }
 
 /// Declares the shared `lib` module: the raw Win32 translation.
@@ -94,6 +99,7 @@ fn addLib(
             \\#define NOMINMAX 1
             \\#define _FORTIFY_SOURCE 0
             \\#include <windows.h>
+            \\#include <commctrl.h>
             \\
         ),
         .target = target,
@@ -158,6 +164,37 @@ fn addRealmlistTests(
     REALMLIST_TEST_STEP.dependOn(&run.step);
 }
 
+/// The MPQ manifest reader and the patch-file state machine are plain `std`,
+/// so they run natively like the realmlist tests.
+fn addLauncherLogicTests(
+    b: *std.Build,
+    optimize: std.builtin.OptimizeMode,
+) !void {
+    const host = b.resolveTargetQuery(.{});
+
+    const mpq_mod = b.createModule(.{
+        .root_source_file = b.path("src/launcher/mpq.zig"),
+        .target = host,
+        .optimize = optimize,
+    });
+    const mpq_tests = b.addTest(.{ .root_module = mpq_mod });
+    const mpq_run = b.addRunArtifact(mpq_tests);
+    mpq_run.addPassthruArgs();
+    MPQ_TEST_STEP = b.step("mpq-test", "Run the patch MPQ reader tests (native)");
+    MPQ_TEST_STEP.dependOn(&mpq_run.step);
+
+    const patcher_mod = b.createModule(.{
+        .root_source_file = b.path("src/launcher/patcher.zig"),
+        .target = host,
+        .optimize = optimize,
+    });
+    const patcher_tests = b.addTest(.{ .root_module = patcher_mod });
+    const patcher_run = b.addRunArtifact(patcher_tests);
+    patcher_run.addPassthruArgs();
+    PATCHER_TEST_STEP = b.step("patcher-test", "Run the patch-file state tests (native)");
+    PATCHER_TEST_STEP.dependOn(&patcher_run.step);
+}
+
 /// Declares the `gui` module: the launcher's scoped Win32 GUI layer.
 fn addGui(
     b: *std.Build,
@@ -180,6 +217,8 @@ fn addGui(
     // Fonts and brushes are GDI; Zig's windows-gnu link line does not include
     // gdi32 by default (unlike user32/kernel32).
     mod.linkSystemLibrary("gdi32", .{ .use_pkg_config = .no });
+    // The progress bar is part of the common controls library.
+    mod.linkSystemLibrary("comctl32", .{ .use_pkg_config = .no });
     GUI_MOD = mod;
 }
 
@@ -193,6 +232,7 @@ fn addLauncher(
 ) !void {
     const lib_mod = LIB_MOD orelse return error.MissingModule;
     const gui_mod = GUI_MOD orelse return error.MissingModule;
+    const zio = b.dependency("zio", .{ .target = target, .optimize = optimize });
 
     const options = b.addOptions();
     options.addOption([]const u8, "backend", backend);
@@ -205,6 +245,7 @@ fn addLauncher(
         .imports = &.{
             .{ .name = "lib", .module = lib_mod },
             .{ .name = "gui", .module = gui_mod },
+            .{ .name = "zio", .module = zio.module("zio") },
         },
     });
     mod.addOptions("build_options", options);
