@@ -102,4 +102,61 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
+    // Leap of Faith (spell 91003) cast: the priest reaches out with the spirit.
+    // MoP's cast kit 18742 is exactly this: the "Leap of Faith Caster Impact
+    // Chest" model (effect name 6369 -> spells\priest_leapoffate_impact_02.mdx,
+    // the real wings/feathers adornment) in the ChestEffect slot plus sound
+    // 10724 ("sealofcrusader_impact", the same SoundEntries id in both clients).
+    // MoP's kit has no animation; AnimID 53 (SpellCastDirected) adds the
+    // outstretched pull gesture, matching the target impact animation MoP uses.
+    .{
+        6364, // 0 Id
+        -1, // 1 StartAnimID
+        53, // 2 AnimID (SpellCastDirected - the "pull" gesture)
+        0, // 3 HeadEffect
+        6369, // 4 ChestEffect -> Leap of Faith wings/feathers (MoP model, v264)
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        10724, // 15 SoundID (sealofcrusader_impact, same id in MoP)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+    // Leap of Faith impact on the pulled target: the same real wings/feathers
+    // ChestEffect and the same SpellCastDirected animation MoP puts in its
+    // target impact kit 17453. Sound 1430 is the stock "Holy Light Impact"
+    // chime; MoP uses a dedicated 22713 sound that does not exist in 3.3.5.
+    .{
+        6365, // 0 Id
+        -1, // 1 StartAnimID
+        53, // 2 AnimID (SpellCastDirected)
+        0, // 3 HeadEffect
+        6369, // 4 ChestEffect -> Leap of Faith wings/feathers
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        1430, // 15 SoundID (Holy Light Impact)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
 }

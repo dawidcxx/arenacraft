@@ -22,4 +22,18 @@
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },
+    // Leap of Faith (spell 91003): the actual MoP wings/feathers adornment
+    // (SpellVisualEffectName 7903 in MoP), downported to v264 and shipped in
+    // patch-R under the original path. `scripts/m2_downport` rebuilds its
+    // geometry skin; STARBURST_BLUE.BLP and FEATHER_04.BLP are the only two
+    // textures 3.3.5 does not already have and are shipped next to it.
+    .{
+        6369, // 0 Id
+        "Leap of Faith Caster Impact Chest", // 1 Name
+        "spells\\priest_leapoffate_impact_02.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        1.0, // 4 Scale
+        0.1, // 5 MinAllowedScale
+        120.0, // 6 MaxAllowedScale
+    },
 }

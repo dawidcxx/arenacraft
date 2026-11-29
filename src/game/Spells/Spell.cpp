@@ -6262,6 +6262,12 @@ SpellCastResult Spell::CheckCast(bool strict)
     if (castResult != SPELL_CAST_OK)
       return castResult;
 
+    // Arenacraft: Leap of Faith (91003) cannot grip a stunned target. The
+    // party/raid/self restriction comes from the DBC target (57) plus
+    // SPELL_ATTR1_EXCLUDE_CASTER, both handled by CheckTarget above.
+    if (m_spellInfo->Id == 91003 && (target->HasUnitState(UNIT_STATE_STUNNED) || target->HasStunAura()))
+      return SPELL_FAILED_STUNNED;
+
     if (target != m_caster)
     {
       // Must be behind the target

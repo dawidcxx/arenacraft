@@ -28,4 +28,23 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Leap of Faith (91003), same shape as Power Word: Shield (row 7928):
+    // Discipline (613), Priest only (ClassMask 1 << (5 - 1) = 16), so it lands
+    // in the Discipline spellbook tab instead of General.
+    .{
+        90001, // 0 ID (unused by the client, must be unique)
+        613, // 1 SkillLine: Discipline (Priest)
+        91003, // 2 Spell: Leap of Faith (Arenacraft)
+        0, // 3 RaceMask: all races
+        16, // 4 ClassMask: Priest (1 << 4)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }

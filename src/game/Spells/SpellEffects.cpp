@@ -3895,6 +3895,19 @@ void Spell::EffectScriptEffect(SpellEffIndex effIndex)
       unitTarget->RemoveAurasByType(SPELL_AURA_MOD_ROOT);
       unitTarget->RemoveAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
       return;
+    // Arenacraft: Leap of Faith (91003) - pull the friendly party/raid target
+    // to the spot directly in front of the caster. The actual movement reuses
+    // the stock Death Grip jump-dest trigger (57604), which handles the forced
+    // jump and the anticheat bookkeeping.
+    case 91003:
+    {
+      if (!unitTarget || unitTarget == m_caster)
+        return;
+
+      Position dest = m_caster->GetNearPosition(2.0f, 0.0f);
+      unitTarget->CastSpell(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), 57604, true);
+      return;
+    }
     // Shadow Flame (All script effects, not just end ones to prevent player from dodging the last triggered spell)
     case 22539:
     case 22972:

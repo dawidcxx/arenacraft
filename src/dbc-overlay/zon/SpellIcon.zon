@@ -2,9 +2,11 @@
 //   0: ID (uint32)
 //   1: TextureFilename (string)
 .{
-    // Custom icon hosted in resources/Interface/Icons. DBC texture paths are
-    // backslash separated and omit the `.blp` extension.
-    .{ 4400, "Interface\\Icons\\BTNpriest_spell_leapoffaith_a" },
+    // Leap of Faith (spell 91003), the MoP icon for 73325. DBC texture paths
+    // are backslash separated and omit the `.blp` extension; the BLP ships in
+    // resources/Interface/Icons. This overrides the stock (unused) 4400 row,
+    // which pointed at the old WotLK-era test icon.
+    .{ 4400, "Interface\\Icons\\priest_spell_leapoffaith_a" },
     // Smoke Bomb (spell 91000). The icon is the MoP original, shipped in
     // resources/Interface/Icons.
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },

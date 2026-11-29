@@ -2126,7 +2126,8 @@ std::unordered_map<uint8, std::vector<uint32>> const ClassSpells = {
 // single list to look at for "what is a dev-realm experiment"; the entries are
 // only granted when AC_IS_DEV_REALM is on, so the live realm never learns them.
 std::unordered_map<uint8, std::vector<uint32>> const DevClassSpells = {
-    {CLASS_DRUID, {91002}}, // Stampeding Roar (MoP 106898 backport)
+    {CLASS_DRUID, {91002}},  // Stampeding Roar (MoP 106898 backport)
+    {CLASS_PRIEST, {91003}}, // Leap of Faith (MoP 73325 backport)
 };
 
 } // namespace

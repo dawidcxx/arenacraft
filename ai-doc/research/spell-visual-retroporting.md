@@ -335,19 +335,39 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    emitter needs no skin translation.
 7. **The MoP Stampeding Roar model is not particle-only.** `Druid_Stampeding_Roar_01.m2`
    has 4 emitters *and* a 33-vertex / 60-triangle / 6-submesh mesh (848-byte `SKIN`
-   with 6 batches), so `m2_downport` refuses it — geometry skins are out of scope.
-   91002 uses stock 3.3.5 visuals instead: Challenging Roar's cast kit 812
-   (BattleRoar), Savage Roar's roar burst (`SpellVisualEffectName` 4729,
+   with 6 batches). This backport predates geometry-skin support, so 91002 uses
+   stock 3.3.5 visuals instead: Challenging Roar's cast kit 812 (BattleRoar),
+   Savage Roar's roar burst (`SpellVisualEffectName` 4729,
    `spells\endlessrage_impact_head.mdx`) as the impact kit, and Sprint/Dash's
    `Spells\Sprint_Impact_Chest.mdx` (effect 1184) as the buff `StateKit` trail.
+   (Point 8 below added geometry-skin conversion to `m2_downport`.)
+8. **Geometry skins are convertible after all (Leap of Faith).** MoP 73325's
+   visual 18409 uses `SpellVisualEffectName` 7903 ->
+   `spells\priest_leapoffate_impact_02.mdx`: 307 vertices / 410 triangles / 31
+   bones plus 6 particle emitters (the separate `priest_leapoffate_impact_01.mdx`
+   is 94 vertices / 162 triangles and is not used by visual 18409). The v264 and
+   v272 `.skin` blocks are identical except for the header size (0x40 Cata+ vs
+   0x30 WotLK) and the Cata+ shadow-batch array; `scripts/m2_downport` now drops
+   the shadow batches, rebuilds the header, 16-byte-aligns the five data blocks
+   and recomputes `boneCountMax` (21/53/64/256), so the real MoP wings/feathers
+   model ships for 91003. The batches also need rewriting for 3.3.5: shader id 0
+   on disk (the runtime derives it), `textureCoordComboIndex` pointing into a
+   `textureCoordCombos` table generated from the skin and appended to the M2
+   (an empty table is an out-of-bounds read and crashed the client), and
+   `global_flags` masked to v264's bits 0..4. It still refuses post-3.3.5 batch
+   shader ids (`>= 0x8000`). Missing 3.3.5 textures `STARBURST_BLUE.BLP` and
+   `FEATHER_04.BLP` ship in `patch-R`; `T_VFX_RING_AURA.BLP`,
+   `VALKIERWINGWHITE.BLP` and `BLESSINGOFPROTECTION.BLP` are stock. MoP's 10724
+   cast sound is the same SoundEntries id in 3.3.5; its dedicated 22713 impact
+   sound is not.
 
 Still open:
 
 1. Which other spells to port (list first, then batch by shared model).
 2. Verify the Legion index-only (0.85 GB) partial-CASC read before committing to 74 GB.
-3. Decide: fork MultiConverter (unlicensed, C#, Windows GUI) vs. build on wowlib (MIT,
-   scriptable) for models with real geometry — the in-repo tool deliberately handles
-   only pure particle emitters (see Stampeding Roar above).
+3. MultiConverter-only cases still remain: chunked Legion+ (`MD21`/`.skel`),
+   post-3.3.5 batch shader ids (`>= 0x8000`) and submesh/geoset remapping. The
+   in-repo tool now covers the common Cata/MoP geometry skin (Leap of Faith).
 4. Multi-texture particles (flags 0x10000000) and ribbons still need manual work; the
    Smoke Bomb model uses neither.
 5. Confirm in-game look/scale: the model's 4 emitters use `T_VFX_FLARE05_A`,

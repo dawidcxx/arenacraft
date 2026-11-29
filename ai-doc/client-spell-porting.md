@@ -186,8 +186,8 @@ Things to check before assuming a DBC edit is enough:
   `../../resources`). Paths are mirrored at the archive root and `/` becomes
   `\`.
 - The existing icon example: `src/dbc-overlay/zon/SpellIcon.zon` adds icon
-  4400 pointing at `Interface\Icons\BTNpriest_spell_leapoffaith_a`, and the
-  BLP lives under `resources/Interface/Icons/`.
+  4400 pointing at `Interface\Icons\priest_spell_leapoffaith_a`, and the BLP
+  lives under `resources/Interface/Icons/`.
 - Custom models/animations: put the files under `resources/` at the exact
   client path and reference them from a DBC overlay - see
   [Custom spell models](#custom-spell-models-backported-visuals).
@@ -223,21 +223,31 @@ before shipping (`md5sum` of the extracted copies).
 Cataclysm/MoP model (v265..v272) as a 3.3.5 one (v264):
 
 - the headers are layout-identical across those versions, so only `version`
-  (0x04) and the post-3.3.5 `global_flags` bits (0x10) change;
+  (0x04) and the post-3.3.5 `global_flags` bits (0x10) change: v264 only defines
+  bits 0..4, so MoP's flags are masked down to `0x1f` (bit 0x80 is MoP's
+  "tattoo glow", which 3.3.5 must not see);
 - Cata+ particle records are 492 bytes, 3.3.5 reads 476: the trailing 16 bytes
   (multi-texture scroll) are dropped by inserting `16 * count` zero bytes after
   the particle array and cutting 16 bytes from each record, which keeps every
   other block at its original offset;
 - emitter types above 4 are clamped to 4, packed multi-texture ids are folded to
   their first texture;
-- an empty skin (pure particle emitter, the usual shape of a spell visual) is
-  emitted as the stock 0x30-byte WotLK header.
+- an empty skin (pure particle emitter) is emitted as the stock 0x30-byte WotLK
+  header; a skin with real geometry is rebuilt from its five data blocks
+  (vertex lookup, indices, per-vertex bones, submeshes, batches), dropping the
+  Cata+ shadow-batch array and recomputing `boneCountMax` (21/53/64/256);
+- the skin batches are rewritten like MultiConverter's `SkinFix`: v264 stores
+  shader id 0 on disk (the real shader is computed at runtime from the material
+  and blend modes), and `textureCoordComboIndex` is pointed at a texture-unit
+  lookup generated from the batches. That table (`textureCoordCombos`, M2 header
+  0x88/0x8C) is appended to the M2 - a geometry skin with an empty table makes
+  the client index past its end and crash.
 
-It refuses chunked Legion+ (`MD21`) models and skins that carry geometry; those
-need M2Mod/MultiConverter. The conversion is validated against
-`SPELLS\Kologarn_Arm_FadeIn.M2`, which ships in both clients: downporting the
-MoP copy reproduces Blizzard's 3.3.5 file (every u32 identical, offset fields
-shifted by the 16-byte padding trick).
+It refuses chunked Legion+ (`MD21`) models and post-3.3.5 batch shader ids
+(`>= 0x8000`); those still need M2Mod/MultiConverter. The particle conversion is
+validated against `SPELLS\Kologarn_Arm_FadeIn.M2`, which ships in both clients:
+downporting the MoP copy reproduces Blizzard's 3.3.5 file (every u32 identical,
+offset fields shifted by the 16-byte padding trick).
 
 ### DBC chain
 
@@ -320,10 +330,9 @@ had to join the `patch-D.mpq` whitelist.
 
 `CastKit` 812 comes from stock Challenging Roar (AnimID 55 + sound 3326), so the
 bear roar animation and sound come for free. MoP adds a dedicated
-`Druid_Stampeding_Roar_01` chest model on impact; that model has real mesh
-geometry (33 vertices / 60 triangles / 6 submeshes), and `scripts/m2_downport`
-only converts particle-only models, so the impact burst uses the stock Savage
-Roar roar visual instead. The buff trail is the exact MoP choice: Sprint's
+`Druid_Stampeding_Roar_01` chest model on impact, but it was not downported (the
+tool now supports geometry skins, but this backport predates that and uses the
+stock Savage Roar roar visual instead). The buff trail is the exact MoP choice: Sprint's
 `Sprint_Impact_Chest.mdx` (WotLK effect 1184), which Dash already uses as its
 `StateKit` chest effect. A `StateKit` renders on **every** unit carrying the
 aura, so each buffed party member trails while moving.
@@ -341,6 +350,68 @@ like a normal aura instead of repeating the cast rules.
 The starting-spell grant is gated on `arenacraft::isDevRealm()`
 (`AC_IS_DEV_REALM`), so the live realm never learns it; existing PTR characters
 can use `.learn 91002`.
+
+### Worked example: Leap of Faith (91003)
+
+MoP's 73325 needs the icon, a `Spell` row, the real wings/feathers model
+downported to v264, and a small visual chain:
+
+| Id | Table | Row |
+|----|-------|-----|
+| 4400 | `SpellIcon` | `Interface\Icons\priest_spell_leapoffaith_a` (MoP 5226; the stock 3.3.5 4400 row was unused and held the old test icon) |
+| 90001 | `SkillLineAbility` | Discipline (613), Priest (ClassMask 16), same shape as Power Word: Shield (7928); puts the spell in the Discipline tab |
+| 91003 | `Spell` | instant, 40 yd (RangeIndex 5), 1.5 min CD, 3% base mana, 1.5 s GCD, usable in Shadowform; `Effect[0]=77` script effect on `TARGET_UNIT_TARGET_RAID` (57) with `AttributesEx` `SPELL_ATTR1_EXCLUDE_CASTER` |
+| 6369 | `SpellVisualEffectName` | `spells\priest_leapoffate_impact_02.mdx` (MoP effect name 7903) |
+| 6364 | `SpellVisualKit` | cast: `AnimID` 53 (`SpellCastDirected`), `ChestEffect` 6369 (real wings/feathers), `SoundID` 10724 (`sealofcrusader_impact`, the exact MoP cast sound id) |
+| 6365 | `SpellVisualKit` | target impact: same anim/chest effect, `SoundID` 1430 (`Holy Light Impact`) |
+| 6364 | `SpellVisual` | `CastKit` 6364, `TargetImpactKit` 6365 (like Intervene's ally-impact kit), no missile |
+
+The MoP model (`spells\priest_leapoffate_impact_02.mdx`, effect name 7903) has
+307 vertices / 410 triangles / 31 bones plus 6 particle emitters. Its `.skin`
+carries real mesh data, which the tool originally refused; `scripts/m2_downport`
+now converts geometry skins too. The five skin data blocks (vertex lookup,
+indices, per-vertex bones, 0x30-byte submeshes, 0x18-byte batches) are
+layout-identical between v264 and Cata+/MoP, so the conversion drops the Cata+
+shadow-batch array, rebuilds the 0x30 header, 16-byte-aligns the blocks and
+recomputes `boneCountMax` (21/53/64/256). It also rewrites the batches the way
+MultiConverter's `SkinFix` does: 3.3.5 keeps shader id 0 on disk (the shader is
+derived at runtime) and the batch's `textureCoordComboIndex` has to index the
+M2's `textureCoordCombos` table, which the tool generates from the skin and
+appends to the M2. Skipping that table was the first shipping crash: the client
+indexed past its end. The tool still refuses post-3.3.5 shader ids
+(`>= 0x8000`). The two LOD skins are both shipped:
+
+```
+resources/Spells/Priest_LeapofFate_Impact_02.m2
+resources/Spells/Priest_LeapofFate_Impact_0200.skin   LOD 0
+resources/Spells/Priest_LeapofFate_Impact_0201.skin   LOD 1
+resources/Spells/STARBURST_BLUE.BLP                   missing from 3.3.5
+resources/Spells/FEATHER_04.BLP                       missing from 3.3.5
+```
+
+`T_VFX_RING_AURA.BLP`, `VALKIERWINGWHITE.BLP` and `BLESSINGOFPROTECTION.BLP`
+already exist in 3.3.5 and are not shipped (overriding shared textures would
+change unrelated effects). `AnimID` 53 is the animation MoP puts in the target
+impact kit 17453; it also gives the caster the outstretched pull gesture. MoP's
+10724 cast sound is byte-for-byte the same SoundEntries id in 3.3.5; its
+dedicated 22713 impact sound does not exist here, so the impact uses the stock
+Holy Light chime.
+
+The pull is not DBC-expressible: `Spell::EffectScriptEffect` computes a point
+2 yd in front of the caster (`GetNearPosition`) and makes the target cast the
+stock Death Grip jump-dest trigger (57604), which performs the forced jump and
+handles the anticheat bookkeeping. Target 57 (`TARGET_UNIT_TARGET_RAID`) plus
+`SPELL_ATTR1_EXCLUDE_CASTER` keep it on party/raid players and off the caster,
+matching the description; `Spell::CheckCast` additionally rejects stunned
+targets (`UNIT_STATE_STUNNED` or a `SPELL_AURA_MOD_STUN` aura) with
+`SPELL_FAILED_STUNNED` - our no-grip-on-stunned rule.
+
+MoP's second effect is a 4 s "cast while moving" aura on the ally (the "Being
+pulled toward the Priest" buff). 3.3.5 has no such aura type, so it is not
+replicated; the pull itself is a forced `MoveJump`, not a player-initiated move.
+
+The dev-realm grant is in `DevClassSpells` under `CLASS_PRIEST`; existing PTR
+characters can use `.learn 91003`.
 
 ## Local launcher test
 

@@ -130,10 +130,11 @@ archive is integrity-checked before any container is stopped or volume touched.
 ## m2_downport
 
 Converts a Cataclysm/MoP M2 model (v265..v272, MD20) into a 3.3.5 one (v264) so a
-backported spell visual can ship in `patch-R`. It rewrites the version and
-`global_flags`, drops the 16-byte multi-texture tail from the Cata+ 492-byte
-particle records (padding the array so no other offset moves), clamps unknown
-emitter types and emits the stock 0x30-byte empty skin.
+backported spell visual can ship in `patch-R`. It rewrites the version, masks
+`global_flags` down to the bits v264 defines (0x1f), drops the 16-byte
+multi-texture tail from the Cata+ 492-byte particle records (padding the array so
+no other offset moves), clamps unknown emitter types, and rebuilds the `.skin` in
+the 3.3.5 0x30-byte layout.
 
 ```bash
 bun scripts/m2_downport "$HOME/Games/mop/.../Rogue_Smokebomb_01.M2" \
@@ -142,7 +143,18 @@ bun scripts/m2_downport "$HOME/Games/mop/.../Rogue_Smokebomb_01.M2" \
   resources/Spells/Rogue_Smokebomb_0100.skin
 ```
 
-It refuses chunked Legion+ (`MD21`) models and skins that carry geometry - those
-need M2Mod/MultiConverter. See
+Skins with real geometry are supported: the five data blocks (vertex lookup,
+indices, per-vertex bones, 0x30-byte submeshes, 0x18-byte batches) are
+layout-identical between v264 and Cata+/MoP; only the header grows to 0x40 for
+the optional shadow-batch array, so the tool drops that array, 16-byte-aligns
+the blocks and recomputes `boneCountMax` (21/53/64/256). It also rewrites the
+batches like MultiConverter's `SkinFix` does: v264 stores shader id 0 on disk
+(the real shader is derived at runtime), and the batch's
+`textureCoordComboIndex` must point into the M2's `textureCoordCombos` table -
+the tool generates that table from the converted skin and appends it to the M2.
+Shipping a geometry skin without it makes 3.3.5 read past the empty table and
+crash. The tool refuses chunked Legion+ (`MD21`) models and Cata+ batch shader
+ids >= 0x8000 (multi-texture/combiner rewrite), which need M2Mod/MultiConverter.
+See
 [ai-doc/client-spell-porting](../ai-doc/client-spell-porting.md#custom-spell-models-backported-visuals)
 for the DBC side of the chain.

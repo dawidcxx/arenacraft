@@ -11,14 +11,16 @@ the field-by-field reference is in [client-spell-porting.md](client-spell-portin
 after proving that no stock 3.3.5 visual already plays the right animation and
 sound.
 
-Two real backports from this repo:
+Three real backports from this repo:
 
 | Backport | New assets | Actual work |
 |---|---|---|
 | **Stampeding Roar** (MoP 106898 -> 91002) | none; stock Challenging Roar cast kit, Savage Roar impact, Dash/Sprint trail | icon + `Spell` row + `SkillLineAbility` row (Feral tab) + `SpellVisual` chain + one `case` for the snare break |
+| **Leap of Faith** (MoP 73325 -> 91003) | new M2 + 2 LOD skins + 2 textures + MoP icon | geometry-skin M2 downport + `SpellVisual` chain + `Spell`/`SkillLineAbility` rows + `CheckCast`/`EffectScriptEffect` cases for the pull and the no-grip-on-stunned rule |
 | **Smoke Bomb** (MoP) | new M2 + skin + texture + icon | M2 downport + `SpellVisual` chain + two `Spell` rows + core aura rule |
 
-Default to the first row. The second is the exception, not the template.
+Default to the first row. Shipping a model (rows 2/3) is the exception, not the
+template; `scripts/m2_downport` now handles the common Cata/MoP geometry skin.
 
 ## 0. First 10 minutes (do these in order)
 

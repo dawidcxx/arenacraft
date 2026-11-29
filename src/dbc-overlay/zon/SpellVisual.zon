@@ -74,4 +74,29 @@
         0, // 15 TargetImpactKit
         -1, // 16 MissileAttachment
     },
+    // Leap of Faith (spell 91003): the priest's pull gesture + spirit burst on
+    // cast (kit 6364), and the same spirit flare on the pulled ally (kit 6365).
+    // The ally flare goes in TargetImpactKit, the same way Intervene (9107)
+    // puts its landing dust on the friendly target; ImpactKit stays empty so
+    // the visual is not replayed caster-anchored. No missile: the pull is a
+    // forced jump handled by the core.
+    .{
+        6364, // 0 Id
+        0, // 1 PrecastKit
+        6364, // 2 CastKit -> spirit pull gesture + spirit burst
+        0, // 3 ImpactKit
+        0, // 4 StateKit
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        6365, // 15 TargetImpactKit -> spirit flare on the pulled ally
+        -1, // 16 MissileAttachment
+    },
 }
