@@ -389,7 +389,7 @@ downported to v264, and a small visual chain:
 |----|-------|-----|
 | 4400 | `SpellIcon` | `Interface\Icons\priest_spell_leapoffaith_a` (MoP 5226; the stock 3.3.5 4400 row was unused and held the old test icon) |
 | 90001 | `SkillLineAbility` | Discipline (613), Priest (ClassMask 16), same shape as Power Word: Shield (7928); puts the spell in the Discipline tab |
-| 91003 | `Spell` | instant, 40 yd (RangeIndex 5), 1.5 min CD, 3% base mana, 1.5 s GCD, usable in Shadowform; `Effect[0]=77` script effect on `TARGET_UNIT_TARGET_RAID` (57) with `AttributesEx` `SPELL_ATTR1_EXCLUDE_CASTER` |
+| 91003 | `Spell` | instant, 40 yd (RangeIndex 5), 45 sec CD, 3% base mana, 1.5 s GCD, usable in Shadowform; `Effect[0]=77` script effect on `TARGET_UNIT_TARGET_RAID` (57) with `AttributesEx` `SPELL_ATTR1_EXCLUDE_CASTER` |
 | 6369 | `SpellVisualEffectName` | `spells\priest_leapoffate_impact_02.mdx` (MoP effect name 7903) |
 | 6364 | `SpellVisualKit` | cast: `AnimID` 53 (`SpellCastDirected`), `ChestEffect` 6369 (real wings/feathers), `SoundID` 10724 (`sealofcrusader_impact`, the exact MoP cast sound id) |
 | 6365 | `SpellVisualKit` | target impact: same anim/chest effect, `SoundID` 1430 (`Holy Light Impact`) |
@@ -459,7 +459,7 @@ table instead of forcing the model into `ChestEffect`:
 | 6367 | `SpellVisualKit` | cast kit: `AnimID` 54 (`SpellCastOmni`), both hands = effect 131 (`Holy Precast High Hand`), sound 2562 (`Holy Cast`) - the same cast shape 3.3.5 uses for Avenging Wrath |
 | 6366 | `SpellVisual` | `CastKit` 6367, `StateKit` 6366 |
 | 4404 | `SpellIcon` | `Interface\Icons\Ability_Priest_Archangel` |
-| 91010 | `Spell` | instant self magic buff, 30 s, `Aura[0]=79` (`MOD_DAMAGE_PERCENT_DONE`, all schools) for +12%, no cooldown/GCD |
+| 91010 | `Spell` | instant self magic buff, 12 s, `Aura[0]=79` (`MOD_DAMAGE_PERCENT_DONE`, all schools) for +12%, no cooldown/GCD |
 
 The source model is a 500-vertex / 324-triangle geometry skin with 4 particle
 emitters. `scripts/m2_downport` converts it like any other geometry model; only

@@ -39,6 +39,7 @@
 #include "Opcodes.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PriestTalents.hpp"
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "SpellAuraEffects.h"
@@ -639,12 +640,14 @@ Spell::Spell(Unit* caster, SpellInfo const* info, TriggerCastFlags triggerFlags,
   // Auto Shot & Shoot (wand)
   m_autoRepeat = m_spellInfo->IsAutoRepeatRangedSpell();
 
-  m_runesState        = 0;
-  m_powerCost         = 0; // setup to correct value in Spell::prepare, must not be used before.
-  m_casttime          = 0; // setup to correct value in Spell::prepare, must not be used before.
-  m_timer             = 0; // will set to castime in prepare
-  m_channeledDuration = 0; // will be setup in Spell::handle_immediate
-  m_immediateHandled  = false;
+  m_runesState                      = 0;
+  m_prayerOfHealingArchangelApplied = false;
+  m_empoweredHealingRefunded        = false;
+  m_powerCost                       = 0; // setup to correct value in Spell::prepare, must not be used before.
+  m_casttime                        = 0; // setup to correct value in Spell::prepare, must not be used before.
+  m_timer                           = 0; // will set to castime in prepare
+  m_channeledDuration               = 0; // will be setup in Spell::handle_immediate
+  m_immediateHandled                = false;
 
   m_channelTargetEffectMask = 0;
 
@@ -3015,6 +3018,34 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     int32 gain = caster->HealBySpell(healInfo, crit);
     unitTarget->getHostileRefMgr().threatAssist(caster, float(gain) * 0.5f, m_spellInfo);
     m_healing = gain;
+
+    // Arenacraft PTR: Empowered Healing refunds mana on a critical Greater Heal
+    // / Flash Heal / Binding Heal. Binding Heal can crit on both targets, so
+    // refund at most once per cast.
+    if (crit && !m_empoweredHealingRefunded)
+    {
+      if (int32 refundPct = arenacraft::priest::empoweredHealingManaRefundPct(caster, m_spellInfo))
+      {
+        m_empoweredHealingRefunded = true;
+        if (int32 refund = int32(int64(m_powerCost) * refundPct / 100); refund > 0)
+          caster->ModifyPower(POWER_MANA, refund);
+      }
+    }
+
+    // Arenacraft PTR: Archangel's Prayer makes Prayer of Healing hand Archangel
+    // to every ally it heals, and to the priest once per cast (even when the
+    // priest is outside the heal radius).
+    if (arenacraft::priest::prayerOfHealingAppliesArchangel(m_spellInfo->Id, caster))
+    {
+      if (unitTarget != caster)
+        caster->AddAura(arenacraft::priest::ArchangelSpellId, unitTarget);
+
+      if (!m_prayerOfHealingArchangelApplied)
+      {
+        caster->AddAura(arenacraft::priest::ArchangelSpellId, caster);
+        m_prayerOfHealingArchangelApplied = true;
+      }
+    }
 
     // Xinef: if heal acutally healed something, add no overheal flag
     if (m_healing)

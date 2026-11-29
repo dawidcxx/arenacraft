@@ -34,6 +34,7 @@
 #include "ScriptMgr.h"
 #include "Spell.h"
 #include "SpellMgr.h"
+#include "SpiritualGuidance.hpp"
 #include "Unit.h"
 #include "Util.h"
 #include "Vehicle.h"
@@ -5077,6 +5078,10 @@ void AuraEffect::HandleModSpellCritChanceShool(AuraApplication const* aurApp, ui
   for (int school = SPELL_SCHOOL_NORMAL; school < MAX_SPELL_SCHOOL; ++school)
     if (GetMiscValue() & (1 << school))
       target->ToPlayer()->UpdateSpellCritChance(school);
+
+  // PTR Spiritual Guidance: spell power follows school-specific crit auras.
+  if (arenacraft::spiritualGuidance::isReworked(target))
+    target->ToPlayer()->UpdateSpellDamageAndHealingBonus();
 }
 
 void AuraEffect::HandleAuraModCritPct(AuraApplication const* aurApp, uint8 mode, bool apply) const

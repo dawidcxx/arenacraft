@@ -1,0 +1,129 @@
+#include "PriestTalents.hpp"
+
+#include <cstddef>
+
+#include "DevRealm.hpp"
+#include "SharedDefines.h"
+#include "SpellAuraEffects.h"
+#include "SpellInfo.h"
+#include "Unit.h"
+
+namespace arenacraft::priest
+{
+namespace
+{
+// Player-castable ranks only (SkillLineAbility rows with skill 56, class 16).
+constexpr uint32_t PrayerOfHealingSpells[] = {
+    596,   // rank 1
+    996,   // rank 2
+    10960, // rank 3
+    10961, // rank 4
+    25316, // rank 5
+    25308, // rank 6
+    48072, // rank 7
+};
+
+constexpr uint32_t EmpoweredHealingHealSpells[] = {
+    // Greater Heal
+    2060,
+    10963,
+    10964,
+    10965,
+    25314,
+    25210,
+    25213,
+    48062,
+    48063,
+    // Flash Heal
+    2061,
+    9472,
+    9473,
+    9474,
+    10915,
+    10916,
+    10917,
+    25233,
+    25235,
+    48070,
+    48071,
+    // Binding Heal
+    32546,
+    48119,
+    48120,
+};
+
+constexpr uint32_t EmpoweredHealingRankSpells[] = {33158, 33159, 33160, 33161, 33162};
+
+template <std::size_t N> bool contains(uint32_t const (&list)[N], uint32_t value)
+{
+  for (uint32_t entry : list)
+    if (entry == value)
+      return true;
+
+  return false;
+}
+} // namespace
+
+bool isPrayerOfHealing(uint32_t spellId) { return contains(PrayerOfHealingSpells, spellId); }
+
+bool isEmpoweredHealingHeal(uint32_t spellId) { return contains(EmpoweredHealingHealSpells, spellId); }
+
+bool isEmpoweredHealingHeal(SpellInfo const* spellInfo)
+{
+  if (!spellInfo)
+    return false;
+
+  if (isEmpoweredHealingHeal(spellInfo->Id))
+    return true;
+
+  // Family flags cover every rank and the duplicate trainer spells:
+  // Greater Heal 0x1000, Flash Heal 0x0800, Binding Heal flags[1] 0x0004.
+  return spellInfo->SpellFamilyName == SPELLFAMILY_PRIEST && spellInfo->HasEffect(SPELL_EFFECT_HEAL) &&
+         ((spellInfo->SpellFamilyFlags[0] & 0x1000) || (spellInfo->SpellFamilyFlags[0] & 0x800) ||
+          (spellInfo->SpellFamilyFlags[1] & 0x4));
+}
+
+int32_t holyMasteryFearReductionMs(Unit const* caster)
+{
+  if (!isDevRealm() || !caster)
+    return 0;
+
+  // The dummy effect carries the flat reduction (2 sec) so the tooltip and the
+  // server stay in sync through the DBC overlay.
+  if (AuraEffect const* marker = caster->GetAuraEffect(HolyMasterySpellId, EFFECT_1))
+    if (marker->GetAmount() > 0)
+      return marker->GetAmount() * 1000;
+
+  // Fallback for an aura created from an older DBC split.
+  if (caster->HasAura(HolyMasterySpellId))
+    return 2000;
+
+  return 0;
+}
+
+bool prayerOfHealingAppliesArchangel(uint32_t spellId, Unit const* caster)
+{
+  return isDevRealm() && caster && isPrayerOfHealing(spellId) && caster->HasAura(ArchangelsPrayerSpellId);
+}
+
+int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spellInfo)
+{
+  if (!isDevRealm() || !caster || !isEmpoweredHealingHeal(spellInfo))
+    return 0;
+
+  for (uint32_t rankSpell : EmpoweredHealingRankSpells)
+  {
+    // The third (dummy) effect on Empowered Healing ranks carries 10..50.
+    if (AuraEffect const* marker = caster->GetAuraEffect(rankSpell, EFFECT_2))
+      if (marker->GetAmount() > 0)
+        return marker->GetAmount();
+
+    // Fallback for an aura created from an older DBC split (only effects 0/1):
+    // derive the percentage from the rank, 10/20/30/40/50.
+    if (caster->HasAura(rankSpell))
+      return int32_t(10 * (rankSpell - EmpoweredHealingRankSpells[0]) + 10);
+  }
+
+  return 0;
+}
+} // namespace arenacraft::priest

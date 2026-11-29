@@ -27,8 +27,9 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 burst/Sprint trail, Leap of Faith's downported wings and Archangel's
 back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
 Feral tab and Leap of Faith/Archangel in the Priest Discipline tab;
-`Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame);
-all eight DBCs are also whitelisted for `patch-D.mpq` (`dbc_files` in
+`Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame and
+three priest Holy talents with Holy Mastery / Leap of Faith / Archangel's
+Prayer); all eight DBCs are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
@@ -48,6 +49,27 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
 as base points + 1, so the buff goes from 5% to 10% damage. Because only a
 leading prefix is written, changing field 80 means reproducing fields 0-79;
 fields 81+ keep the base DBC values.
+
+The same file rewrites the five Spiritual Guidance rank spells
+(14901/15028/15029/15030/15031) for the PTR rework: `EffectBasePoints` go
+4/9/14/19/24 -> 1/3/5/7/9 and `Description[0]` (field 170) becomes the
+value-free "Converts a portion of your total spell critical strike chance into
+spell power." (the client already renders the rank and "more powerful than rank
+N"). Because the description is field 170, each row reproduces fields 0-170.
+The server-side conversion lives in
+`src/game/Arenacraft/SpiritualGuidance.cpp` and is gated on
+`AC_IS_DEV_REALM` (see [server_side_balance](server_side_balance.md)).
+
+The PTR priest rework adds two passive marker spells to `Spell.zon`
+(`91100` Holy Mastery, `91110` Archangel's Prayer), adds a third dummy effect
+to Empowered Healing (`33158-33162`) carrying the 10/20/30/40/50% mana refund,
+and mirrors effect 2 to effect 1 so Greater Heal, Flash Heal and Binding Heal
+all gain the same bonus healing percentage from a single tooltip value. It also
+rewrites the seven player Prayer of Healing ranks (`596`, `996`, `10960`,
+`10961`, `25316`, `25308`, `48072`) to a 1.5 sec cast (`CastingTimeIndex` 16)
+and a 1 min cooldown (`RecoveryTime` 60000). Archangel (`91010`) is now 12 sec.
+The server-side behavior lives in `src/game/Arenacraft/PriestTalents.cpp` plus
+the heal hit path in `Spell::DoAllEffectOnTarget`.
 
 DBC fields are positional, so cell `N` maps to field `N`. Cell types are
 inferred from the literal:
@@ -91,7 +113,7 @@ talent therefore keeps the row id, tab, tier and column and only repoints the
 | `21-22` | `CategoryMask[0..1]` (`CreatureFamily.dbc`) |
 
 `src/dbc-overlay/zon/Talent.zon` replaces Empowered Renew in row 1902
-(Discipline, tier 8, column 0) with Embraced by the Flame (91004-91006). The old
+(Holy, tier 8, column 0) with Embraced by the Flame (91004-91006). The old
 Empowered Renew spells 63534/63542/63543 stay untouched in `Spell.dbc`; they
 simply stop being granted by the tree. The replacement spells live in
 `Spell.zon`, use the stock `SpellIconID` 292 (`Spell_Holy_Excorcism_02`), and
@@ -100,6 +122,23 @@ for +100/150/200% periodic damage plus a dummy marker; the target-side armor
 debuff is applied by
 `spell_pri_embraced_by_the_flame` (bound to Holy Fire in
 `spell_script_names`).
+
+The same file also rewrites three Priest Holy rows for the PTR talent rework:
+
+| Row | Tier/Col | Stock talent | Replacement |
+|-----|----------|--------------|-------------|
+| 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Mastery (91100) |
+| 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
+| 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
+
+Holy Mastery is a passive +20% Holy crit marker that also makes the priest's
+own Fear spells last 2 sec less (tooltip: "...but the duration of your Fear spells
+is reduced by $s2 sec"); Archangel's Prayer uses the Archangel icon
+(4404) and makes Prayer of Healing hand Archangel (91010, now 12 sec) to every
+ally it heals. The server-side behavior is in
+`src/game/Arenacraft/PriestTalents.cpp`; the new spell records are in
+`Spell.zon`. `data/sql/updates/db_characters/2026_11_29_01.sql` removes the old
+rank spells from `character_talent`.
 
 Check the patched row before shipping:
 
@@ -113,7 +152,8 @@ Replacing a talent leaves its old rank spell behind in `character_talent`.
 `Talent.dbc` row, so one stale character crashed the whole worldserver on
 login. The loader now logs and deletes the stale row instead;
 `data/sql/updates/db_characters/2026_11_29_00.sql` also removes the Empowered
-Renew rows up front. Add a matching cleanup when replacing another talent.
+Renew rows up front and `2026_11_29_01.sql` does the same for the three replaced
+priest talents. Add a matching cleanup when replacing another talent.
 
 ## Build integration
 

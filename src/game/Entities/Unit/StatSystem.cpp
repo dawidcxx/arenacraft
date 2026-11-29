@@ -23,6 +23,7 @@
 #include "SharedDefines.h"
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
+#include "SpiritualGuidance.hpp"
 #include "Unit.h"
 
 inline bool _ModifyUInt32(bool apply, uint32& baseValue, int32& amount)
@@ -881,6 +882,11 @@ void Player::UpdateAllSpellCritChances()
 {
   for (int i = SPELL_SCHOOL_NORMAL; i < MAX_SPELL_SCHOOL; ++i)
     UpdateSpellCritChance(i);
+
+  // PTR Spiritual Guidance turns spell crit into spell power, so the
+  // client-visible bonus has to follow every spell-crit source change.
+  if (arenacraft::spiritualGuidance::isReworked(this))
+    UpdateSpellDamageAndHealingBonus();
 }
 
 void Player::UpdateExpertise(WeaponAttackType attack)
