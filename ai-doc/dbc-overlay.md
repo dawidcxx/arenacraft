@@ -107,6 +107,13 @@ bun scripts/dbc_dump /tmp/stage/dbc/Talent.dbc -f 1,2,3,4,5,6,7,8,9,10,11,12
 # 1902  202 8 0 91004 91005 91006 0 0 0 0 0 0
 ```
 
+Replacing a talent leaves its old rank spell behind in `character_talent`.
+`Player::_LoadTalents` used to assert when the spell no longer resolved to a
+`Talent.dbc` row, so one stale character crashed the whole worldserver on
+login. The loader now logs and deletes the stale row instead;
+`data/sql/updates/db_characters/2026_11_29_00.sql` also removes the Empowered
+Renew rows up front. Add a matching cleanup when replacing another talent.
+
 ## Build integration
 
 `.zon` files are compiled into the binary at configure time:

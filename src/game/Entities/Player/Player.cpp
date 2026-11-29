@@ -15302,9 +15302,26 @@ void Player::_LoadTalents(PreparedQueryResult result)
       // xinef: checked
       uint32 spellId  = (*result)[0].Get<uint32>();
       uint8  specMask = (*result)[1].Get<uint8>();
+
+      // Arenacraft: replacing a talent row in Talent.dbc leaves the old rank
+      // spell behind in character_talent. GetTalentSpellPos() then returns
+      // nullptr and the old ASSERT crashed the whole worldserver on login.
+      // Drop the stale row instead; the point is refunded implicitly because
+      // m_usedTalentCount is rebuilt from the surviving rows.
+      if (!GetTalentSpellPos(spellId))
+      {
+        LOG_WARN("entities.player.loading", "Player {} has stale talent spell {} in character_talent, removing it.",
+                 GetGUID().ToString(), spellId);
+
+        CharacterDatabasePreparedStatement* stmt =
+            CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_TALENT_BY_SPELL);
+        stmt->SetData(0, GetGUID().GetCounter());
+        stmt->SetData(1, spellId);
+        CharacterDatabase.Execute(stmt);
+        continue;
+      }
+
       addTalent(spellId, specMask, 0);
-      TalentSpellPos const* talentPos = GetTalentSpellPos(spellId);
-      ASSERT(talentPos);
 
     } while (result->NextRow());
   }

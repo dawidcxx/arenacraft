@@ -192,8 +192,10 @@ tooltip. The armor-reduction part has to land on the target, so it is a script:
 `spell_pri_embraced_by_the_flame` is bound to `-14914` (all Holy Fire ranks) in
 `spell_script_names`. For a quick test, `.learn 91004` (or 91005/91006) grants a
 talent rank without spending the point. A character that already spent the point
-on Empowered Renew keeps the old 63534 aura until its talents are reset. The full
-field map and the patched row are in
+on Empowered Renew still has the old rank spell in `character_talent`; the core
+loader now deletes such stale rows on login, and
+`data/sql/updates/db_characters/2026_11_29_00.sql` removes the Empowered Renew
+rows (63534/63542/63543) up front. The full field map and the patched row are in
 [dbc-overlay](dbc-overlay.md#replacing-a-talent-talentdbc).
 
 ## Shipping and resource assets
