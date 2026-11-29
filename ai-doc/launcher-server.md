@@ -135,10 +135,14 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently only `Spell.dbc`). Files
-are stored under `DBFilesClient\...`, which is the path the 3.3.5a client
-uses (see `src/tools/map_extractor/System.cpp`). Add a name to the whitelist
-when the client should receive it; files not listed are ignored.
+directory (`dbc_files` in `patches.zig`; currently `Spell.dbc` and
+`SpellIcon.dbc`). The whitelist only decides what is packed; it does not imply
+an overlay exists. Only `SpellIcon.dbc` currently has one
+(`src/dbc-overlay/zon/SpellIcon.zon`); `Spell.dbc` is packed as-is. Files are
+stored under `DBFilesClient\...`, which is the path
+the 3.3.5a client uses (see `src/tools/map_extractor/System.cpp`). Add a name
+to the whitelist when the client should receive it; files not listed are
+ignored.
 
 The DBCs are packed as they are on disk. To apply the repository's server-hosted
 overrides first, run `ac dbc-overlay <DataDir>/dbc` (or a staging copy) before

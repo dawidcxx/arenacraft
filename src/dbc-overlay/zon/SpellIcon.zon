@@ -22,5 +22,7 @@
 //   0: ID (uint32)
 //   1: TextureFilename (string)
 .{
-    .{ 123, "assets/foo/bar" },
+    // Custom icon hosted in resources/Interface/Icons. DBC texture paths are
+    // backslash separated and omit the `.blp` extension.
+    .{ 4400, "Interface\\Icons\\BTNpriest_spell_leapoffaith_a" },
 }

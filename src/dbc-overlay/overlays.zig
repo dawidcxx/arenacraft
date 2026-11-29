@@ -1,5 +1,5 @@
 //! Turns the build-generated `overlay_data` module (one entry per `*.zon` file
-//! in this directory) into typed rows.
+//! under `zon/`) into typed rows.
 //!
 //! A `.zon` file is just a ZON array of positional rows, e.g.
 //!

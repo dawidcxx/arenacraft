@@ -11,21 +11,22 @@ directory and calls the C ABI in `DbcOverlay.h`.
 
 ## Overlay files
 
-Overrides live next to the module as `src/dbc-overlay/<Name>.zon`. The file name
-selects the target DBC **exactly**: `Spell.zon` patches `Spell.dbc`,
-`SpellIcon.zon` patches `SpellIcon.dbc`. There is no case-insensitive, prefix or
-alias matching — a name that does not exist in the target directory fails with an
-error (a case-only mismatch reports the real name, e.g. "target is `Spell.dbc`,
-not `spell.dbc`; rename the overlay to `Spell.zon`"). Only the `.dbc` files named
-by a non-empty overlay are touched; other files in the target directory are left
-alone.
+Overrides live under `src/dbc-overlay/zon/` as `src/dbc-overlay/zon/<Name>.zon`.
+The file name selects the target DBC **exactly**: `SpellIcon.zon` patches
+`SpellIcon.dbc`. There is no case-insensitive, prefix or alias matching — a name
+that does not exist in the target directory fails with an error (a case-only
+mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
+`spellicon.dbc`; rename the overlay to `SpellIcon.zon`"). Only the `.dbc` files
+named by a non-empty overlay are touched; other files in the target directory
+are left alone. Today the only overlay is `SpellIcon.zon`; `Spell.dbc` is
+whitelisted for `patch-D.mpq` but has no overlay.
 
-For example, `src/dbc-overlay/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`):
+For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
+`TextureFilename: string`) currently adds icon ID 4400:
 
 ```zig
 .{
-    .{ 123, "assets/foo/bar" },
+    .{ 4400, "Interface\\Icons\\BTNpriest_spell_leapoffaith_a" },
 }
 ```
 
@@ -52,7 +53,7 @@ replace.
 ## Build integration
 
 `.zon` files are compiled into the binary at configure time:
-`zig-build/Src.zig` scans `src/dbc-overlay/*.zon`, pastes each one verbatim into
+`zig-build/Src.zig` scans `src/dbc-overlay/zon/*.zon`, pastes each one verbatim into
 a generated `overlay_data` module (`.{ .name = <file base name>, .raw = <zon> }`),
 and `overlays.zig` materializes the typed cells at comptime. There is no runtime
 dependency on the source tree. Because the default build re-runs configure on

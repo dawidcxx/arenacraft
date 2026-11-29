@@ -1,6 +1,6 @@
 //! `ac dbc-overlay` - upserts the repository's DBC overrides into a directory.
 //!
-//! The overlays themselves live as `*.zon` files next to this file; the build
+//! The overlays themselves live as `*.zon` files under `zon/`; the build
 //! pastes them into the generated `overlays` module (see `zig-build/Src.zig`).
 //! The C ABI below is what `Cli.cpp` calls with the parsed target directory.
 

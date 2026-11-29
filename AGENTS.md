@@ -63,7 +63,7 @@ patch the code path instead when the rule is ours.
   `ac launcher-server` (Zig TCP RPC server, `--port`/`--root`, default port
   5815; builds `patch-D.mpq` from `AC_DATA_DIR`/dbc and `patch-R.mpq` from
   `AC_RESOURCES_DIR`; see `ai-doc/launcher-server.md`), `ac dbc-overlay`
-  (upserts `src/dbc-overlay/*.zon` overrides into a DBC directory; see
+  (upserts `src/dbc-overlay/zon/*.zon` overrides into a DBC directory; see
   `ai-doc/dbc-overlay.md`), `ac db-update`, `ac map_extractor`,
   `ac vmap4_extractor`, `ac vmap4_assembler`, `ac mmaps_generator`.
 - Services: `podman compose up -d db valkey` (mysql 8.0 + valkey).
@@ -91,6 +91,8 @@ patch the code path instead when the rule is ours.
   0.17.1).
 - The DBC overlay tool is Zig too: `zig build dbc-overlay-test` runs its DBC
   round-trip/upsert and apply-pipeline tests (also in `zig build test`).
+  Overlays are opt-in per DBC (`src/dbc-overlay/zon/`); having a DBC in the
+  `patch-D.mpq` whitelist does not mean it has an overlay.
 - To enable a new module: add a `Tests.cpp` entrypoint, register it in the
   `Target` enum (`TestHarness.zig`) and in `AcGraph.buildUnitTests`.
 
@@ -132,7 +134,7 @@ patch the code path instead when the rule is ours.
   - runtime DBC-level corrections → `src/game/Spells/SpellInfoCorrections.cpp`
     (`ApplySpellFix(...)`); our server-side balance one-liners there are tracked
     in `ai-doc/server_side_balance.md`
-  - client-visible DBC overrides → `src/dbc-overlay/<DbcName>.zon`, applied
+  - client-visible DBC overrides → `src/dbc-overlay/zon/<DbcName>.zon`, applied
     with `ac dbc-overlay <dbc dir>` (see `ai-doc/dbc-overlay.md`)
   - scripted behavior → `src/game/Scripts/Spells/spell_<class>.cpp` with
     `RegisterSpellScript`, bound via `spell_script_names` DB table

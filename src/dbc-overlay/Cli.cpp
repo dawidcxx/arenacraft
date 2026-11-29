@@ -15,7 +15,7 @@
 int dbc_overlay_main(int argc, char** argv)
 {
   argparse::ArgumentParser parser("ac dbc-overlay", "1.0");
-  parser.add_description("Upsert the DBC overrides in src/dbc-overlay/*.zon into <target_directory>");
+  parser.add_description("Upsert the DBC overrides in src/dbc-overlay/zon/*.zon into <target_directory>");
   parser.add_argument("target_directory").help("directory containing the .dbc files to patch");
 
   try

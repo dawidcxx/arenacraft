@@ -100,7 +100,7 @@ pub fn applyOverlays(
 
 /// Finds exactly `<stem>.dbc` in `dir`. The overlay file name is the target
 /// name: a case difference (or any other name) is an error instead of a fuzzy
-/// match, so `spell.zon` can never silently patch `Spell.dbc`.
+/// match, so `spellicon.zon` can never silently patch `SpellIcon.dbc`.
 fn findDbc(
     allocator: std.mem.Allocator,
     io: std.Io,

@@ -19,6 +19,7 @@ const mpq = @import("mpq.zig");
 /// DBC set, so every file that should be visible has to be listed here.
 pub const dbc_files = [_][]const u8{
     "Spell.dbc",
+    "SpellIcon.dbc",
 };
 
 pub const Options = struct {
@@ -262,6 +263,7 @@ test "patch archives can be built from a data and resources tree" {
 
     try tmp.dir.createDirPath(io, "data/dbc");
     try tmp.dir.writeFile(io, .{ .sub_path = "data/dbc/Spell.dbc", .data = "spell data spell data spell data" });
+    try tmp.dir.writeFile(io, .{ .sub_path = "data/dbc/SpellIcon.dbc", .data = "icon data icon data icon data" });
     try tmp.dir.createDirPath(io, "resources/Interface");
     try tmp.dir.writeFile(io, .{ .sub_path = "resources/foo.txt", .data = "foo\n" });
     try tmp.dir.writeFile(io, .{ .sub_path = "resources/Interface/bar.txt", .data = "bar\n" });
@@ -283,7 +285,8 @@ test "patch archives can be built from a data and resources tree" {
 
     const d = patches.byName("D").?;
     try std.testing.expectEqualStrings(
-        "bce4969c8bf47af65643f427ee041d27  DBFilesClient\\Spell.dbc\n",
+        "bce4969c8bf47af65643f427ee041d27  DBFilesClient\\Spell.dbc\n" ++
+            "2730f49a0b3f09dc6dcb90bfe0e9be52  DBFilesClient\\SpellIcon.dbc\n",
         d.manifest,
     );
     try std.testing.expect(d.bytes.len > 32);
