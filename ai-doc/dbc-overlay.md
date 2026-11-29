@@ -92,3 +92,10 @@ AC_DATA_DIR=/tmp/stage ./zig-out/bin/ac launcher-server
 
 Pointing the tool directly at `data/dbc` also works, but leaves the working tree
 modified; prefer a staging copy when the server reads the same directory.
+
+On the dev realm (`AC_IS_DEV_REALM=1`) a manual run is not required: `worldserver`
+calls the same pipeline on `<DataDir>/dbc` just before `LoadDBCStores`, so a
+forgotten overlay cannot leave the server on stale rows (and it aborts startup
+if the overlay cannot be applied). Start `worldserver` before `launcher-server`
+if the latter packs `patch-D` from the same directory, so it sees the patched
+files.

@@ -1,5 +1,6 @@
 #include "CharacterCreation.hpp"
 
+#include "DevRealm.hpp"
 #include "Player.h"
 #include "SharedDefines.h"
 
@@ -2121,16 +2122,30 @@ std::unordered_map<uint8, std::vector<uint32>> const ClassSpells = {
      }},
 };
 
+// PTR-only starting spells, keyed the same way as ClassSpells. This is the
+// single list to look at for "what is a dev-realm experiment"; the entries are
+// only granted when AC_IS_DEV_REALM is on, so the live realm never learns them.
+std::unordered_map<uint8, std::vector<uint32>> const DevClassSpells = {
+    {CLASS_DRUID, {91002}}, // Stampeding Roar (MoP 106898 backport)
+};
+
 } // namespace
 
 void GrantStartingSpells(Player* player)
 {
-  auto itr = ClassSpells.find(player->getClass());
-  if (itr == ClassSpells.end())
-    return;
+  auto learnAll = [player](std::vector<uint32> const& spells)
+  {
+    for (uint32 spellId : spells)
+      if (!player->HasSpell(spellId))
+        player->addSpell(spellId, SPEC_MASK_ALL, true);
+  };
 
-  for (uint32 spellId : itr->second)
-    if (!player->HasSpell(spellId))
-      player->addSpell(spellId, SPEC_MASK_ALL, true);
+  if (auto itr = ClassSpells.find(player->getClass()); itr != ClassSpells.end())
+    learnAll(itr->second);
+
+  if (!arenacraft::isDevRealm())
+    return;
+  if (auto itr = DevClassSpells.find(player->getClass()); itr != DevClassSpells.end())
+    learnAll(itr->second);
 }
 } // namespace arenacraft

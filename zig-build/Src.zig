@@ -631,6 +631,9 @@ pub const Src = struct {
         });
 
         try cpp.addFlatIncludes(b, "src/game", module);
+        // `World.cpp` applies the compiled-in DBC overlays on dev-realm startup
+        // through the C ABI in DbcOverlay.h.
+        module.addIncludePath(b.path("src/dbc-overlay"));
 
         var sources = self.queryModuleSources(b, "src/game");
 

@@ -3885,6 +3885,16 @@ void Spell::EffectScriptEffect(SpellEffIndex effIndex)
   {
     switch (m_spellInfo->Id)
     {
+    // Arenacraft: Stampeding Roar (91002) - the script effect walks the same
+    // 10 yd area as the speed aura and strips roots/snares once, at cast time.
+    // The speed buff itself is a normal area aura, so nothing is removed again
+    // when a unit joins late (no immunity, no per-tick work).
+    case 91002:
+      if (!unitTarget)
+        return;
+      unitTarget->RemoveAurasByType(SPELL_AURA_MOD_ROOT);
+      unitTarget->RemoveAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
+      return;
     // Shadow Flame (All script effects, not just end ones to prevent player from dodging the last triggered spell)
     case 22539:
     case 22972:

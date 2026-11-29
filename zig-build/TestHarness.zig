@@ -125,6 +125,8 @@ pub const TestHarness = struct {
             },
             .game => {
                 try src.linkGame(b, mod);
+                // World.cpp references the Zig dbc-overlay C ABI.
+                try src.linkDbcOverlay(b, mod);
                 deps.linkFmt(mod);
                 deps.linkBoost(mod);
                 deps.linkUtf8(mod);

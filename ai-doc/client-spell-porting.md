@@ -287,6 +287,29 @@ trap: `.gm on` switches the character's faction to friendly
 Turning the spell into a Flare-style ground-targeted area would not change any of
 that; only `Effect[0]`/`ImplicitTargetA` would move.
 
+### Worked example: Stampeding Roar (91002)
+
+Not every backport needs a new model. MoP's 106898 reuses an animation the 3.3.5
+client already has, so 91002 only needed an icon and a `Spell` row:
+
+| Id | Table | Row |
+|----|-------|-----|
+| 4402 | `SpellIcon` | `Interface\Icons\Spell_Druid_stampedingroar_cat` |
+| 91002 | `Spell` | instant, 10 yd, 8 s, 3 min CD, Bear/Dire Bear only (`Stances` 144); `Effect[0]=65` raid speed aura (+30%), `Effect[1]=77` script effect that strips roots/snares once |
+
+`SpellVisual` 748 is stock Challenging Roar (`CastKit` 812: AnimID 55 + sound
+3326), so the bear roar animation and sound come for free. The row was built from
+5209's bear/cooldown/range frame with the taunt replaced. The snare break is not
+an aura: a `SPELL_EFFECT_SCRIPT_EFFECT` with `ImplicitTargetA =
+TARGET_UNIT_CASTER_AREA_RAID` reaches the same party members, and
+`Spell::EffectScriptEffect` removes `SPELL_AURA_MOD_ROOT` /
+`SPELL_AURA_MOD_DECREASE_SPEED` once at cast time. That avoids the continuous
+immunity an aura would give and keeps late joiners unaffected.
+
+The starting-spell grant is gated on `arenacraft::isDevRealm()`
+(`AC_IS_DEV_REALM`), so the live realm never learns it; existing PTR characters
+can use `.learn 91002`.
+
 ## Local launcher test
 
 ```sh
