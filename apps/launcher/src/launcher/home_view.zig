@@ -84,9 +84,10 @@ pub fn build(app: *App) void {
     }
     window.endContainer();
 
-    // Footer: the realm the launch will connect to, small and left aligned.
-    // Both labels use `.wrap = .none`, so a long address is clipped instead of
-    // breaking onto a second line.
+    // Footer: the realm the launch will connect to, then the PTR opt-in at the
+    // far edge. The labels use `.wrap = .none`, so a long address is clipped
+    // instead of breaking onto a second line; the spacer keeps the checkbox
+    // right aligned whatever the host length.
     window.container(.{
         .sizing = .grow_width,
         .gap = 4,
@@ -95,7 +96,24 @@ pub fn build(app: *App) void {
     });
     _ = window.addLabel(.{ .text = "realm:", .font = .small, .wrap = .none });
     _ = window.addLabel(.{ .text = app.realms.activeHost(), .font = .small_bold, .wrap = .none });
+    window.spacer(.left_to_right);
+
+    // Work-in-progress assets are an Arenacraft-realm feature, so the box is
+    // disabled (and stays off) on every other logon server. It is also frozen
+    // while an update runs: the download owns the patch files, and a toggle
+    // now would race the install rename.
+    app.ptr_checkbox = window.addCheckbox(.{
+        .text = "PTR",
+        .checked = app.ptr_selected,
+        .enabled = patcher.isArenacraftRealm(app.realms.activeHost()) and snapshot.phase == .idle,
+        .onToggle = .bind(app, onTogglePtr),
+    });
     window.endContainer();
+}
+
+fn onTogglePtr(app: *App) void {
+    const checkbox = app.ptr_checkbox orelse return;
+    app.setPtrSelected(app.window.checkboxChecked(checkbox));
 }
 
 fn onChangeRealm(app: *App) void {
@@ -111,16 +129,19 @@ fn onLaunch(app: *App) void {
     // here even if the player never opened the switcher.
     if (!app.writeRealms()) return;
 
-    std.log.info("launch requested: realm {s}, backend {s}:{d}", .{
+    const our_realm = patcher.isArenacraftRealm(app.realms.activeHost());
+    std.log.info("launch requested: realm {s} ({s}), PTR assets {s}", .{
         app.realms.activeHost(),
-        app_mod.backend.host,
-        app_mod.backend.port,
+        if (our_realm) "ours" else "foreign",
+        if (app.ptr_selected) "on" else "off",
     });
 
-    if (!patcher.isBackendRealm(app.realms.activeHost(), app_mod.backend.host)) {
-        // Foreign realm: never contact our backend and make sure the client
-        // cannot load Arenacraft's custom DBCs/assets.
-        std.log.info("realm is not this launcher's backend; skipping the asset update", .{});
+    // Patch archives are the work-in-progress set: only an Arenacraft realm
+    // with the PTR box ticked may run them. Every other case behaves like a
+    // foreign realm - no backend contact, and the client must not load our
+    // custom DBCs/assets.
+    if (!our_realm or !app.ptr_selected) {
+        std.log.info("custom assets are not selected; skipping the asset update", .{});
         if (!app.syncPatchState()) return;
         launchNow(app);
         return;

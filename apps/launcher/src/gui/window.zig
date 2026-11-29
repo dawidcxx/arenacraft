@@ -35,6 +35,7 @@ const clay = @import("clay");
 const geometry = @import("geometry.zig");
 const layout = @import("layout.zig");
 const button = @import("button.zig");
+const checkbox = @import("checkbox.zig");
 const edit = @import("edit.zig");
 const label = @import("label.zig");
 const listbox = @import("listbox.zig");
@@ -95,6 +96,7 @@ pub const Options = struct {
 /// knows how each kind exposes its handle, bounds and cleanup.
 const Control = union(enum) {
     button: *button.Button,
+    checkbox: *checkbox.Checkbox,
     edit: *edit.Edit,
     label: *label.Label,
     list_box: *listbox.ListBox,
@@ -269,6 +271,39 @@ pub const Window = struct {
         return widget;
     }
 
+    /// Add a checkbox as a child of the currently open container. `onToggle`
+    /// fires after the control flipped its own state; read it back with
+    /// `checkboxChecked`.
+    pub fn addCheckbox(self: *Window, options: checkbox.Options) *checkbox.Checkbox {
+        self.assertRecording();
+
+        const child = self.createChild(
+            std.unicode.utf8ToUtf16LeStringLiteral("BUTTON"),
+            options.text,
+            c.WS_TABSTOP | c.BS_AUTOCHECKBOX,
+            .body,
+        );
+
+        const state: c.WPARAM = if (options.checked) c.BST_CHECKED else c.BST_UNCHECKED;
+        _ = c.SendMessageW(child, c.BM_SETCHECK, state, 0);
+        if (!options.enabled) _ = c.EnableWindow(child, c.FALSE);
+
+        const measured = measureText(self, options.text, @backingInt(label.Font.body));
+
+        const widget = allocator.create(checkbox.Checkbox) catch unreachable;
+        widget.* = .{
+            .hwnd = child,
+            .callback = options.onToggle,
+            .sizing = options.sizing,
+            .text_size = .{
+                .width = layout.roundToInt(measured.width),
+                .height = layout.roundToInt(measured.height),
+            },
+        };
+        self.track(.{ .checkbox = widget });
+        return widget;
+    }
+
     /// Add a single-selection list as a child of the currently open container.
     /// `onSelect` fires when a row is picked; see `listbox.zig`.
     pub fn addListBox(self: *Window, options: listbox.Options) *listbox.ListBox {
@@ -420,6 +455,12 @@ pub const Window = struct {
     pub fn clearListSelection(self: *Window, target: *listbox.ListBox) void {
         _ = self;
         _ = c.SendMessageW(target.hwnd, c.LB_SETCURSEL, @bitCast(@as(isize, -1)), 0);
+    }
+
+    /// Whether a checkbox is currently ticked.
+    pub fn checkboxChecked(self: *Window, target: *checkbox.Checkbox) bool {
+        _ = self;
+        return c.SendMessageW(target.hwnd, c.BM_GETCHECK, 0, 0) == @as(c.LRESULT, c.BST_CHECKED);
     }
 
     /// Give an edit field the keyboard focus, e.g. after Add clears it.
@@ -658,6 +699,7 @@ pub const Window = struct {
     fn declare(self: *Window, control: Control) !clay.NodeId {
         const node = switch (control) {
             .button => |widget| try self.engine.open(buttonDeclaration(widget)),
+            .checkbox => |widget| try self.engine.open(checkboxDeclaration(widget)),
             .edit => |widget| try self.engine.open(.{ .layout = .{
                 .sizing = layout.toClaySizing(widget.sizing),
             } }),
@@ -746,6 +788,7 @@ pub const Window = struct {
             if (@intFromPtr(control.hwnd()) != child) continue;
             switch (control) {
                 .button => |widget| if (notification == c.BN_CLICKED) widget.callback.call(),
+                .checkbox => |widget| if (notification == c.BN_CLICKED) widget.callback.call(),
                 .list_box => |widget| if (notification == c.LBN_SELCHANGE) widget.callback.call(),
                 .edit, .label, .progress => {},
             }
@@ -795,6 +838,36 @@ fn buttonDeclaration(widget: *button.Button) clay.Declaration {
         widget.padding.left + widget.padding.right;
     const minimum_height = @as(f32, @floatFromInt(widget.text_size.height)) +
         widget.padding.top + widget.padding.bottom;
+
+    switch (declaration.layout.sizing.width) {
+        .fit => |bounds| declaration.layout.sizing.width = .{ .fit = .{
+            .min = @max(bounds.min, minimum_width),
+            .max = bounds.max,
+        } },
+        else => {},
+    }
+    switch (declaration.layout.sizing.height) {
+        .fit => |bounds| declaration.layout.sizing.height = .{ .fit = .{
+            .min = @max(bounds.min, minimum_height),
+            .max = bounds.max,
+        } },
+        else => {},
+    }
+
+    return declaration;
+}
+
+/// The native `BS_AUTOCHECKBOX` draws a box plus a gap before the label, so a
+/// `.fit` checkbox has to reserve that much more width than the measured text.
+const checkbox_glyph_width: f32 = 22;
+
+fn checkboxDeclaration(widget: *checkbox.Checkbox) clay.Declaration {
+    var declaration = clay.Declaration{ .layout = .{
+        .sizing = layout.toClaySizing(widget.sizing),
+    } };
+
+    const minimum_width = @as(f32, @floatFromInt(widget.text_size.width)) + checkbox_glyph_width;
+    const minimum_height = @as(f32, @floatFromInt(widget.text_size.height)) + 2;
 
     switch (declaration.layout.sizing.width) {
         .fit => |bounds| declaration.layout.sizing.width = .{ .fit = .{

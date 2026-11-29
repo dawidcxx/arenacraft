@@ -21,11 +21,19 @@ pub const Patch = client.Patch;
 /// must come from the same server build.
 pub const patches = [_]Patch{ .d, .r };
 
-/// True when the selected realm is the server this executable was built for.
-/// The realmlist stores only a host, so the backend `port` is not part of the
-/// comparison.
-pub fn isBackendRealm(active_host: []const u8, backend_host: []const u8) bool {
-    return std.ascii.eqlIgnoreCase(active_host, backend_host);
+/// Hosts that serve Arenacraft. The production logon host and the development
+/// loopback backend are both ours; anything else is a foreign realm that must
+/// never see our patch set.
+pub const arenacraft_hosts = [_][]const u8{ "logon.arenacraft.fun", "127.0.0.1" };
+
+/// True when `host` is one of our realms. This is the one place that decides
+/// what counts as "ours": the PTR checkbox (home view) and the patch gate
+/// (`App.syncPatchState`, the update path) both use it.
+pub fn isArenacraftRealm(host: []const u8) bool {
+    for (arenacraft_hosts) |ours| {
+        if (std.ascii.eqlIgnoreCase(host, ours)) return true;
+    }
+    return false;
 }
 
 pub fn activeName(patch: Patch) []const u8 {
@@ -208,11 +216,15 @@ fn deleteIfExists(io: std.Io, dir: std.Io.Dir, path: []const u8) !void {
     };
 }
 
-test "the backend host is compared case-insensitively and without a port" {
-    try std.testing.expect(isBackendRealm("logon.arenacraft.fun", "LOGON.ARENACRAFT.FUN"));
-    try std.testing.expect(isBackendRealm("127.0.0.1", "127.0.0.1"));
-    try std.testing.expect(!isBackendRealm("logon.warmane.com", "logon.arenacraft.fun"));
-    try std.testing.expect(!isBackendRealm("", "logon.arenacraft.fun"));
+test "only Arenacraft hosts are our realm" {
+    try std.testing.expect(isArenacraftRealm("logon.arenacraft.fun"));
+    try std.testing.expect(isArenacraftRealm("LOGON.ARENACRAFT.FUN"));
+    try std.testing.expect(isArenacraftRealm("127.0.0.1"));
+
+    try std.testing.expect(!isArenacraftRealm("logon.warmane.com"));
+    try std.testing.expect(!isArenacraftRealm("localhost"));
+    try std.testing.expect(!isArenacraftRealm(""));
+    try std.testing.expect(!isArenacraftRealm("logon.arenacraft.fun.example"));
 }
 
 test "disabling and re-enabling moves both archives" {

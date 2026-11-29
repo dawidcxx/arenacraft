@@ -112,25 +112,29 @@ Worth knowing when reading a report:
 
 ## Asset updates
 
-Launching on the built-in backend realm first brings the local patch set up to
-date; launching on any other realm disables ours and never contacts the
-backend.
+Custom assets are the work-in-progress PTR set and are opt-in per launch: the
+**PTR** checkbox in the home footer. Launching with it ticked on an Arenacraft
+realm brings the local patch set up to date; launching with it unticked, or on
+any other realm, disables ours and never contacts the backend.
 
-- **Realm gate**: compare `realms.activeHost()` with `app.backend.host`
-  case-insensitively. The realmlist has no port, so the port is ignored. Any
-  other host is a foreign realm. A development build therefore needs its
-  backend address (`127.0.0.1` by default) in the realm list to exercise
-  updates, because the production logon host is a different realm.
+- **One realm predicate**: `patcher.isArenacraftRealm(host)` is the only place
+  that decides what is "ours" (`logon.arenacraft.fun` or `127.0.0.1`,
+  case-insensitive). The checkbox's enabled state and the patch gate both use
+  it, so they cannot disagree.
+- **Patch gate**: patches are enabled only when
+  `isArenacraftRealm(realms.activeHost()) and app.ptr_selected`. The checkbox
+  starts unchecked every launch, and applying a foreign realm clears the
+  selection, so WIP DBCs cannot be left on by accident.
 - **Version check**: the local archive's embedded `patch-X.sum.txt` is read
   with `mpq.zig` and compared with the server's `get_manifest` body. This is
   O(manifest), not O(archive), so a multi-GB patch costs the same as today's
   small one. A missing/corrupt archive counts as outdated. The manifest's first
   line is an archive-format marker (`# arenacraft-patch v2`), so changing the
   MPQ layout forces a re-download even when every input checksum is unchanged.
-- **Patch files**: `Data/patch-D.mpq` + `Data/patch-R.mpq` while the backend
-  realm is active; `Data/Arenacraft-D.disabled` +
-  `Data/Arenacraft-R.disabled` for every other realm. `patcher.setEnabled`
-  performs the renames; startup and Apply also sync immediately so a direct
+- **Patch files**: `Data/patch-D.mpq` + `Data/patch-R.mpq` while our realm is
+  active and PTR is ticked; `Data/Arenacraft-D.disabled` +
+  `Data/Arenacraft-R.disabled` otherwise. `patcher.setEnabled` performs the
+  renames; startup, a checkbox toggle and Apply sync immediately so a direct
   `Wow.exe` start cannot load our custom DBCs on a foreign realm.
 - **Download**: stage into `Data/Download-patch-X.mpq`, verify the embedded
   manifest in the temp archive, then rename it over the active file and delete

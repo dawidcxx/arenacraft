@@ -115,7 +115,8 @@ from a small list at each start, then full-width **Launch Game**,
 **Change Realm** and **Quit** buttons down the column, like a phone home
 screen: one action per row, no side-by-side buttons. The realm the launch will
 use sits in the bottom-left corner as small secondary text (`realm: host`, with
-the host in semibold), so it stays visible without competing with the actions.
+the host in semibold), with the **PTR** opt-in for the work-in-progress assets
+at the right edge of the same row; see [Asset updates](#asset-updates).
 Nothing is written at startup, so a fresh installation gets its `realmlist.wtf`
 when the game is launched or a realm changes.
 
@@ -176,19 +177,24 @@ a message box explains why and the launcher stays open.
 
 ### Asset updates
 
-Before starting the game on the configured backend realm, the launcher compares
-the manifest embedded in each local `Data/patch-*.mpq` with the server's
-manifest. If either differs it downloads the stale archive(s) to
-`Data/Download-patch-*.mpq`, verifies the embedded manifest, and only then
-renames them into place. The launch button becomes a progress bar with a
-**Cancel Download** action while this runs; Change Realm is unavailable and the
-window close button still quits. A failed update keeps the old files, explains
-the reason, and does not start the game.
+The custom DBCs/resources are the work-in-progress PTR set, so they are opt-in:
+the **PTR** checkbox at the right of the footer, next to `realm:`. It is only
+clickable on an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) and
+starts unchecked on every launch; switching to a foreign realm clears it.
 
-On any other realm the launcher does not contact the backend at all: the patch
-files are renamed to `Data/Arenacraft-D.disabled` / `Data/Arenacraft-R.disabled`
-so the client does not load Arenacraft's custom DBCs and assets, and renamed
-back when the Arenacraft realm is selected again.
+With PTR ticked and an Arenacraft realm selected, Launch compares the manifest
+embedded in each local `Data/patch-*.mpq` with the server's manifest; if either
+differs it downloads the stale archive(s) to `Data/Download-patch-*.mpq`,
+verifies the embedded manifest, and only then renames them into place. The launch
+button becomes a progress bar with a **Cancel Download** action while this runs;
+Change Realm is unavailable and the window close button still quits. A failed
+update keeps the old files, explains the reason, and does not start the game.
+
+With PTR unticked - or on any other realm - the launcher does not contact the
+backend at all: the patch files are renamed to `Data/Arenacraft-D.disabled` /
+`Data/Arenacraft-R.disabled` so the client does not load Arenacraft's custom
+DBCs and assets. Ticking the box renames them back immediately, since the game
+is not running at that point.
 
 ## Modules
 
@@ -214,6 +220,8 @@ back when the Arenacraft realm is selected again.
   - `window.zig`: window class, message loop, layout replay, text measurement.
   - `layout.zig`: `gui`'s layout vocabulary; mirrors `clay` one to one.
   - `button.zig`: button widget; the `HWND` stays internal.
+  - `checkbox.zig`: checkbox widget (native `BS_AUTOCHECKBOX`); the `HWND`
+    stays internal and toggles report their new state via the control.
   - `listbox.zig`: single-selection list; reports the picked row.
   - `edit.zig`: single-line text field; reports Enter (subclassed `EDIT`).
   - `label.zig`: static text widget; the `HWND` stays internal.

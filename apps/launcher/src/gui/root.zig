@@ -26,6 +26,7 @@ const c = lib.win32.c;
 const geometry = @import("geometry.zig");
 const layout = @import("layout.zig");
 const button_widget = @import("button.zig");
+const checkbox_widget = @import("checkbox.zig");
 const edit_widget = @import("edit.zig");
 const label = @import("label.zig");
 const listbox_widget = @import("listbox.zig");
@@ -41,6 +42,9 @@ pub const Callback = @import("callback.zig").Callback;
 
 pub const Button = button_widget.Button;
 pub const ButtonOptions = button_widget.Options;
+
+pub const Checkbox = checkbox_widget.Checkbox;
+pub const CheckboxOptions = checkbox_widget.Options;
 
 pub const Edit = edit_widget.Edit;
 pub const EditOptions = edit_widget.Options;
