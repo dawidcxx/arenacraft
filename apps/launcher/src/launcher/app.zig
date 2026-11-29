@@ -116,8 +116,8 @@ pub const App = struct {
     /// PTR checkbox of the home view; null in every other view.
     ptr_checkbox: ?*gui.Checkbox = null,
     /// Opt-in for the work-in-progress PTR assets. Only honoured on an
-    /// Arenacraft realm; off by default so a normal player never receives the
-    /// WIP DBCs/resources.
+    /// Arenacraft realm, where it starts ticked; off everywhere else so the WIP
+    /// DBCs/resources never follow a player to another server.
     ptr_selected: bool = false,
     /// Tagline under the title, chosen once per start by `pickTagline`.
     tagline: []const u8,
@@ -171,9 +171,10 @@ pub const App = struct {
         self.realms.deinit();
         self.realms.* = committed;
 
-        // WIP assets are an Arenacraft-realm feature: leaving the realm drops
-        // the opt-in, so returning later does not silently re-enable them.
-        if (!patcher.isArenacraftRealm(self.realms.activeHost())) self.ptr_selected = false;
+        // PTR assets are an Arenacraft-realm feature: selecting our realm
+        // ticks the box again (it is the default there), leaving it clears it
+        // so the WIP assets can never follow a player to another server.
+        self.ptr_selected = patcher.isArenacraftRealm(self.realms.activeHost());
         return true;
     }
 

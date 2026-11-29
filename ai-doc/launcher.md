@@ -123,8 +123,9 @@ any other realm, disables ours and never contacts the backend.
   it, so they cannot disagree.
 - **Patch gate**: patches are enabled only when
   `isArenacraftRealm(realms.activeHost()) and app.ptr_selected`. The checkbox
-  starts unchecked every launch, and applying a foreign realm clears the
-  selection, so WIP DBCs cannot be left on by accident.
+  starts ticked on our realm (`main` initialises it from the realmlist) and is
+  re-derived on Apply, so switching to a foreign realm clears it and switching
+  back ticks it again.
 - **Version check**: the local archive's embedded `patch-X.sum.txt` is read
   with `mpq.zig` and compared with the server's `get_manifest` body. This is
   O(manifest), not O(archive), so a multi-GB patch costs the same as today's

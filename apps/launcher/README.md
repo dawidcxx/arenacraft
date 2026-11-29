@@ -179,8 +179,8 @@ a message box explains why and the launcher stays open.
 
 The custom DBCs/resources are the work-in-progress PTR set, so they are opt-in:
 the **PTR** checkbox at the right of the footer, next to `realm:`. It is only
-clickable on an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) and
-starts unchecked on every launch; switching to a foreign realm clears it.
+clickable on an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) but
+starts ticked there; switching realm ticks or clears it to match the realm.
 
 With PTR ticked and an Arenacraft realm selected, Launch compares the manifest
 embedded in each local `Data/patch-*.mpq` with the server's manifest; if either

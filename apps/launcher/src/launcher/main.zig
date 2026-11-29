@@ -12,6 +12,7 @@ const app_mod = @import("app.zig");
 const client_mod = @import("client.zig");
 const install = @import("install.zig");
 const log = @import("log.zig");
+const patcher = @import("patcher.zig");
 const realmlist = @import("realmlist.zig");
 
 const allocator = app_mod.allocator;
@@ -114,6 +115,9 @@ pub fn main() void {
         .install_dir = install_dir,
         .client = &client,
         .realms = &realms,
+        // The custom assets are the point of our realm, so the PTR opt-in
+        // starts ticked there. A foreign realm cannot use them at all.
+        .ptr_selected = patcher.isArenacraftRealm(realms.activeHost()),
         .tagline = app_mod.pickTagline(io),
     };
     // The switcher's uncommitted draft is owned by the app, not by `main`.
