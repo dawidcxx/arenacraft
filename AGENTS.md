@@ -118,10 +118,10 @@ patch the code path instead when the rule is ours.
 - Idempotent SQL (REPLACE INTO etc.) may go in `data/sql/custom/` (gitignored).
 - `data/dbc|maps|vmaps[,mmaps]` come from `scripts/extract_assets` — generated,
   never commit or hand-edit.
-- Reading DBCs: use `bun scripts/dbc_dump <DbcName|path> -n <nameField>`
-  (e.g. `Faction -n 23 --search cenarion`); the WDBC reader is
-  `scripts/src/lib/dbc.ts`. Don't write throwaway parsers — the name field
-  index differs per DBC (Faction = 23), pass it with `-n`.
+- Query DBCs and tracked overlays with `bun scripts/dbc_dump`. Use `--id` or
+  `--search` and `-f` to return only relevant rows/fields; add `--overlay` to
+  query `.zon` without extracted assets. Don't dump whole tables or write
+  throwaway parsers. See `scripts/README.md#dbc_dump` for examples.
 
 ## Where gameplay code goes
 
@@ -134,13 +134,9 @@ patch the code path instead when the rule is ours.
   container and leaves unset (false) on production.
 - Custom player lifecycle (login/level-80 flow): write plain core code in
   `src/game/`.
-- Spell fixes:
-  - **backporting a spell from a later expansion** → start with
-    `ai-doc/spell-backport-playbook.md` (most need only an icon + `Spell` row;
-    reuse stock `SpellVisual`s, convert an M2 only if nothing matches)
-  - **client-visible spell data + launcher delivery** → start with
-    `ai-doc/client-spell-porting.md` (dbc-overlay → patch-D whitelist →
-    launcher flow, Spell.dbc field map, verification)
+- Spell fixes, new spells, and backports: start with
+  `ai-doc/spell-backport-playbook.md`. Read only the relevant reference section;
+  prefer stock icons/visuals and don't convert models unless needed.
   - runtime DBC-level corrections → `src/game/Spells/SpellInfoCorrections.cpp`
     (`ApplySpellFix(...)`); our server-side balance one-liners there are tracked
     in `ai-doc/server_side_balance.md`

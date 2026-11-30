@@ -5,7 +5,7 @@ overrides into the `.dbc` files under `target_directory`. It is the tool behind
 "hostable DBC edits": patch the DBCs, then let `ac launcher-server` pack them
 into `patch-D.mpq` (see [launcher-server](launcher-server.md#patch-archives)).
 For the end-to-end spell workflow, start at
-[client-spell-porting](client-spell-porting.md).
+[spell-backport-playbook](spell-backport-playbook.md).
 
 Source: `src/dbc-overlay/`. The Zig side (`dbc.zig`, `overlays.zig`,
 `apply.zig`, `main.zig`) does the work; `Cli.cpp` only parses the target
@@ -155,7 +155,7 @@ rank spells from `character_talent`.
 Check the patched row before shipping:
 
 ```sh
-bun scripts/dbc_dump /tmp/stage/dbc/Talent.dbc -f 1,2,3,4,5,6,7,8,9,10,11,12
+bun scripts/dbc_dump /tmp/stage/dbc/Talent.dbc --id 1902 -f 1-12
 # 1902  202 8 0 91004 91005 91006 0 0 0 0 0 0
 ```
 

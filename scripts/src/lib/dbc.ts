@@ -14,8 +14,8 @@ export interface DbcFile {
   string(fieldValue: number): string;
 }
 
-/** Parse a .dbc file from disk. */
-export function readDbc(path: string): DbcFile {
+/** Open a DBC for field-at-a-time queries without materializing every record. */
+export function openDbc(path: string) {
   const buf = readFileSync(path);
 
   if (buf.length < 20 || buf.toString("ascii", 0, 4) !== "WDBC")
@@ -28,15 +28,12 @@ export function readDbc(path: string): DbcFile {
 
   const recordsOffset = 20;
   const stringOffset = recordsOffset + recordCount * recordSize;
-  const stringBlock = buf.subarray(stringOffset, stringOffset + stringBlockSize);
-
-  const records: Uint32Array[] = [];
-  for (let i = 0; i < recordCount; i++) {
-    const rec = new Uint32Array(fieldCount);
-    for (let f = 0; f < fieldCount; f++)
-      rec[f] = buf.readUInt32LE(recordsOffset + i * recordSize + f * 4);
-    records.push(rec);
-  }
+  const endOffset = stringOffset + stringBlockSize;
+  if (recordSize !== fieldCount * 4 || endOffset > buf.length)
+    throw new Error(`${path}: invalid WDBC record or string block size`);
+  const stringBlock = buf.subarray(stringOffset, endOffset);
+  const field = (row: number, index: number) =>
+    buf.readUInt32LE(recordsOffset + row * recordSize + index * 4);
 
   const string = (fieldValue: number): string => {
     if (fieldValue <= 0 || fieldValue >= stringBlock.length) return "";
@@ -44,6 +41,18 @@ export function readDbc(path: string): DbcFile {
     return stringBlock.toString("utf8", fieldValue, end === -1 ? stringBlock.length : end);
   };
 
+  return { fieldCount, recordCount, recordSize, field, stringBlock, string };
+}
+
+/** Parse a .dbc file and materialize its records for bulk consumers. */
+export function readDbc(path: string): DbcFile {
+  const { fieldCount, recordCount, recordSize, field, stringBlock, string } = openDbc(path);
+  const records: Uint32Array[] = [];
+  for (let row = 0; row < recordCount; row++) {
+    const record = new Uint32Array(fieldCount);
+    for (let index = 0; index < fieldCount; index++) record[index] = field(row, index);
+    records.push(record);
+  }
   return { fieldCount, recordSize, records, stringBlock, string };
 }
 

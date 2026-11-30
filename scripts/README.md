@@ -62,6 +62,29 @@ build, same ids as 3.3.5) and spell names/icons from Wowhead's tooltip API:
 ```bash
 bun scripts/gen_armory_data --wago 3.4.3.54261
 ```
+
+## dbc_dump
+
+Read-only queries for 3.3.5 WDBC files and the tracked ZON overlays. Run from
+the repo root; first use may need `(cd scripts && bun install --frozen-lockfile)`.
+
+```bash
+bun scripts/dbc_dump Spell --search "Challenging Roar" -f 131,133 --limit 3
+bun scripts/dbc_dump Spell --id 5209 -f 71-73,80-82:i32,136:str
+bun scripts/dbc_dump Spell --overlay --id 91002 -f 29,80,131,136 --json
+bun scripts/dbc_dump Spell --id 63848 --diff /tmp/stage/dbc/Spell.dbc
+bun scripts/dbc_dump Spell --id 5209 --new-id 91999 --zon-through 170
+```
+
+A bare name looks in `data/dbc`, or in `src/dbc-overlay/zon` with `--overlay`;
+explicit `.dbc`/`.zon` paths also work. Results default to ten rows. `--id`
+accepts comma-separated IDs; `-i` changes the lookup field. ZON queries show
+authored cells without merging or requiring extracted DBCs. For DBC bitfields,
+`--has-flag 5:0x00080000` matches rows with that bit set in field 5, regardless
+of other bits; repeat `--has-flag` to require multiple masks. A generated ZON
+prefix goes to stdout; the command never edits files. See the
+[spell playbook](../ai-doc/spell-backport-playbook.md) for what to change.
+
 ## sync_resources
 
 Publishes the local `resources/` working tree to the PTR host and restarts the

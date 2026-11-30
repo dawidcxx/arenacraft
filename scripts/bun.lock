@@ -8,6 +8,7 @@
         "commander": "^15.0.0",
         "ioredis": "^6.0.0",
         "zod": "^4.6.7",
+        "zzon": "^1.7.1",
       },
       "devDependencies": {
         "@types/bun": "latest",
@@ -85,5 +86,7 @@
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
+
+    "zzon": ["zzon@1.7.1", "", {}, "sha512-eIPaqPj4Tzss0xbhnHKQvA4SweRAPNknl4VdVFhQ8yC6AvwM2wx0QVxVUYo7fTwJSYOUC5F3+mPKuumRFWfCYQ=="],
   }
 }
