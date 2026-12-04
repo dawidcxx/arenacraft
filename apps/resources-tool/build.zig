@@ -20,6 +20,8 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    dbc.addCSourceFile(.{ .file = b.path("src/lib/dbc_regex.c") });
+    dbc.linkSystemLibrary("libpcre2-8", .{});
     const root = b.createModule(.{
         .root_source_file = b.path("src/cli/main.zig"),
         .target = target,

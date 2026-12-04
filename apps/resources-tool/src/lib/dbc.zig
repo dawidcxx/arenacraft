@@ -16,6 +16,7 @@ pub const Query = struct {
     fields: []const Fields = &.{},
     flags: []const Flag = &.{},
     search: ?[]const u8 = null,
+    regex: ?[]const u8 = null,
     limit: u32 = 10,
     cursor: u32 = 0,
     json: bool = false,
@@ -24,6 +25,36 @@ pub const Query = struct {
         diff: []const u8,
         zon: struct { last: u32, new_id: ?u32 },
     } = .rows,
+};
+
+extern fn dbc_regex_compile([*]const u8, usize) ?*anyopaque;
+extern fn dbc_regex_free(*anyopaque) void;
+extern fn dbc_regex_match_data() ?*anyopaque;
+extern fn dbc_regex_free_match_data(*anyopaque) void;
+extern fn dbc_regex_matches(*const anyopaque, *anyopaque, [*]const u8, usize) c_int;
+
+const Regex = struct {
+    code: *anyopaque,
+    data: *anyopaque,
+
+    fn compile(pattern: []const u8) !Regex {
+        const code = dbc_regex_compile(pattern.ptr, pattern.len) orelse return error.InvalidSearchRegex;
+        errdefer dbc_regex_free(code);
+        return .{ .code = code, .data = dbc_regex_match_data() orelse return error.OutOfMemory };
+    }
+
+    fn deinit(self: Regex) void {
+        dbc_regex_free_match_data(self.data);
+        dbc_regex_free(self.code);
+    }
+
+    fn matches(self: Regex, name: []const u8) !bool {
+        return switch (dbc_regex_matches(self.code, self.data, name.ptr, name.len)) {
+            0 => false,
+            1 => true,
+            else => error.RegexMatchFailed,
+        };
+    }
 };
 
 const Table = union(enum) {
@@ -68,8 +99,10 @@ pub fn run(io: Io, gpa: Allocator, out: *Io.Writer, repo: []const u8, q: Query) 
         .overlay => |*o| o.rows.len,
     };
     const spell335 = spell and width == 234;
-    const name_field = q.name_field orelse if (q.search != null) defaultName(base, spell335) else null;
-    if (q.search != null and name_field == null) return error.SearchRequiresNameField;
+    if (q.search != null and q.regex != null) return error.ConflictingSearchOptions;
+    const searching = q.search != null or q.regex != null;
+    const name_field = q.name_field orelse if (searching) defaultName(base, spell335) else null;
+    if (searching and name_field == null) return error.SearchRequiresNameField;
     if (q.limit == 0) return error.InvalidLimit;
     if (q.cursor > rows) return error.CursorOutsideTable;
     if ((width != 0 and q.id_field >= width) or (name_field != null and name_field.? >= width))
@@ -85,7 +118,7 @@ pub fn run(io: Io, gpa: Allocator, out: *Io.Writer, repo: []const u8, q: Query) 
     if (q.flags.len != 0 and (overlay or q.mode != .rows)) return error.FlagsRequireBinaryRowQuery;
 
     if (q.mode == .rows) return renderPage(gpa, out, &table, q, rows, name_field);
-    if (overlay or q.ids.len != 1 or q.search != null or q.name_field != null or q.cursor != 0)
+    if (overlay or q.ids.len != 1 or searching or q.name_field != null or q.cursor != 0)
         return error.ExactBinaryIdRequired;
     const binary = &table.binary;
     const row = try exactRow(binary, q.id_field, q.ids[0]);
@@ -152,6 +185,8 @@ fn exactRow(b: *source.Binary, field: u32, id: u32) !u32 {
 }
 
 fn renderPage(gpa: Allocator, out: *Io.Writer, table: *Table, q: Query, rows: u32, name_field: ?u32) !void {
+    const regex = if (q.regex) |pattern| try Regex.compile(pattern) else null;
+    defer if (regex) |compiled| compiled.deinit();
     var scratch = std.heap.ArenaAllocator.init(gpa);
     defer scratch.deinit();
     const a = scratch.allocator();
@@ -176,6 +211,7 @@ fn renderPage(gpa: Allocator, out: *Io.Writer, table: *Table, q: Query, rows: u3
             break :blk if (value == .string) value.string else "";
         } else null;
         if (q.search) |needle| if (std.ascii.findIgnoreCase(name.?, needle) == null) continue;
+        if (regex) |compiled| if (!try compiled.matches(name.?)) continue;
 
         if (count == q.limit) {
             next = row;

@@ -18,7 +18,7 @@ zig build run-resources-tool -- create --format=casc local-storage ./assets
 
 `zig build` installs `zig-out/bin/resources-tool`. The build always uses
 `ReleaseSafe` and fetches the pinned StormLib and CascLib sources on the first
-build. `zig build test` runs the tests.
+build. The root Nix shell provides zlib and PCRE2. `zig build test` runs the tests.
 
 ## What `list-files` shows
 
@@ -56,6 +56,7 @@ with its headers in a 1 GiB segment.
 ```sh
 resources-tool dbc-dump Spell --id 5209 -f 71-73,80-82:i32,136:str
 resources-tool dbc-dump Spell --search "Roar" -f 131,133 --limit 3 --json
+resources-tool dbc-dump Spell --regex '^(Roar|Growl)' -f 131,133 --limit 3 --json
 resources-tool dbc-dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73 --limit 5
 resources-tool dbc-dump Spell --overlay --id 63848 -f 80,170 --json
 resources-tool dbc-dump Spell --id 63848 --diff /tmp/stage/dbc/Spell.dbc
@@ -69,6 +70,11 @@ cells are `null` in JSON. The WDBC reader has no named schema: supply zero-based
 field indices and optional `u32`, `i32`, `f32`, or `str` types. Unqualified
 binary fields are `u32`. `--id` accepts comma-separated IDs, `-i` changes the
 lookup field, and repeated `--has-flag` filters must all match.
+
+Use `--search` for a literal substring or `--regex` for a PCRE2 pattern, not
+both. Regex search is ASCII case-insensitive by default and matches anywhere
+unless anchored with `^` or `$`. Both options search the name field; use
+`--name-field N` if the table has no known name column.
 
 Row queries emit at most ten matches by default, with only the ID and any
 requested fields or name. For JSON, read `rows` and `next_cursor`; in text

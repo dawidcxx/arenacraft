@@ -27,6 +27,7 @@
           pkgs.openssl
           pkgs.hiredis
           pkgs.zlib
+          pkgs.pcre2
           pkgs.readline
           pkgs.jemalloc
         ];
@@ -62,6 +63,7 @@
 
               # Libraries
               zlib
+              pcre2
               doctest
               jemalloc
               openssl

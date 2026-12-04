@@ -109,6 +109,10 @@ test "WDBC pages resume across filtered gaps and return only selected cells" {
     try std.testing.expectEqual(10, default_page.next_cursor);
     try std.testing.expectEqualStrings("Tiny \"Roar\"\\Kit", default_page.rows[0].name);
     try std.testing.expectEqual(0, default_page.rows[0].values.len);
+    try std.testing.expectEqualStrings(
+        "{\"rows\":[{\"id\":100,\"name\":\"Tiny \\\"Roar\\\"\\\\Kit\",\"values\":[]}],\"next_cursor\":1}\n",
+        try run(a, &.{ exe, "dbc-dump", file, "--regex", "^tiny .*roar.*kit$", "--limit=1", "--json" }),
+    );
 
     const first = try run(a, &.{ exe, "dbc-dump", file, "--has-flag", "5:0x80080000", "--has-flag=12:16", "--limit=1", "--json" });
     try std.testing.expectEqualStrings("{\"rows\":[{\"id\":100,\"values\":[]}],\"next_cursor\":17}\n", first);
@@ -164,6 +168,35 @@ test "WDBC diff compares string contents and generated ZON can be queried withou
         try run(a, &.{ exe, "dbc-dump", overlay, "--cursor=1", "-f", "1,170", "--json" }),
     );
     try expectCommandError(a, .{ exe, "dbc-dump", file, "--id=999", "--zon-through=80" }, "NoMatchingId");
+}
+
+test "regex searches names without changing literal search or cursor behavior" {
+    var temp = std.testing.tmpDir(.{});
+    defer temp.cleanup();
+    var scratch = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer scratch.deinit();
+    const a = scratch.allocator();
+    const base = try temp.dir.realPathFileAlloc(io, ".", a);
+    try temp.dir.writeFile(io, .{ .sub_path = "Names.zon", .data =
+        \\.{ .{10, "ROAR Rank 1"}, .{11, "Greater Roar 1"}, .{12, "Roar 2"}, .{13, "Roar 3"} }
+    });
+    const path = try a.print("{s}/Names.zon", .{base});
+    const pattern = "^roar (rank )?[12]$";
+    try std.testing.expectEqualStrings(
+        "{\"rows\":[{\"id\":10,\"name\":\"ROAR Rank 1\",\"values\":[]}],\"next_cursor\":2}\n",
+        try run(a, &.{ exe, "dbc-dump", path, "-n", "1", "--regex", pattern, "--limit=1", "--json" }),
+    );
+    try std.testing.expectEqualStrings(
+        "{\"rows\":[{\"id\":12,\"name\":\"Roar 2\",\"values\":[]}],\"next_cursor\":null}\n",
+        try run(a, &.{ exe, "dbc-dump", path, "-n", "1", "--regex", pattern, "--limit=1", "--cursor=2", "--json" }),
+    );
+    try std.testing.expectEqualStrings(
+        "{\"rows\":[],\"next_cursor\":null}\n",
+        try run(a, &.{ exe, "dbc-dump", path, "-n", "1", "--search", pattern, "--json" }),
+    );
+    try expectCommandError(a, .{ exe, "dbc-dump", path, "-n", "1", "--regex=[" }, "InvalidSearchRegex");
+    try expectCommandError(a, .{ exe, "dbc-dump", path, "--regex", pattern }, "SearchRequiresNameField");
+    try expectCommandError(a, .{ exe, "dbc-dump", path, "-n", "1", "--search=roar", "--regex", pattern }, "ConflictingSearchOptions");
 }
 
 fn writeSpell(dir: std.Io.Dir, path: []const u8, strings: []const u8, name_offset: u32, base_points: u32) !void {

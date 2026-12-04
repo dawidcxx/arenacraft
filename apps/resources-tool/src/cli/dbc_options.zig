@@ -11,6 +11,7 @@ pub const help =
     \\  -i, --id-field N       ID field (default: 0).
     \\  -n, --name-field N     Include this string field as the name.
     \\  -s, --search TEXT      ASCII case-insensitive name search.
+    \\  --regex PATTERN       Case-insensitive PCRE2 name search, instead of --search.
     \\  -f, --fields LIST      Project e.g. 71-73,80:i32,136:str,216:f32.
     \\                         Unqualified binary fields are u32; ZON is literal.
     \\  --has-flag FIELD:MASK  Require all mask bits (repeatable, WDBC queries only).
@@ -81,6 +82,7 @@ pub fn parse(a: std.mem.Allocator, args: []const [:0]const u8) !?dbc.Query {
                 try masks.append(a, .{ .field = try uint(value[0..colon]), .mask = try uint(value[colon + 1 ..]) });
             },
             .search => q.search = value,
+            .regex => q.regex = value,
             .limit => q.limit = try uint(value),
             .cursor => q.cursor = try uint(value),
             .diff => {
@@ -112,6 +114,7 @@ const Option = enum {
     fields,
     has_flag,
     search,
+    regex,
     limit,
     cursor,
     diff,
@@ -131,6 +134,7 @@ fn optionName(key: []const u8) ?Option {
         .{ "--has-flag", .has_flag },
         .{ "--search", .search },
         .{ "-s", .search },
+        .{ "--regex", .regex },
         .{ "--limit", .limit },
         .{ "-l", .limit },
         .{ "--cursor", .cursor },
