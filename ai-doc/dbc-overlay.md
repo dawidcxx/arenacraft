@@ -255,6 +255,13 @@ Holy Fire's own DoT aura on every rank, and `spell_pri_embraced_by_the_flame`
 into that effect. The client DBC only knows the damage effect, so the reduction
 is implicit: there is no second aura icon and no DoT tooltip change.
 
+The same overlay updates Serendipity (`63730`/`63733`/`63737`). Each rank's
+stock buff (`63731`/`63735`/`63734`) keeps its `SPELLMOD_CASTING_TIME` effect
+and gets a second `SPELL_AURA_ADD_PCT_MODIFIER` with `SPELLMOD_DAMAGE` on the
+same `0x1200` class mask, so the next Greater Heal or Prayer of Healing also
+gains 4/8/12% healing per stack (12/24/36% at rank 3 with 3 stacks). The rank
+and buff tooltips mention the healing increase.
+
 The same file also rewrites three Priest Holy rows for the PTR talent rework:
 
 | Row | Tier/Col | Stock talent | Replacement |
