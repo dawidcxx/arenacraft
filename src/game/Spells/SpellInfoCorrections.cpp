@@ -1140,8 +1140,6 @@ void SpellMgr::LoadSpellInfoCorrections()
 
   ApplySpellFix({14898, // Spiritual Healing affects prayer of mending
                  15349, 15354, 15355, 15356,
-                 47562, // Divine Providence affects prayer of mending
-                 47564, 47565, 47566, 47567,
                  47586, // Twin Disciplines affects prayer of mending
                  47587, 47588, 52802, 52803},
                 [](SpellInfo* spellInfo)
@@ -4664,6 +4662,21 @@ void SpellMgr::LoadSpellInfoCorrections()
   // Windfury Weapon: every rank applies its enchant straight from MiscValue too.
   ApplySpellFix({8232, 8235, 10486, 16362, 25505, 58801, 58803, 58804},
                 [](SpellInfo* spellInfo) { spellInfo->AttributesEx2 |= SPELL_ATTR2_ENCHANT_OWN_ITEM_ONLY; });
+  // Embraced by the Flame: attach the armor reduction to Holy Fire's own DoT
+  // aura as a hidden third effect. The client DBC only has the damage effect, so
+  // the reduction is implicit (no extra debuff icon or tooltip text); the
+  // AuraScript fills in the talent rank's 10/20/30% value. Base -1 is 0%, i.e.
+  // no reduction for priests without the talent.
+  ApplySpellFix({14914, 15261, 15262, 15263, 15264, 15265, 15266, 15267, 25384, 48134, 48135},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_2].Effect        = SPELL_EFFECT_APPLY_AURA;
+                  spellInfo->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_MOD_RESISTANCE_PCT;
+                  spellInfo->Effects[EFFECT_2].TargetA       = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+                  spellInfo->Effects[EFFECT_2].DieSides      = 1;
+                  spellInfo->Effects[EFFECT_2].BasePoints    = -1; // 0%
+                  spellInfo->Effects[EFFECT_2].MiscValue     = 1;  // armor
+                });
 
   LOG_INFO("server.loading", ">> Loading spell dbc data corrections  in {} ms", GetMSTimeDiffToNow(oldMSTime));
   LOG_INFO("server.loading", " ");

@@ -26,14 +26,15 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 (the visual ones add Smoke Bomb's friendly/hostile cloud and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings and
 Archangel's back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
-Feral tab and Leap of Faith/Archangel in the Priest Discipline tab;
-`Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame and
-three priest Holy talents with Holy Mastery / Leap of Faith / Archangel's
-Prayer); all eight DBCs are also whitelisted for `patch-D.mpq` (`dbc_files` in
+Feral tab, Leap of Faith/Archangel in the Priest Discipline tab, and Holy Ward
+in the Priest Holy tab; `Talent.zon` replaces the Empowered Renew talent with
+Embraced by the Flame, three priest Holy talents with Holy Affinity / Leap of
+Faith / Archangel's Prayer, and Guardian Spirit with Holy Ward); all eight DBCs
+are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404:
+`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4405:
 
 ```zig
 .{
@@ -41,6 +42,7 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },
     .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
     .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
+    .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
 }
 ```
 
@@ -61,8 +63,9 @@ The server-side conversion lives in
 `src/game/Arenacraft/SpiritualGuidance.cpp` and is gated on
 `AC_IS_DEV_REALM` (see [server_side_balance](server_side_balance.md)).
 
-The PTR priest rework adds two passive marker spells to `Spell.zon`
-(`91100` Holy Mastery, `91110` Archangel's Prayer), adds a third dummy effect
+The PTR priest rework adds Holy Affinity (`91100`, a learn-spell wrapper that
+grants two passive buffs: `91131` and `91132`), Archangel's Prayer (`91110`),
+adds a third dummy effect
 to Empowered Healing (`33158-33162`) carrying the 10/20/30/40/50% mana refund,
 and mirrors effect 2 to effect 1 so Greater Heal, Flash Heal and Binding Heal
 all gain the same bonus healing percentage from a single tooltip value. It also
@@ -91,21 +94,41 @@ you". `EffectBasePoints` go 0/1/2 -> 2/5/9, so the tooltip reads "All healing
 effects on you are increased by 3/6/10%." Because the description is field
 170, each row reproduces fields 0-170.
 
-The file also adds a GM-only test spell, **Holy Ward** (`91130`). It is
-deliberately not in a talent or starting spell list; GMs learn it with
-`.learn 91130`, so it is not part of normal progression. It is instant, has a
-30 sec cooldown, and no global cooldown (`StartRecoveryCategory` 0,
-`StartRecoveryTime` 0; not the standard 133 category). Its 0.5 sec aura
+It also updates Holy Concentration (`34753`/`34859`/`34860`) and the three
+buffs they apply (`34754`/`63724`/`63725`). The description now reads "Your
+mana regeneration from spirit is increased by ... after you critically heal
+with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending." Empowered
+Renew is no longer in the PTR tree, so it is dropped from the text and replaced
+by Prayer of Mending. To make that proc work without C++, Prayer of Mending's
+heal helper (`33110`) gets the `SpellFamilyFlags[2]` bit `0x1000` that the stock
+`spell_proc_event` row `-34753` already tests for, so a critical Prayer of
+Mending heal matches the talent's family mask directly. The special case that
+used to live in `SpellMgr.cpp` is gone. Because `SpellFamilyFlags[2]` is field
+211, the `33110` row reproduces fields 0-211.
+
+The file also replaces Guardian Spirit in the Holy tree with **Holy Ward**
+(`91130`). `Talent.zon` row `1911` (the stock Guardian Spirit slot, tier 10 col
+1) now grants Holy Ward; the Guardian Spirit spell `47788` and its script are
+left untouched, so this only stops the tree from granting it. Holy Ward is
+instant, has a 30 sec cooldown, and no global cooldown (`StartRecoveryCategory`
+0, `StartRecoveryTime` 0; not the standard 133 category). Its 0.5 sec aura
 (`DurationIndex` 327) grants the Medallion-style loss-of-control immunity plus
 silence immunity, removes existing CC on use
 (`SPELL_ATTR1_IMMUNITY_PURGES_EFFECT`), and is usable during a cast
 (`SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING`) while remaining uncastable when
-silenced (`PreventionType` silence). The core special-cases `91130` in
+silenced (`PreventionType` silence). The tooltip reads "Provides immunity to
+loss of control effects and spell interrupts for a brief period. Usable while
+casting." The core special-cases `91130` in
 `AuraEffect::HandleModMechanicImmunity` to apply the full immunity mask; the
-DBC effect itself is a `SPELL_AURA_MECHANIC_IMMUNITY` aura. Its
-`SpellVisual[0]` is `7977` (Aegis of Dalaran, the Sindragosa's Flawless Fang
-on-use animation), and the icon is the Flash Heal icon as a temporary
-placeholder.
+DBC effect itself is a `SPELL_AURA_MECHANIC_IMMUNITY` aura.
+`Spell::EffectInterruptCast` (`src/game/Spells/SpellEffects.cpp`) skips a target
+that has the aura, so its casts cannot be interrupted either. Its
+`SpellVisual[0]` is `7977` (Aegis of Dalaran, the Sindragosa's
+Flawless Fang on-use animation), and the icon is
+`ability_priest_soulwarding` (the icon Legion's Holy Ward uses, shipped in
+`resources/Interface/Icons` via SpellIcon `4405`). `SkillLineAbility.zon` row
+`90003` places it in the Priest Holy spellbook tab (SkillLine `56`, ClassMask
+`16`), mirroring Flash Heal.
 
 The same file splits Surge of Light. Rows `33150`/`33154` keep their stock
 crit-only proc (`spell_proc_event` row `-33150`, `procEx` = crit) but double
@@ -113,12 +136,28 @@ crit-only proc (`spell_proc_event` row `-33150`, `procEx` = crit) but double
 replacement buffs are added: `91120` (Flash Heal criticals -> next Smite
 instant and free, using the stock Smite icon) and `91121` (Smite criticals ->
 next Flash Heal instant and free, using the stock Flash Heal icon). Both are
-`SPELL_AURA_ADD_PCT_MODIFIER` cost + cast-time buffs that bank one charge per
-proc, up to two (`Aura::CalcMaxCharges` +
+`SPELL_AURA_ADD_PCT_MODIFIER` cost + cast-time buffs that last 12 sec and bank
+one charge per proc, up to two (`Aura::CalcMaxCharges` +
 `arenacraft::priest::surgeOfLightMaxCharges`); neither carries the stock `33151`
 no-crit modifier. `Unit::HandleProcTriggerSpell` only accepts those two proc
 spells, so Holy Nova and other criticals grant nothing; stock `33151` is no
 longer triggered on the PTR.
+
+It also redesigns Divine Providence (`47562`/`47564`/`47565`/`47566`/`47567`).
+Effect 0 stays `SPELL_AURA_ADD_PCT_MODIFIER` but its class mask is now only
+Flash Heal (`0x800`) and Greater Heal (`0x1000`) for 2/4/6/8/10% healing;
+effect 1 becomes a `SPELL_AURA_DUMMY` marker carrying 10/20/30/40/50 for
+`$s2`, and effect 2 (Prayer of Mending cooldown) is removed. The new
+**Healing Remnant** (`91142`) is an 8 sec `SPELL_AURA_PERIODIC_HEAL` with the
+same icon (`spell_holy_divineprovidence`, SpellIcon `2845`) and a plain
+"Healing" hover text. The server applies it from `Spell::DoAllEffectOnTarget`
+through
+`arenacraft::priest::applyHealingRemnant`: only the effective heal counts
+(overhealing is excluded) and `CastRolledPeriodicSpell` rolls the remaining
+ticks of the previous remnant into the new one, exactly like Deep Wounds. The
+remnant is a snapshot of that effective heal, so `SpellAuraEffects.cpp` skips
+the healing-done and healing-taken modifiers for `91142`; otherwise arena
+dampening and Mortal Strike would be applied a second time on every tick.
 
 DBC fields are positional, so cell `N` maps to field `N`. Cell types are
 inferred from the literal:
@@ -129,6 +168,13 @@ inferred from the literal:
 | float (`1.0`)  | IEEE754 `f32` bits                              |
 | string         | interned into the DBC string block              |
 
+Strings are Zig string literals, so a DBC line break is written as the escape
+`\r\n` (the stock spell descriptions use CRLF). For example:
+
+```zig
+"...Archangel.\r\n\r\nDamage dealt by each affected ally..."
+```
+
 Field 0 is the record key. An existing record with the same value in field 0 is
 updated; otherwise a zero-filled record is appended. Only the leading cells
 listed in a row are written, so a wide DBC such as `Spell.dbc` (234 fields) can
@@ -137,25 +183,35 @@ their existing values (and stay zero for a new record).
 
 ### Allocating new IDs
 
-New rows must not collide with a stock row. Do **not** hunt for the first gap in
-the stock table: it is dense and the next free id is not obvious. Use the
-highest id as the starting point and round up to a major block:
+New rows must not collide with a stock row.
 
-1. For a table that already has an overlay, read its highest id:
-   `resources-tool dbc-dump <Table> --overlay --max-id`.
-2. Measure the real target DBC as well (the overlay can be much lower):
-   `resources-tool dbc-dump /path/to/<Table>.dbc --max-id`. With no overlay,
-   this is the only source.
-3. Take the higher value, add one, and round up to the next thousand (or a
-   round 10000 block for a new feature). Check the whole block is free; if the
-   rounded value still hits a stock row, move to the next major boundary.
-4. Reuse the same id across related tables (`SpellVisual`,
+Round up to a large block **only when choosing the starting id for a new custom
+range above Blizzard's own ids** (the first id in a `.zon` block). For example,
+if the highest stock id across the related visual tables is 16679, start the
+new block at `17000` rather than `16680`, so the range is easy to recognize and
+the whole block can be checked for collisions.
+
+Once that custom range exists, **pack ids tightly**. Do not round up or leave
+gaps between related rows: use the next free id after the highest id already in
+the overlay, and verify it is not a stock row. This applies to spells too: the
+PTR spell block starts at `91000`, and new spells take the next free id after
+the highest custom spell (e.g. `91141` -> `91142`), not the next thousand.
+
+1. **Opening a new range:** read the highest stock id
+   (`resources-tool dbc-dump /path/to/<Table>.dbc --max-id`, and
+   `--overlay --max-id` when an overlay exists), round up to the next
+   thousand/10000, and check the whole block is free. If the rounded value
+   still hits a stock row, move to the next major boundary.
+2. **Adding to an existing range:** take the next id after the highest id in
+   that range. Check it against both the overlay and the real DBC; if it is
+   taken, try the next one.
+3. Reuse the same id across related tables (`SpellVisual`,
    `SpellVisualKit`, `SpellVisualEffectName`, ...) when practical, so a chain
    reads consistently.
 
 Example: the Legion Smoke Bomb hostile/projectile rows use `17000`-`17002`.
 The highest stock id across `SpellVisualEffectName` (7087), `SpellVisualKit`
-(15542) and `SpellVisual` (16679) is 16679, so the block starts at 17000.
+(15542) and `SpellVisual` (16679) is 16679, so that new block starts at 17000.
 `6371`-`6373` look free in `SpellVisual` but are stock rows in the other two
 tables.
 
@@ -189,27 +245,46 @@ talent therefore keeps the row id, tab, tier and column and only repoints the
 (Holy, tier 8, column 0) with Embraced by the Flame (91004-91006). The old
 Empowered Renew spells 63534/63542/63543 stay untouched in `Spell.dbc`; they
 simply stop being granted by the tree. The replacement spells live in
-`Spell.zon`, use the stock `SpellIconID` 292 (`Spell_Holy_Excorcism_02`), and
+`Spell.zon`, use the stock `SpellIconID` 292 (`Spell_Holy_Exorcism_02`), and
 implement the talent as a passive `SPELL_AURA_ADD_PCT_MODIFIER` (SPELLMOD_DOT)
-for +100/150/200% periodic damage plus a dummy marker; the target-side armor
-debuff is applied by
-`spell_pri_embraced_by_the_flame` (bound to Holy Fire in
-`spell_script_names`).
+for +50/100/150% periodic damage plus a dummy marker. The target-side 10/20/30%
+armor reduction is not a separate debuff: `SpellMgr::LoadSpellInfoCorrections`
+adds it as a hidden third effect (`SPELL_AURA_MOD_RESISTANCE_PCT`, armor) to
+Holy Fire's own DoT aura on every rank, and `spell_pri_embraced_by_the_flame`
+(bound to Holy Fire in `spell_script_names`) copies the talent rank's percentage
+into that effect. The client DBC only knows the damage effect, so the reduction
+is implicit: there is no second aura icon and no DoT tooltip change.
 
 The same file also rewrites three Priest Holy rows for the PTR talent rework:
 
 | Row | Tier/Col | Stock talent | Replacement |
 |-----|----------|--------------|-------------|
-| 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Mastery (91100) |
+| 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Affinity (91100) |
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
 
-Holy Mastery is a passive +20% Holy crit marker that also makes the priest's
-own Fear spells last 2 sec less (tooltip: "...but the duration of your Fear spells
-is reduced by $s2 sec"); Archangel's Prayer uses the Archangel icon
-(4404) and makes Prayer of Healing hand Archangel (91010, now 12 sec) to every
-ally it heals. The server-side behavior is in
-`src/game/Arenacraft/PriestTalents.cpp`; the new spell records are in
+Holy Affinity is a talent spell that learns two passive buffs because the
+effects do not fit in one spell: `91131` grants +7% Holy crit plus two dummy
+markers the core reads for the priest's own Fear spells (-2 sec duration,
++3 sec cooldown), and `91132` is a `SPELLMOD_DURATION` buff that makes Shadow
+Word: Pain and Devouring Plague last 50% less time. Shortening a DoT aura halves
+its tick count, so its total damage falls with it; the per-tick amount is not
+increased to compensate. Archangel's Prayer uses the Archangel icon (4404) and
+makes Prayer of Healing hand Archangel (91010, now 12 sec) to every ally it
+heals.
+
+Archangel (`91010`) also carries a `SPELL_AURA_SCHOOL_ABSORB` effect handled by
+`spell_pri_archangel` (bound to `91010` in `spell_script_names`). A killing blow
+is absorbed completely and the target is healed by `Archangel's Grace` (`91140`)
+for 20% of maximum health. `Archangel's Grace` is linked to `Archangel's
+Resolve` (`91141`) through `spell_linked_spell` (the same `91140 -> 91141` link
+Ardent Defender uses for `66235 -> 66233`), so the resolve is applied after the
+heal lands, blocks another save for 2 min, and plays the pillar of light via
+stock `SpellVisual` 41 (ImpactKit 70, Resurrection Low Base). The talent and
+buff descriptions use `\r\n` line breaks. The server-side behavior
+is in `src/game/Arenacraft/PriestTalents.cpp` (plus the Fear cooldown hook in
+`Player::AddSpellAndCategoryCooldowns` and the Archangel AuraScript in
+`src/game/Scripts/Spells/spell_priest.cpp`); the new spell records are in
 `Spell.zon`. `data/sql/updates/db_characters/2026_11_29_01.sql` removes the old
 rank spells from `character_talent`.
 

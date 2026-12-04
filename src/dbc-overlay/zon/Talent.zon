@@ -67,17 +67,22 @@
 // ---------------------------------------------------------------------------
 //
 // Row 1561 (tier 4, col 1) shipped Spirit of Redemption (20711). It becomes
-// Holy Mastery (91100): +20% Holy crit and -2 sec Fear.
+// Holy Affinity (91100), a learn-spell wrapper that grants two passive buffs:
+// +7% Holy crit with a 3 sec Fear cooldown penalty and a 2 sec Fear duration
+// cut, plus a 50% Shadow Word: Pain / Devouring Plague duration cut.
 // Row 1637 (tier 6, col 1) shipped Lightwell (724). It becomes Leap of Faith
-// (91003). Its stock prereq (talent 1561) is kept, now Holy Mastery.
+// (91003). Its stock prereq (talent 1561) is kept, now Holy Affinity.
 // Row 1815 (tier 8, col 1) shipped Circle of Healing (34861). It becomes
 // Archangel's Prayer (91110): Prayer of Healing grants Archangel to all it heals.
+// Row 1911 (tier 10, col 1) shipped Guardian Spirit (47788). It becomes Holy
+// Ward (91130). The Guardian Spirit spell itself is kept for the core script;
+// this row is the only thing that stops granting it.
     .{
         1561, // 0 ID - Spirit of Redemption slot
         202, // 1 TabID - Holy (Priest)
         4, // 2 TierID
         1, // 3 ColumnIndex
-        91100, // 4 SpellRank[0] - Holy Mastery
+        91100, // 4 SpellRank[0] - Holy Affinity
         0, // 5 SpellRank[1]
         0, // 6 SpellRank[2]
         0, // 7 SpellRank[3]
@@ -111,7 +116,7 @@
         0, // 10 SpellRank[6]
         0, // 11 SpellRank[7]
         0, // 12 SpellRank[8]
-        1561, // 13 PrereqTalent[0] - Holy Mastery (kept from stock Lightwell row)
+        1561, // 13 PrereqTalent[0] - Holy Affinity (kept from stock Lightwell row)
         0, // 14 PrereqTalent[1]
         0, // 15 PrereqTalent[2]
         0, // 16 PrereqRank[0]
@@ -143,6 +148,31 @@
         0, // 17 PrereqRank[1]
         0, // 18 PrereqRank[2]
         1, // 19 Flags (passive, addToSpellBook is inert for passives)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
+    .{
+        1911, // 0 ID - Guardian Spirit slot
+        202, // 1 TabID - Holy (Priest)
+        10, // 2 TierID
+        1, // 3 ColumnIndex
+        91130, // 4 SpellRank[0] - Holy Ward
+        0, // 5 SpellRank[1]
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        1, // 19 Flags (active ability, add to spellbook)
         0, // 20 RequiredSpellID
         0, // 21 CategoryMask[0]
         0, // 22 CategoryMask[1]

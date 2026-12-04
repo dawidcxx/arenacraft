@@ -31,10 +31,9 @@
 
 enum PriestSpells
 {
+  SPELL_PRIEST_ARCHANGEL_HEAL                  = 91140,
+  SPELL_PRIEST_ARCHANGEL_SAVE_DEBUFF           = 91141,
   SPELL_PRIEST_DIVINE_AEGIS                    = 47753,
-  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1  = 91007,
-  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2  = 91008,
-  SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3  = 91009,
   SPELL_PRIEST_EMPOWERED_RENEW                 = 63544,
   SPELL_PRIEST_GLYPH_OF_CIRCLE_OF_HEALING      = 55675,
   SPELL_PRIEST_GLYPH_OF_LIGHTWELL              = 55673,
@@ -56,8 +55,7 @@ enum PriestSpells
   SPELL_GENERIC_ARENA_DAMPENING        = 74410,
   SPELL_GENERIC_BATTLEGROUND_DAMPENING = 74411,
   SPELL_PRIEST_TWIN_DISCIPLINE_R1      = 47586,
-  SPELL_PRIEST_SPIRITUAL_HEALING_R1    = 14898,
-  SPELL_PRIEST_DIVINE_PROVIDENCE_R1    = 47562
+  SPELL_PRIEST_SPIRITUAL_HEALING_R1    = 14898
 };
 
 enum PriestSpellIcons
@@ -158,6 +156,58 @@ class spell_pri_shadowfiend_scaling : public AuraScript
 
     OnEffectApply += AuraEffectApplyFn(spell_pri_shadowfiend_scaling::HandleEffectApply, EFFECT_ALL, SPELL_AURA_ANY,
                                        AURA_EFFECT_HANDLE_REAL);
+  }
+};
+
+// 91010 - Archangel (PTR Archangel's Prayer)
+class spell_pri_archangel : public AuraScript
+{
+  PrepareAuraScript(spell_pri_archangel);
+
+  uint32 healPct = 0;
+
+  bool Validate(SpellInfo const* /*spellInfo*/) override
+  {
+    return ValidateSpellInfo({SPELL_PRIEST_ARCHANGEL_HEAL, SPELL_PRIEST_ARCHANGEL_SAVE_DEBUFF});
+  }
+
+  bool Load() override
+  {
+    healPct = GetSpellInfo()->Effects[EFFECT_1].CalcValue();
+    return true;
+  }
+
+  void CalculateAmount(AuraEffect const* /*aurEff*/, int32& amount, bool& /*canBeRecalculated*/)
+  {
+    // Absorption is handled manually, so the killing blow still reaches Absorb().
+    amount = -1;
+  }
+
+  void Absorb(AuraEffect* aurEff, DamageInfo& dmgInfo, uint32& absorbAmount)
+  {
+    Unit* target = GetTarget();
+    if (dmgInfo.GetDamage() < target->GetHealth())
+      return;
+
+    // Ardent Defender-style internal cooldown: one save, then the target can
+    // die normally until the debuff expires.
+    if (target->HasAura(SPELL_PRIEST_ARCHANGEL_SAVE_DEBUFF))
+      return;
+
+    // Absorb the killing blow and heal up to 20% of maximum health. The
+    // +12% damage buff stays; Archangel's Resolve is linked to the heal
+    // (spell_linked_spell, same as Ardent Defender 66235 -> 66233) and both
+    // blocks another save and plays the pillar-of-light visual.
+    int32 healAmount = int32(target->CountPctFromMaxHealth(healPct));
+    target->CastCustomSpell(target, SPELL_PRIEST_ARCHANGEL_HEAL, &healAmount, nullptr, nullptr, true, nullptr, aurEff);
+    absorbAmount = dmgInfo.GetDamage();
+  }
+
+  void Register() override
+  {
+    DoEffectCalcAmount +=
+        AuraEffectCalcAmountFn(spell_pri_archangel::CalculateAmount, EFFECT_1, SPELL_AURA_SCHOOL_ABSORB);
+    OnEffectAbsorb += AuraEffectAbsorbFn(spell_pri_archangel::Absorb, EFFECT_1);
   }
 };
 
@@ -758,8 +808,8 @@ class spell_pri_prayer_of_mending_heal : public SpellScript
 
   bool Validate(SpellInfo const* /*spellInfo*/) override
   {
-    return ValidateSpellInfo({SPELL_PRIEST_T9_HEALING_2P, SPELL_PRIEST_TWIN_DISCIPLINE_R1,
-                              SPELL_PRIEST_SPIRITUAL_HEALING_R1, SPELL_PRIEST_DIVINE_PROVIDENCE_R1});
+    return ValidateSpellInfo(
+        {SPELL_PRIEST_T9_HEALING_2P, SPELL_PRIEST_TWIN_DISCIPLINE_R1, SPELL_PRIEST_SPIRITUAL_HEALING_R1});
   }
 
   void HandleHeal(SpellEffIndex /*effIndex*/)
@@ -777,10 +827,6 @@ class spell_pri_prayer_of_mending_heal : public SpellScript
         AddPct(heal, aurEff->GetAmount());
       }
       if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(SPELL_PRIEST_SPIRITUAL_HEALING_R1, EFFECT_0))
-      {
-        AddPct(heal, aurEff->GetAmount());
-      }
-      if (AuraEffect* aurEff = caster->GetAuraEffectOfRankedSpell(SPELL_PRIEST_DIVINE_PROVIDENCE_R1, EFFECT_0))
       {
         AddPct(heal, aurEff->GetAmount());
       }
@@ -831,84 +877,37 @@ class spell_pri_renew : public AuraScript
 };
 
 // 14914 - Holy Fire (all ranks)
-// Embraced by the Flame (91004-91006, Discipline tier 8): while the Holy Fire
-// damage-over-time effect burns, it also reduces the target's armor by the
-// percentage carried by the talent rank. The periodic-damage bonus itself is a
-// plain SPELLMOD_DOT spell mod in Spell.dbc; only the target-side debuff needs
-// a script.
+// Embraced by the Flame (91004-91006, Discipline tier 8): the talent adds a
+// periodic-damage bonus via a plain SPELLMOD_DOT spell mod and stores its
+// armor-reduction percentage in a dummy effect. The armor reduction itself is
+// the third effect of Holy Fire's own DoT aura, added in
+// SpellMgr::LoadSpellInfoCorrections (server-only, so it stays implicit in the
+// client tooltip), which means it never spawns a second debuff. This script
+// only copies the talent rank's percentage into that effect.
 class spell_pri_embraced_by_the_flame : public AuraScript
 {
   PrepareAuraScript(spell_pri_embraced_by_the_flame);
 
-  bool Validate(SpellInfo const* /*spellInfo*/) override
+  void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
   {
-    return ValidateSpellInfo({SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1, SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
-                              SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3});
-  }
+    Unit* caster = GetCaster();
+    if (!caster)
+      return;
 
-  // Rank index (0..2) of the caster's talent, or -1 when it is not learned.
-  // The talent's dummy effect stores 10/20/30 percent, so it doubles as the
-  // rank marker (see Spell.zon, effect 1).
-  int32 GetTalentRank(Unit* caster) const
-  {
+    // The talent's dummy effect stores 10/20/30 percent and doubles as the
+    // rank marker (see Spell.zon, effect 1). No talent means 0%.
     AuraEffect const* marker =
         caster->GetDummyAuraEffect(SPELLFAMILY_PRIEST, PRIEST_ICON_ID_EMBRACED_BY_THE_FLAME, EFFECT_1);
-    if (!marker)
-      return -1;
+    int32 armorPct = marker ? marker->GetAmount() : 0;
 
-    if (marker->GetAmount() >= 30)
-      return 2;
-    if (marker->GetAmount() >= 20)
-      return 1;
-    return 0;
-  }
-
-  void HandleApply(AuraEffect const* aurEff, AuraEffectHandleModes /*mode*/)
-  {
-    Unit* caster = GetCaster();
-    Unit* target = GetTarget();
-    if (!caster || !target)
-      return;
-
-    int32 rank = GetTalentRank(caster);
-    if (rank < 0)
-      return;
-
-    static uint32 const armorSpells[3] = {SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1,
-                                          SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
-                                          SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3};
-
-    // Armor percentage debuffs do not stack: only the strongest rank applies.
-    for (int32 stronger = rank + 1; stronger < 3; ++stronger)
-      if (target->HasAura(armorSpells[stronger]))
-        return;
-
-    for (int32 weaker = 0; weaker < rank; ++weaker)
-      target->RemoveAurasDueToSpell(armorSpells[weaker]);
-
-    caster->CastSpell(target, armorSpells[rank], true, nullptr, aurEff);
-  }
-
-  void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
-  {
-    Unit* caster = GetCaster();
-    Unit* target = GetTarget();
-    if (!caster || !target)
-      return;
-
-    // The talent may already be gone (respec while the DoT is running), so
-    // remove every armor rank this caster owns instead of re-resolving it.
-    for (uint32 armorSpell : {SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R1, SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R2,
-                              SPELL_PRIEST_EMBRACED_BY_THE_FLAME_ARMOR_R3})
-      target->RemoveAura(armorSpell, caster->GetGUID());
+    if (AuraEffect* armor = GetEffect(EFFECT_2))
+      armor->ChangeAmount(-(armorPct + 1));
   }
 
   void Register() override
   {
     OnEffectApply += AuraEffectApplyFn(spell_pri_embraced_by_the_flame::HandleApply, EFFECT_1,
                                        SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL_OR_REAPPLY_MASK);
-    OnEffectRemove += AuraEffectRemoveFn(spell_pri_embraced_by_the_flame::HandleRemove, EFFECT_1,
-                                         SPELL_AURA_PERIODIC_DAMAGE, AURA_EFFECT_HANDLE_REAL);
   }
 };
 
@@ -1051,6 +1050,7 @@ class spell_pri_t4_4p_bonus : public AuraScript
 void AddSC_priest_spell_scripts()
 {
   RegisterSpellScript(spell_pri_shadowfiend_scaling);
+  RegisterSpellScript(spell_pri_archangel);
   RegisterSpellScript(spell_pri_circle_of_healing);
   RegisterSpellScript(spell_pri_divine_aegis);
   RegisterSpellScript(spell_pri_divine_hymn);

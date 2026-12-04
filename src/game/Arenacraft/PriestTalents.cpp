@@ -101,20 +101,38 @@ bool isFlashHeal(uint32_t spellId) { return contains(FlashHealSpells, spellId); 
 
 bool isSmite(uint32_t spellId) { return contains(SmiteSpells, spellId); }
 
-int32_t holyMasteryFearReductionMs(Unit const* caster)
+int32_t holyAffinityFearReductionMs(Unit const* caster)
 {
   if (!isDevRealm() || !caster)
     return 0;
 
   // The dummy effect carries the flat reduction (2 sec) so the tooltip and the
   // server stay in sync through the DBC overlay.
-  if (AuraEffect const* marker = caster->GetAuraEffect(HolyMasterySpellId, EFFECT_1))
+  if (AuraEffect const* marker = caster->GetAuraEffect(HolyAffinitySpellId, EFFECT_1))
     if (marker->GetAmount() > 0)
       return marker->GetAmount() * 1000;
 
   // Fallback for an aura created from an older DBC split.
-  if (caster->HasAura(HolyMasterySpellId))
+  if (caster->HasAura(HolyAffinitySpellId))
     return 2000;
+
+  return 0;
+}
+
+int32_t holyAffinityFearCooldownIncreaseMs(Unit const* caster)
+{
+  if (!isDevRealm() || !caster)
+    return 0;
+
+  // The dummy effect carries the flat increase (3 sec) so the tooltip and the
+  // server stay in sync through the DBC overlay.
+  if (AuraEffect const* marker = caster->GetAuraEffect(HolyAffinitySpellId, EFFECT_2))
+    if (marker->GetAmount() > 0)
+      return marker->GetAmount() * 1000;
+
+  // Fallback for an aura created from an older DBC split.
+  if (caster->HasAura(HolyAffinitySpellId))
+    return 3000;
 
   return 0;
 }
@@ -143,6 +161,43 @@ int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spell
   }
 
   return 0;
+}
+
+void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo, int32_t effectiveHeal)
+{
+  if (!isDevRealm() || !caster || !target || !spellInfo || effectiveHeal <= 0)
+    return;
+
+  if (caster->GetTypeId() != TYPEID_PLAYER || !target->IsAlive())
+    return;
+
+  // Flash Heal 0x800, Greater Heal 0x1000. Binding Heal (flags[1] 0x4) is
+  // deliberately excluded: the talent only names Flash Heal and Greater Heal.
+  if (spellInfo->SpellFamilyName != SPELLFAMILY_PRIEST || !spellInfo->HasEffect(SPELL_EFFECT_HEAL) ||
+      !(spellInfo->SpellFamilyFlags[0] & (0x800 | 0x1000)))
+    return;
+
+  // The dummy effect carries the remnant percentage (10/20/30/40/50) so the
+  // tooltip and the server stay in sync through the DBC overlay. Stock Divine
+  // Providence uses effect 1 for SPELLMOD_DOT, so only accept the dummy marker.
+  AuraEffect const* marker     = caster->GetAuraEffectOfRankedSpell(DivineProvidenceTalentSpellId, EFFECT_1);
+  int32_t           remnantPct = (marker && marker->GetAuraType() == SPELL_AURA_DUMMY) ? marker->GetAmount() : 0;
+  if (remnantPct <= 0)
+  {
+    // Fallback for a stock-layout aura: effect 0 is the 2/4/6/8/10% healing
+    // increase, so the remnant is 10/20/30/40/50%.
+    if (AuraEffect const* healBonus = caster->GetAuraEffectOfRankedSpell(DivineProvidenceTalentSpellId, EFFECT_0))
+      remnantPct = healBonus->GetAmount() * 5;
+  }
+  if (remnantPct <= 0)
+    return;
+
+  int32_t total   = int32_t(int64_t(effectiveHeal) * remnantPct / 100);
+  int32_t perTick = total / HealingRemnantTicks;
+  if (perTick <= 0)
+    return;
+
+  target->CastRolledPeriodicSpell(caster, HealingRemnantSpellId, SPELL_AURA_PERIODIC_HEAL, perTick, EFFECT_0);
 }
 
 bool isSurgeOfLightTalent(uint32_t spellId) { return isDevRealm() && contains(SurgeOfLightTalentSpells, spellId); }

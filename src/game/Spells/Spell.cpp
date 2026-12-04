@@ -3047,6 +3047,10 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
       }
     }
 
+    // Arenacraft PTR: Divine Providence leaves a Healing Remnant on the target,
+    // based on the health actually restored by Flash Heal / Greater Heal.
+    arenacraft::priest::applyHealingRemnant(caster, unitTarget, m_spellInfo, m_healing);
+
     // Xinef: if heal acutally healed something, add no overheal flag
     if (m_healing)
       procEx |= PROC_EX_NO_OVERHEAL;

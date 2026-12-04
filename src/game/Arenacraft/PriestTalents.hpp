@@ -10,11 +10,19 @@ class Unit;
 // matching Spell.dbc rows live in `src/dbc-overlay/zon/Spell.zon`.
 namespace arenacraft::priest
 {
-// Replaces Spirit of Redemption (row 1561): +20% Holy crit, -2 sec Fear.
-inline constexpr uint32_t HolyMasterySpellId = 91100;
+// Replaces Spirit of Redemption (row 1561). The talent spell is a learn-spell
+// wrapper that grants two passive buffs because the effects do not fit in one
+// spell: 91131 (Holy crit + Fear penalties) and 91132 (Shadow DoT duration).
+inline constexpr uint32_t HolyAffinityTalentSpellId = 91100;
+inline constexpr uint32_t HolyAffinitySpellId       = 91131;
+inline constexpr uint32_t ShadowWeaknessSpellId     = 91132;
 // Replaces Lightwell (row 1637). The spell itself is the existing custom
 // Leap of Faith.
 inline constexpr uint32_t LeapOfFaithSpellId = 91003;
+// Replaces Guardian Spirit (row 1911): an instant ward that clears and blocks
+// loss of control and silence effects, and blocks cast interrupts, for a brief
+// window. It is usable during a cast.
+inline constexpr uint32_t HolyWardSpellId = 91130;
 // Replaces Circle of Healing (row 1815): Prayer of Healing applies Archangel.
 inline constexpr uint32_t ArchangelsPrayerSpellId = 91110;
 // Stock custom Archangel buff, now 12 sec and handed out by the talent.
@@ -39,9 +47,15 @@ inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 [[nodiscard]] bool isFlashHeal(uint32_t spellId);
 [[nodiscard]] bool isSmite(uint32_t spellId);
 
-// PTR Holy Mastery: how much shorter this caster's Fear spells should last.
-// Reads the marker amount from the rank spell (2 sec), 0 when not talented.
-[[nodiscard]] int32_t holyMasteryFearReductionMs(Unit const* caster);
+// PTR Holy Affinity: how much shorter this caster's Fear spells should last.
+// Reads the marker amount from the Holy Affinity buff (2 sec), 0 when not
+// talented.
+[[nodiscard]] int32_t holyAffinityFearReductionMs(Unit const* caster);
+
+// PTR Holy Affinity: how much longer this caster's Fear spells should be on
+// cooldown. Reads the marker amount from the Holy Affinity buff (3 sec), 0
+// when not talented.
+[[nodiscard]] int32_t holyAffinityFearCooldownIncreaseMs(Unit const* caster);
 
 // PTR Archangel's Prayer: true when `caster`'s Prayer of Healing should hand
 // Archangel to everyone it heals.
@@ -50,6 +64,18 @@ inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 // PTR Empowered Healing: mana refund percentage (10/20/30/40/50) for a critical
 // Greater Heal / Flash Heal / Binding Heal, or 0 when the talent is not learned.
 [[nodiscard]] int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spellInfo);
+
+// PTR Divine Providence: the Five rank talent spells, its Healing Remnant buff,
+// and the number of periodic ticks that fit in the 8 sec remnant.
+inline constexpr uint32_t DivineProvidenceTalentSpellId = 47562;
+inline constexpr uint32_t HealingRemnantSpellId         = 91142;
+inline constexpr uint8_t  HealingRemnantTicks           = 4;
+
+// PTR Divine Providence: after a Flash Heal / Greater Heal actually restores
+// health, leave a Healing Remnant on the target. The remnant heals for
+// 10/20/30/40/50% of the effective heal over 8 sec and rolls any remaining
+// ticks of an older remnant into the new one (Deep Wounds-style stacking).
+void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo, int32_t effectiveHeal);
 
 // PTR Surge of Light: the talent ranks (33150/33154) dispatch to one of the two
 // replacement buffs from Unit::HandleProcTriggerSpell. Returns false outside

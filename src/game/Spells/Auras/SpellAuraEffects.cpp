@@ -30,6 +30,7 @@
 #include "OutdoorPvPMgr.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PriestTalents.hpp"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
@@ -642,7 +643,10 @@ int32 AuraEffect::CalculateAmount(Unit* caster)
                                               GetPctMods(), 1);
       break;
     case SPELL_AURA_PERIODIC_HEAL:
-      if (GetBase()->GetType() == UNIT_AURA_TYPE)
+      // Arenacraft: Healing Remnant is a fixed percentage of the health the
+      // triggering heal actually restored, so it must not apply the caster's
+      // healing-done modifiers a second time.
+      if (GetBase()->GetType() == UNIT_AURA_TYPE && GetId() != arenacraft::priest::HealingRemnantSpellId)
         amount = caster->SpellHealingBonusDone(GetBase()->GetUnitOwner(), GetSpellInfo(), amount, DOT, GetEffIndex(),
                                                GetPctMods(), 1);
       break;
@@ -4295,7 +4299,7 @@ void AuraEffect::HandleModMechanicImmunity(AuraApplication const* aurApp, uint8 
     // Actually we should apply immunities here, too, but the aura has only 100 ms duration, so there is practically no
     // point
     break;
-  case 91130: // Holy Ward (GM-only test spell)
+  case arenacraft::priest::HolyWardSpellId: // Holy Ward (Priest Holy talent)
     mechanic = IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK | (1u << MECHANIC_SILENCE);
     for (uint32 m = MECHANIC_CHARM; m < MAX_MECHANIC; ++m)
       if (mechanic & (1u << m))
@@ -7157,7 +7161,12 @@ void AuraEffect::HandlePeriodicHealAurasTick(Unit* target, Unit* caster) const
     if (GetBase()->GetType() == DYNOBJ_AURA_TYPE)
       damage = caster->SpellHealingBonusDone(target, GetSpellInfo(), damage, DOT, GetEffIndex(), 0.0f,
                                              GetBase()->GetStackAmount());
-    damage = target->SpellHealingBonusTaken(caster, GetSpellInfo(), damage, DOT, GetBase()->GetStackAmount());
+
+    // Arenacraft: Healing Remnant is already 10/20/30/40/50% of the health the
+    // triggering heal actually restored; applying healing-taken modifiers again
+    // would double-dip (Mortal Strike, arena dampening, ...).
+    if (GetId() != arenacraft::priest::HealingRemnantSpellId)
+      damage = target->SpellHealingBonusTaken(caster, GetSpellInfo(), damage, DOT, GetBase()->GetStackAmount());
   }
 
   bool crit = false;

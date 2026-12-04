@@ -1299,13 +1299,16 @@
     //
     // Rank spells are plain passive talents (no cast). Effect 0 is the standard
     // SPELL_AURA_ADD_PCT_MODIFIER / SPELLMOD_DOT shape used by talents such as
-    // Searing Light: +100/150/200% to Holy Fire's periodic damage, matched
+    // Searing Light: +50/100/150% to Holy Fire's periodic damage, matched
     // through the SpellClassMask (Holy Fire's SpellFamilyFlags[0] = 1048576).
     //
     // Effect 1 is a DUMMY marker carrying the armor-reduction percentage
     // (10/20/30) both for the tooltip ($s2) and for the Holy Fire aura script
     // (spell_pri_embraced_by_the_flame), which finds it through SpellIconID 292
-    // (the stock Exorcism icon). No custom icon row/BLP is needed.
+    // (the stock Exorcism icon). No custom icon row/BLP is needed. The armor
+    // reduction itself is the hidden third effect of Holy Fire's DoT aura
+    // (SpellMgr::LoadSpellInfoCorrections), so it does not spawn a separate
+    // debuff.
     .{
         91004, // 0 Id
         0, // 1 Category
@@ -1387,7 +1390,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        99, // 80 EffectBasePoints[0] - Holy Fire periodic damage +100%
+        49, // 80 EffectBasePoints[0] - Holy Fire periodic damage +50%
         9, // 81 EffectBasePoints[1] - armor reduction 10%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -1621,7 +1624,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        149, // 80 EffectBasePoints[0] - Holy Fire periodic damage +150%
+        99, // 80 EffectBasePoints[0] - Holy Fire periodic damage +100%
         19, // 81 EffectBasePoints[1] - armor reduction 20%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -1855,7 +1858,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        199, // 80 EffectBasePoints[0] - Holy Fire periodic damage +200%
+        149, // 80 EffectBasePoints[0] - Holy Fire periodic damage +150%
         29, // 81 EffectBasePoints[1] - armor reduction 30%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -2008,705 +2011,18 @@
         0, // 230 EffectBonusMultiplier[1]
         1065353216, // 231 EffectBonusMultiplier[2] - 1.0 (mirrors stock talents)
     },
-    // Armor-reduction debuff applied by spell_pri_embraced_by_the_flame on every
-    // Holy Fire damage-over-time application (see the talent ranks above).
-    // One spell per rank so the visible debuff tooltip carries the real
-    // percentage; the script keeps only the strongest rank active on a target.
-    .{
-        91007, // 0 Id
-        0, // 1 Category
-        1, // 2 Dispel - magic
-        0, // 3 Mechanic
-        67108880, // 4 Attributes - IS_ABILITY | AURA_IS_DEBUFF
-        0, // 5 AttributesEx
-        0, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        0, // 8 AttributesEx4
-        0, // 9 AttributesEx5
-        0, // 10 AttributesEx6
-        0, // 11 AttributesEx7
-        0, // 12 Stances
-        0, // 13 Stances2
-        0, // 14 StancesNot
-        0, // 15 StancesNot2
-        0, // 16 Targets
-        0, // 17 TargetCreatureType
-        0, // 18 RequiresSpellFocus
-        0, // 19 FacingCasterFlags
-        0, // 20 CasterAuraState
-        0, // 21 TargetAuraState
-        0, // 22 CasterAuraStateNot
-        0, // 23 TargetAuraStateNot
-        0, // 24 CasterAuraSpell
-        0, // 25 TargetAuraSpell
-        0, // 26 ExcludeCasterAuraSpell
-        0, // 27 ExcludeTargetAuraSpell
-        1, // 28 CastingTimeIndex - instant
-        0, // 29 RecoveryTime
-        0, // 30 CategoryRecoveryTime
-        0, // 31 InterruptFlags
-        0, // 32 AuraInterruptFlags
-        0, // 33 ChannelInterruptFlags
-        0, // 34 ProcFlags
-        101, // 35 ProcChance (stock default)
-        0, // 36 ProcCharges
-        0, // 37 MaxLevel
-        0, // 38 BaseLevel
-        0, // 39 SpellLevel
-        165, // 40 DurationIndex - 7 s, the Holy Fire DoT duration
-        0, // 41 PowerType
-        0, // 42 ManaCost
-        0, // 43 ManaCostPerLevel
-        0, // 44 ManaPerSecond
-        0, // 45 ManaPerSecondPerLevel
-        1, // 46 RangeIndex
-        0, // 47 Speed
-        0, // 48 ModalNextSpell
-        0, // 49 StackAmount
-        0, // 50 Totem[0]
-        0, // 51 Totem[1]
-        0, // 52 Reagent[0]
-        0, // 53 Reagent[1]
-        0, // 54 Reagent[2]
-        0, // 55 Reagent[3]
-        0, // 56 Reagent[4]
-        0, // 57 Reagent[5]
-        0, // 58 Reagent[6]
-        0, // 59 Reagent[7]
-        0, // 60 ReagentCount[0]
-        0, // 61 ReagentCount[1]
-        0, // 62 ReagentCount[2]
-        0, // 63 ReagentCount[3]
-        0, // 64 ReagentCount[4]
-        0, // 65 ReagentCount[5]
-        0, // 66 ReagentCount[6]
-        0, // 67 ReagentCount[7]
-        -1, // 68 EquippedItemClass
-        0, // 69 EquippedItemSubClassMask
-        0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA
-        0, // 72 Effect[1]
-        0, // 73 Effect[2]
-        1, // 74 EffectDieSides[0] (value = base points + 1)
-        0, // 75 EffectDieSides[1]
-        0, // 76 EffectDieSides[2]
-        0, // 77 EffectRealPointsPerLevel[0]
-        0, // 78 EffectRealPointsPerLevel[1]
-        0, // 79 EffectRealPointsPerLevel[2]
-        -11, // 80 EffectBasePoints[0] - armor -10%
-        0, // 81 EffectBasePoints[1]
-        0, // 82 EffectBasePoints[2]
-        0, // 83 EffectMechanic[0]
-        0, // 84 EffectMechanic[1]
-        0, // 85 EffectMechanic[2]
-        6, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_TARGET_ENEMY
-        0, // 87 EffectImplicitTargetA[1]
-        0, // 88 EffectImplicitTargetA[2]
-        0, // 89 EffectImplicitTargetB[0]
-        0, // 90 EffectImplicitTargetB[1]
-        0, // 91 EffectImplicitTargetB[2]
-        0, // 92 EffectRadiusIndex[0]
-        0, // 93 EffectRadiusIndex[1]
-        0, // 94 EffectRadiusIndex[2]
-        101, // 95 EffectApplyAuraName[0] - MOD_RESISTANCE_PCT
-        0, // 96 EffectApplyAuraName[1]
-        0, // 97 EffectApplyAuraName[2]
-        0, // 98 EffectAmplitude[0]
-        0, // 99 EffectAmplitude[1]
-        0, // 100 EffectAmplitude[2]
-        0, // 101 EffectValueMultiplier[0]
-        0, // 102 EffectValueMultiplier[1]
-        0, // 103 EffectValueMultiplier[2]
-        0, // 104 EffectChainTarget[0]
-        0, // 105 EffectChainTarget[1]
-        0, // 106 EffectChainTarget[2]
-        0, // 107 EffectItemType[0]
-        0, // 108 EffectItemType[1]
-        0, // 109 EffectItemType[2]
-        1, // 110 EffectMiscValue[0] - armor (physical school mask)
-        0, // 111 EffectMiscValue[1]
-        0, // 112 EffectMiscValue[2]
-        0, // 113 EffectMiscValueB[0]
-        0, // 114 EffectMiscValueB[1]
-        0, // 115 EffectMiscValueB[2]
-        0, // 116 EffectTriggerSpell[0]
-        0, // 117 EffectTriggerSpell[1]
-        0, // 118 EffectTriggerSpell[2]
-        0, // 119 EffectPointsPerComboPoint[0]
-        0, // 120 EffectPointsPerComboPoint[1]
-        0, // 121 EffectPointsPerComboPoint[2]
-        0, // 122 EffectSpellClassMask[0]
-        0, // 123 EffectSpellClassMask[1]
-        0, // 124 EffectSpellClassMask[2]
-        0, // 125 EffectSpellClassMask[3]
-        0, // 126 EffectSpellClassMask[4]
-        0, // 127 EffectSpellClassMask[5]
-        0, // 128 EffectSpellClassMask[6]
-        0, // 129 EffectSpellClassMask[7]
-        0, // 130 EffectSpellClassMask[8]
-        0, // 131 SpellVisual[0]
-        0, // 132 SpellVisual[1]
-        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
-        0, // 134 ActiveIconID
-        0, // 135 SpellPriority
-        "Embraced by the Flame", // 136 SpellName[0]
-        0, // 137 SpellName[1]
-        0, // 138 SpellName[2]
-        0, // 139 SpellName[3]
-        0, // 140 SpellName[4]
-        0, // 141 SpellName[5]
-        0, // 142 SpellName[6]
-        0, // 143 SpellName[7]
-        0, // 144 SpellName[8]
-        0, // 145 SpellName[9]
-        0, // 146 SpellName[10]
-        0, // 147 SpellName[11]
-        0, // 148 SpellName[12]
-        0, // 149 SpellName[13]
-        0, // 150 SpellName[14]
-        0, // 151 SpellName[15]
-        0, // 152 unused
-        0, // 153 Rank[0]
-        0, // 154 Rank[1]
-        0, // 155 Rank[2]
-        0, // 156 Rank[3]
-        0, // 157 Rank[4]
-        0, // 158 Rank[5]
-        0, // 159 Rank[6]
-        0, // 160 Rank[7]
-        0, // 161 Rank[8]
-        0, // 162 Rank[9]
-        0, // 163 Rank[10]
-        0, // 164 Rank[11]
-        0, // 165 Rank[12]
-        0, // 166 Rank[13]
-        0, // 167 Rank[14]
-        0, // 168 Rank[15]
-        0, // 169 unused
-        "Armor reduced by $s1%.", // 170 Description[0]
-        0, // 171 Description[1]
-        0, // 172 Description[2]
-        0, // 173 Description[3]
-        0, // 174 Description[4]
-        0, // 175 Description[5]
-        0, // 176 Description[6]
-        0, // 177 Description[7]
-        0, // 178 Description[8]
-        0, // 179 Description[9]
-        0, // 180 Description[10]
-        0, // 181 Description[11]
-        0, // 182 Description[12]
-        0, // 183 Description[13]
-        0, // 184 Description[14]
-        0, // 185 Description[15]
-        0, // 186 unused
-        0, // 187 ToolTip[0]
-        0, // 188 ToolTip[1]
-        0, // 189 ToolTip[2]
-        0, // 190 ToolTip[3]
-        0, // 191 ToolTip[4]
-        0, // 192 ToolTip[5]
-        0, // 193 ToolTip[6]
-        0, // 194 ToolTip[7]
-        0, // 195 ToolTip[8]
-        0, // 196 ToolTip[9]
-        0, // 197 ToolTip[10]
-        0, // 198 ToolTip[11]
-        0, // 199 ToolTip[12]
-        0, // 200 ToolTip[13]
-        0, // 201 ToolTip[14]
-        0, // 202 ToolTip[15]
-        0, // 203 unused
-        0, // 204 ManaCostPercentage
-        0, // 205 StartRecoveryCategory
-        0, // 206 StartRecoveryTime
-        0, // 207 MaxTargetLevel
-        0, // 208 SpellFamilyName - SPELLFAMILY_GENERIC
-        0, // 209 SpellFamilyFlags[0]
-        0, // 210 SpellFamilyFlags[1]
-        0, // 211 SpellFamilyFlags[2]
-        0, // 212 MaxAffectedTargets
-        0, // 213 DmgClass
-        0, // 214 PreventionType
-        0, // 215 StanceBarOrder
-        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
-        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
-        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
-        0, // 219 MinFactionId (unused)
-        0, // 220 MinReputation (unused)
-        0, // 221 RequiredAuraVision (unused)
-        0, // 222 TotemCategory[0]
-        0, // 223 TotemCategory[1]
-        0, // 224 AreaGroupId
-        1, // 225 SchoolMask - holy
-    },
-    .{
-        91008, // 0 Id
-        0, // 1 Category
-        1, // 2 Dispel - magic
-        0, // 3 Mechanic
-        67108880, // 4 Attributes - IS_ABILITY | AURA_IS_DEBUFF
-        0, // 5 AttributesEx
-        0, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        0, // 8 AttributesEx4
-        0, // 9 AttributesEx5
-        0, // 10 AttributesEx6
-        0, // 11 AttributesEx7
-        0, // 12 Stances
-        0, // 13 Stances2
-        0, // 14 StancesNot
-        0, // 15 StancesNot2
-        0, // 16 Targets
-        0, // 17 TargetCreatureType
-        0, // 18 RequiresSpellFocus
-        0, // 19 FacingCasterFlags
-        0, // 20 CasterAuraState
-        0, // 21 TargetAuraState
-        0, // 22 CasterAuraStateNot
-        0, // 23 TargetAuraStateNot
-        0, // 24 CasterAuraSpell
-        0, // 25 TargetAuraSpell
-        0, // 26 ExcludeCasterAuraSpell
-        0, // 27 ExcludeTargetAuraSpell
-        1, // 28 CastingTimeIndex - instant
-        0, // 29 RecoveryTime
-        0, // 30 CategoryRecoveryTime
-        0, // 31 InterruptFlags
-        0, // 32 AuraInterruptFlags
-        0, // 33 ChannelInterruptFlags
-        0, // 34 ProcFlags
-        101, // 35 ProcChance (stock default)
-        0, // 36 ProcCharges
-        0, // 37 MaxLevel
-        0, // 38 BaseLevel
-        0, // 39 SpellLevel
-        165, // 40 DurationIndex - 7 s, the Holy Fire DoT duration
-        0, // 41 PowerType
-        0, // 42 ManaCost
-        0, // 43 ManaCostPerLevel
-        0, // 44 ManaPerSecond
-        0, // 45 ManaPerSecondPerLevel
-        1, // 46 RangeIndex
-        0, // 47 Speed
-        0, // 48 ModalNextSpell
-        0, // 49 StackAmount
-        0, // 50 Totem[0]
-        0, // 51 Totem[1]
-        0, // 52 Reagent[0]
-        0, // 53 Reagent[1]
-        0, // 54 Reagent[2]
-        0, // 55 Reagent[3]
-        0, // 56 Reagent[4]
-        0, // 57 Reagent[5]
-        0, // 58 Reagent[6]
-        0, // 59 Reagent[7]
-        0, // 60 ReagentCount[0]
-        0, // 61 ReagentCount[1]
-        0, // 62 ReagentCount[2]
-        0, // 63 ReagentCount[3]
-        0, // 64 ReagentCount[4]
-        0, // 65 ReagentCount[5]
-        0, // 66 ReagentCount[6]
-        0, // 67 ReagentCount[7]
-        -1, // 68 EquippedItemClass
-        0, // 69 EquippedItemSubClassMask
-        0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA
-        0, // 72 Effect[1]
-        0, // 73 Effect[2]
-        1, // 74 EffectDieSides[0] (value = base points + 1)
-        0, // 75 EffectDieSides[1]
-        0, // 76 EffectDieSides[2]
-        0, // 77 EffectRealPointsPerLevel[0]
-        0, // 78 EffectRealPointsPerLevel[1]
-        0, // 79 EffectRealPointsPerLevel[2]
-        -21, // 80 EffectBasePoints[0] - armor -20%
-        0, // 81 EffectBasePoints[1]
-        0, // 82 EffectBasePoints[2]
-        0, // 83 EffectMechanic[0]
-        0, // 84 EffectMechanic[1]
-        0, // 85 EffectMechanic[2]
-        6, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_TARGET_ENEMY
-        0, // 87 EffectImplicitTargetA[1]
-        0, // 88 EffectImplicitTargetA[2]
-        0, // 89 EffectImplicitTargetB[0]
-        0, // 90 EffectImplicitTargetB[1]
-        0, // 91 EffectImplicitTargetB[2]
-        0, // 92 EffectRadiusIndex[0]
-        0, // 93 EffectRadiusIndex[1]
-        0, // 94 EffectRadiusIndex[2]
-        101, // 95 EffectApplyAuraName[0] - MOD_RESISTANCE_PCT
-        0, // 96 EffectApplyAuraName[1]
-        0, // 97 EffectApplyAuraName[2]
-        0, // 98 EffectAmplitude[0]
-        0, // 99 EffectAmplitude[1]
-        0, // 100 EffectAmplitude[2]
-        0, // 101 EffectValueMultiplier[0]
-        0, // 102 EffectValueMultiplier[1]
-        0, // 103 EffectValueMultiplier[2]
-        0, // 104 EffectChainTarget[0]
-        0, // 105 EffectChainTarget[1]
-        0, // 106 EffectChainTarget[2]
-        0, // 107 EffectItemType[0]
-        0, // 108 EffectItemType[1]
-        0, // 109 EffectItemType[2]
-        1, // 110 EffectMiscValue[0] - armor (physical school mask)
-        0, // 111 EffectMiscValue[1]
-        0, // 112 EffectMiscValue[2]
-        0, // 113 EffectMiscValueB[0]
-        0, // 114 EffectMiscValueB[1]
-        0, // 115 EffectMiscValueB[2]
-        0, // 116 EffectTriggerSpell[0]
-        0, // 117 EffectTriggerSpell[1]
-        0, // 118 EffectTriggerSpell[2]
-        0, // 119 EffectPointsPerComboPoint[0]
-        0, // 120 EffectPointsPerComboPoint[1]
-        0, // 121 EffectPointsPerComboPoint[2]
-        0, // 122 EffectSpellClassMask[0]
-        0, // 123 EffectSpellClassMask[1]
-        0, // 124 EffectSpellClassMask[2]
-        0, // 125 EffectSpellClassMask[3]
-        0, // 126 EffectSpellClassMask[4]
-        0, // 127 EffectSpellClassMask[5]
-        0, // 128 EffectSpellClassMask[6]
-        0, // 129 EffectSpellClassMask[7]
-        0, // 130 EffectSpellClassMask[8]
-        0, // 131 SpellVisual[0]
-        0, // 132 SpellVisual[1]
-        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
-        0, // 134 ActiveIconID
-        0, // 135 SpellPriority
-        "Embraced by the Flame", // 136 SpellName[0]
-        0, // 137 SpellName[1]
-        0, // 138 SpellName[2]
-        0, // 139 SpellName[3]
-        0, // 140 SpellName[4]
-        0, // 141 SpellName[5]
-        0, // 142 SpellName[6]
-        0, // 143 SpellName[7]
-        0, // 144 SpellName[8]
-        0, // 145 SpellName[9]
-        0, // 146 SpellName[10]
-        0, // 147 SpellName[11]
-        0, // 148 SpellName[12]
-        0, // 149 SpellName[13]
-        0, // 150 SpellName[14]
-        0, // 151 SpellName[15]
-        0, // 152 unused
-        0, // 153 Rank[0]
-        0, // 154 Rank[1]
-        0, // 155 Rank[2]
-        0, // 156 Rank[3]
-        0, // 157 Rank[4]
-        0, // 158 Rank[5]
-        0, // 159 Rank[6]
-        0, // 160 Rank[7]
-        0, // 161 Rank[8]
-        0, // 162 Rank[9]
-        0, // 163 Rank[10]
-        0, // 164 Rank[11]
-        0, // 165 Rank[12]
-        0, // 166 Rank[13]
-        0, // 167 Rank[14]
-        0, // 168 Rank[15]
-        0, // 169 unused
-        "Armor reduced by $s1%.", // 170 Description[0]
-        0, // 171 Description[1]
-        0, // 172 Description[2]
-        0, // 173 Description[3]
-        0, // 174 Description[4]
-        0, // 175 Description[5]
-        0, // 176 Description[6]
-        0, // 177 Description[7]
-        0, // 178 Description[8]
-        0, // 179 Description[9]
-        0, // 180 Description[10]
-        0, // 181 Description[11]
-        0, // 182 Description[12]
-        0, // 183 Description[13]
-        0, // 184 Description[14]
-        0, // 185 Description[15]
-        0, // 186 unused
-        0, // 187 ToolTip[0]
-        0, // 188 ToolTip[1]
-        0, // 189 ToolTip[2]
-        0, // 190 ToolTip[3]
-        0, // 191 ToolTip[4]
-        0, // 192 ToolTip[5]
-        0, // 193 ToolTip[6]
-        0, // 194 ToolTip[7]
-        0, // 195 ToolTip[8]
-        0, // 196 ToolTip[9]
-        0, // 197 ToolTip[10]
-        0, // 198 ToolTip[11]
-        0, // 199 ToolTip[12]
-        0, // 200 ToolTip[13]
-        0, // 201 ToolTip[14]
-        0, // 202 ToolTip[15]
-        0, // 203 unused
-        0, // 204 ManaCostPercentage
-        0, // 205 StartRecoveryCategory
-        0, // 206 StartRecoveryTime
-        0, // 207 MaxTargetLevel
-        0, // 208 SpellFamilyName - SPELLFAMILY_GENERIC
-        0, // 209 SpellFamilyFlags[0]
-        0, // 210 SpellFamilyFlags[1]
-        0, // 211 SpellFamilyFlags[2]
-        0, // 212 MaxAffectedTargets
-        0, // 213 DmgClass
-        0, // 214 PreventionType
-        0, // 215 StanceBarOrder
-        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
-        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
-        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
-        0, // 219 MinFactionId (unused)
-        0, // 220 MinReputation (unused)
-        0, // 221 RequiredAuraVision (unused)
-        0, // 222 TotemCategory[0]
-        0, // 223 TotemCategory[1]
-        0, // 224 AreaGroupId
-        1, // 225 SchoolMask - holy
-    },
-    .{
-        91009, // 0 Id
-        0, // 1 Category
-        1, // 2 Dispel - magic
-        0, // 3 Mechanic
-        67108880, // 4 Attributes - IS_ABILITY | AURA_IS_DEBUFF
-        0, // 5 AttributesEx
-        0, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        0, // 8 AttributesEx4
-        0, // 9 AttributesEx5
-        0, // 10 AttributesEx6
-        0, // 11 AttributesEx7
-        0, // 12 Stances
-        0, // 13 Stances2
-        0, // 14 StancesNot
-        0, // 15 StancesNot2
-        0, // 16 Targets
-        0, // 17 TargetCreatureType
-        0, // 18 RequiresSpellFocus
-        0, // 19 FacingCasterFlags
-        0, // 20 CasterAuraState
-        0, // 21 TargetAuraState
-        0, // 22 CasterAuraStateNot
-        0, // 23 TargetAuraStateNot
-        0, // 24 CasterAuraSpell
-        0, // 25 TargetAuraSpell
-        0, // 26 ExcludeCasterAuraSpell
-        0, // 27 ExcludeTargetAuraSpell
-        1, // 28 CastingTimeIndex - instant
-        0, // 29 RecoveryTime
-        0, // 30 CategoryRecoveryTime
-        0, // 31 InterruptFlags
-        0, // 32 AuraInterruptFlags
-        0, // 33 ChannelInterruptFlags
-        0, // 34 ProcFlags
-        101, // 35 ProcChance (stock default)
-        0, // 36 ProcCharges
-        0, // 37 MaxLevel
-        0, // 38 BaseLevel
-        0, // 39 SpellLevel
-        165, // 40 DurationIndex - 7 s, the Holy Fire DoT duration
-        0, // 41 PowerType
-        0, // 42 ManaCost
-        0, // 43 ManaCostPerLevel
-        0, // 44 ManaPerSecond
-        0, // 45 ManaPerSecondPerLevel
-        1, // 46 RangeIndex
-        0, // 47 Speed
-        0, // 48 ModalNextSpell
-        0, // 49 StackAmount
-        0, // 50 Totem[0]
-        0, // 51 Totem[1]
-        0, // 52 Reagent[0]
-        0, // 53 Reagent[1]
-        0, // 54 Reagent[2]
-        0, // 55 Reagent[3]
-        0, // 56 Reagent[4]
-        0, // 57 Reagent[5]
-        0, // 58 Reagent[6]
-        0, // 59 Reagent[7]
-        0, // 60 ReagentCount[0]
-        0, // 61 ReagentCount[1]
-        0, // 62 ReagentCount[2]
-        0, // 63 ReagentCount[3]
-        0, // 64 ReagentCount[4]
-        0, // 65 ReagentCount[5]
-        0, // 66 ReagentCount[6]
-        0, // 67 ReagentCount[7]
-        -1, // 68 EquippedItemClass
-        0, // 69 EquippedItemSubClassMask
-        0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA
-        0, // 72 Effect[1]
-        0, // 73 Effect[2]
-        1, // 74 EffectDieSides[0] (value = base points + 1)
-        0, // 75 EffectDieSides[1]
-        0, // 76 EffectDieSides[2]
-        0, // 77 EffectRealPointsPerLevel[0]
-        0, // 78 EffectRealPointsPerLevel[1]
-        0, // 79 EffectRealPointsPerLevel[2]
-        -31, // 80 EffectBasePoints[0] - armor -30%
-        0, // 81 EffectBasePoints[1]
-        0, // 82 EffectBasePoints[2]
-        0, // 83 EffectMechanic[0]
-        0, // 84 EffectMechanic[1]
-        0, // 85 EffectMechanic[2]
-        6, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_TARGET_ENEMY
-        0, // 87 EffectImplicitTargetA[1]
-        0, // 88 EffectImplicitTargetA[2]
-        0, // 89 EffectImplicitTargetB[0]
-        0, // 90 EffectImplicitTargetB[1]
-        0, // 91 EffectImplicitTargetB[2]
-        0, // 92 EffectRadiusIndex[0]
-        0, // 93 EffectRadiusIndex[1]
-        0, // 94 EffectRadiusIndex[2]
-        101, // 95 EffectApplyAuraName[0] - MOD_RESISTANCE_PCT
-        0, // 96 EffectApplyAuraName[1]
-        0, // 97 EffectApplyAuraName[2]
-        0, // 98 EffectAmplitude[0]
-        0, // 99 EffectAmplitude[1]
-        0, // 100 EffectAmplitude[2]
-        0, // 101 EffectValueMultiplier[0]
-        0, // 102 EffectValueMultiplier[1]
-        0, // 103 EffectValueMultiplier[2]
-        0, // 104 EffectChainTarget[0]
-        0, // 105 EffectChainTarget[1]
-        0, // 106 EffectChainTarget[2]
-        0, // 107 EffectItemType[0]
-        0, // 108 EffectItemType[1]
-        0, // 109 EffectItemType[2]
-        1, // 110 EffectMiscValue[0] - armor (physical school mask)
-        0, // 111 EffectMiscValue[1]
-        0, // 112 EffectMiscValue[2]
-        0, // 113 EffectMiscValueB[0]
-        0, // 114 EffectMiscValueB[1]
-        0, // 115 EffectMiscValueB[2]
-        0, // 116 EffectTriggerSpell[0]
-        0, // 117 EffectTriggerSpell[1]
-        0, // 118 EffectTriggerSpell[2]
-        0, // 119 EffectPointsPerComboPoint[0]
-        0, // 120 EffectPointsPerComboPoint[1]
-        0, // 121 EffectPointsPerComboPoint[2]
-        0, // 122 EffectSpellClassMask[0]
-        0, // 123 EffectSpellClassMask[1]
-        0, // 124 EffectSpellClassMask[2]
-        0, // 125 EffectSpellClassMask[3]
-        0, // 126 EffectSpellClassMask[4]
-        0, // 127 EffectSpellClassMask[5]
-        0, // 128 EffectSpellClassMask[6]
-        0, // 129 EffectSpellClassMask[7]
-        0, // 130 EffectSpellClassMask[8]
-        0, // 131 SpellVisual[0]
-        0, // 132 SpellVisual[1]
-        292, // 133 SpellIconID - SpellIcon 292 (Spell_Holy_Excorcism_02)
-        0, // 134 ActiveIconID
-        0, // 135 SpellPriority
-        "Embraced by the Flame", // 136 SpellName[0]
-        0, // 137 SpellName[1]
-        0, // 138 SpellName[2]
-        0, // 139 SpellName[3]
-        0, // 140 SpellName[4]
-        0, // 141 SpellName[5]
-        0, // 142 SpellName[6]
-        0, // 143 SpellName[7]
-        0, // 144 SpellName[8]
-        0, // 145 SpellName[9]
-        0, // 146 SpellName[10]
-        0, // 147 SpellName[11]
-        0, // 148 SpellName[12]
-        0, // 149 SpellName[13]
-        0, // 150 SpellName[14]
-        0, // 151 SpellName[15]
-        0, // 152 unused
-        0, // 153 Rank[0]
-        0, // 154 Rank[1]
-        0, // 155 Rank[2]
-        0, // 156 Rank[3]
-        0, // 157 Rank[4]
-        0, // 158 Rank[5]
-        0, // 159 Rank[6]
-        0, // 160 Rank[7]
-        0, // 161 Rank[8]
-        0, // 162 Rank[9]
-        0, // 163 Rank[10]
-        0, // 164 Rank[11]
-        0, // 165 Rank[12]
-        0, // 166 Rank[13]
-        0, // 167 Rank[14]
-        0, // 168 Rank[15]
-        0, // 169 unused
-        "Armor reduced by $s1%.", // 170 Description[0]
-        0, // 171 Description[1]
-        0, // 172 Description[2]
-        0, // 173 Description[3]
-        0, // 174 Description[4]
-        0, // 175 Description[5]
-        0, // 176 Description[6]
-        0, // 177 Description[7]
-        0, // 178 Description[8]
-        0, // 179 Description[9]
-        0, // 180 Description[10]
-        0, // 181 Description[11]
-        0, // 182 Description[12]
-        0, // 183 Description[13]
-        0, // 184 Description[14]
-        0, // 185 Description[15]
-        0, // 186 unused
-        0, // 187 ToolTip[0]
-        0, // 188 ToolTip[1]
-        0, // 189 ToolTip[2]
-        0, // 190 ToolTip[3]
-        0, // 191 ToolTip[4]
-        0, // 192 ToolTip[5]
-        0, // 193 ToolTip[6]
-        0, // 194 ToolTip[7]
-        0, // 195 ToolTip[8]
-        0, // 196 ToolTip[9]
-        0, // 197 ToolTip[10]
-        0, // 198 ToolTip[11]
-        0, // 199 ToolTip[12]
-        0, // 200 ToolTip[13]
-        0, // 201 ToolTip[14]
-        0, // 202 ToolTip[15]
-        0, // 203 unused
-        0, // 204 ManaCostPercentage
-        0, // 205 StartRecoveryCategory
-        0, // 206 StartRecoveryTime
-        0, // 207 MaxTargetLevel
-        0, // 208 SpellFamilyName - SPELLFAMILY_GENERIC
-        0, // 209 SpellFamilyFlags[0]
-        0, // 210 SpellFamilyFlags[1]
-        0, // 211 SpellFamilyFlags[2]
-        0, // 212 MaxAffectedTargets
-        0, // 213 DmgClass
-        0, // 214 PreventionType
-        0, // 215 StanceBarOrder
-        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
-        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
-        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
-        0, // 219 MinFactionId (unused)
-        0, // 220 MinReputation (unused)
-        0, // 221 RequiredAuraVision (unused)
-        0, // 222 TotemCategory[0]
-        0, // 223 TotemCategory[1]
-        0, // 224 AreaGroupId
-        1, // 225 SchoolMask - holy
-    },
-    // Archangel (91010) - backport of the Cataclysm/MoP priest ability, kept as
-    // a plain usable buff for testing the visuals. The whole point of the
-    // record is the wings: SpellVisual 6366 plays the downported MoP
-    // priest_archangel_impact_01 model on the caster's back through
-    // SpellVisualKitModelAttach while the buff is up (StateKit), so any unit
-    // carrying the aura shows the real 81700 wings.
+    // Archangel (91010) - backport of the Cataclysm/MoP priest ability, handed
+    // out by Archangel's Prayer on the PTR. The visual side is the wings:
+    // SpellVisual 6366 plays the downported MoP priest_archangel_impact_01
+    // model on the caster's back through SpellVisualKitModelAttach while the
+    // buff is up (StateKit), so any unit carrying the aura shows the real 81700
+    // wings.
     //
-    // Mechanic is intentionally simple: one SPELL_AURA_MOD_DAMAGE_PERCENT_DONE
-    // (aura 79, all schools) for +12% damage dealt, 12 s, instant, no cooldown
-    // and no GCD so it is easy to test. The numbers are just a test vehicle;
-    // the visual chain is what this entry is for.
+    // Mechanic: one SPELL_AURA_MOD_DAMAGE_PERCENT_DONE (aura 79, all schools)
+    // for +12% damage dealt, plus a SCHOOL_ABSORB effect (aura 69) handled by
+    // spell_pri_archangel: a killing blow is absorbed and the target is healed
+    // for 20% of maximum health, then gains Archangel's Resolve (91141) for
+    // 2 min so the save cannot repeat. 12 s, instant, no cooldown and no GCD.
     //
     // Fields 131/133 reference SpellVisual.zon (6366) and SpellIcon.zon (4404).
     .{
@@ -2782,22 +2098,22 @@
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
         6, // 71 Effect[0] - APPLY_AURA
-        0, // 72 Effect[1]
+        6, // 72 Effect[1] - APPLY_AURA (death-save absorb)
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
-        0, // 75 EffectDieSides[1]
+        1, // 75 EffectDieSides[1] (value = base points + 1)
         0, // 76 EffectDieSides[2]
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
         11, // 80 EffectBasePoints[0] - 12% (basePoints + 1)
-        0, // 81 EffectBasePoints[1]
+        19, // 81 EffectBasePoints[1] - heal 20% of max health
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
         1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
-        0, // 87 EffectImplicitTargetA[1]
+        1, // 87 EffectImplicitTargetA[1] - TARGET_UNIT_CASTER
         0, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
@@ -2806,7 +2122,7 @@
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
         79, // 95 EffectApplyAuraName[0] - MOD_DAMAGE_PERCENT_DONE
-        0, // 96 EffectApplyAuraName[1]
+        69, // 96 EffectApplyAuraName[1] - SCHOOL_ABSORB (spell_pri_archangel)
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
@@ -2821,7 +2137,7 @@
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
         127, // 110 EffectMiscValue[0] - all schools
-        0, // 111 EffectMiscValue[1]
+        127, // 111 EffectMiscValue[1] - all schools
         0, // 112 EffectMiscValue[2]
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
@@ -2880,7 +2196,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases damage dealt by $s1% for $d.", // 170 Description[0]
+        "Damage dealt increased by 12%.\r\n\r\nProtected by an Archangel.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -2897,7 +2213,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "Damage dealt increased by $s1%.", // 187 ToolTip[0]
+        "Damage dealt increased by $s1%.\r\n\r\nProtected by an Archangel.", // 187 ToolTip[0]
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]
@@ -2936,6 +2252,12 @@
         0, // 223 TotemCategory[1]
         0, // 224 AreaGroupId
         2, // 225 SchoolMask - holy
+        0, // 226 field
+        0, // 227 field
+        0, // 228 field
+        0, // 229 field
+        0, // 230 field
+        0, // 231 field
     },
 
     // ---------------------------------------------------------------------------
@@ -3830,12 +3152,13 @@
     // ---------------------------------------------------------------------------
     //
     // Talent.dbc rows 1561/1637/1815 are repointed in Talent.zon to:
-    //   1561 Spirit of Redemption -> Holy Mastery (91100)
+    //   1561 Spirit of Redemption -> Holy Affinity (91100)
     //   1637 Lightwell             -> Leap of Faith (91003, existing spell)
     //   1815 Circle of Healing     -> Archangel's Prayer (91110)
     //
-    // 91100 is a passive +20% Holy crit (aura 71, misc 2) plus a dummy marker
-    // carrying the 2 sec cut to the priest's own Fear spells. 91110 is a passive
+    // 91100 learns two passive buffs: 91131 Holy Affinity (+7% Holy crit, -2 sec
+    // Fear duration, +3 sec Fear cooldown) and 91132 Shadow Weakness (-50%
+    // Shadow Word: Pain / Devouring Plague duration). 91110 is a passive
     // dummy marker read by Spell::DoAllEffectOnTarget, which hands Archangel
     // (91010) to every Prayer of Healing target. 91010 above is now 12 s.
     //
@@ -3845,10 +3168,15 @@
     // same bonus healing percentage, which keeps the tooltip to a single value.
     // The seven player Prayer of Healing ranks get a 1.5 s cast
     // (CastingTimeIndex 14 -> 16) and a 1 min cooldown (RecoveryTime = 60000).
-    // Holy Mastery (91100) - PTR replacement for Spirit of Redemption in Talent.dbc
-    // row 1561. Passive: +20% Holy spell crit (aura 71, misc = holy mask 2)
-    // and a 2 sec cut to the priest's own Fear spells (dummy marker, read by
-    // Unit::ModSpellDuration from the caster).
+    // Holy Affinity (91100) - PTR replacement for Spirit of Redemption in Talent.dbc
+    // row 1561. The talent spell itself is a learn-spell wrapper that grants two
+    // passive buffs, because the effects do not fit in one spell:
+    //   91131 Holy Affinity: +7% Holy crit plus two dummy markers read by the
+    //         core (2 sec Fear duration cut, 3 sec Fear cooldown increase).
+    //   91132 Shadow Weakness: -50% duration on Shadow Word: Pain and
+    //         Devouring Plague through SPELLMOD_DURATION.
+    // The duration cut also halves the number of DoT ticks, so their total
+    // damage falls; the per-tick amount is not increased to compensate.
     .{
         91100, // 0 Id
         0, // 1 Category
@@ -3921,8 +3249,8 @@
         -1, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0]
-        6, // 72 Effect[1]
+        36, // 71 Effect[0]
+        36, // 72 Effect[1]
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
         1, // 75 EffectDieSides[1]
@@ -3930,8 +3258,8 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        19, // 80 EffectBasePoints[0]
-        1, // 81 EffectBasePoints[1]
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
@@ -3945,8 +3273,8 @@
         0, // 92 EffectRadiusIndex[0]
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        71, // 95 EffectApplyAuraName[0]
-        4, // 96 EffectApplyAuraName[1]
+        0, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
@@ -3960,19 +3288,19 @@
         0, // 107 EffectItemType[0]
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
-        2, // 110 EffectMiscValue[0]
-        5, // 111 EffectMiscValue[1]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
         0, // 112 EffectMiscValue[2]
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
         0, // 115 EffectMiscValueB[2]
-        0, // 116 EffectTriggerSpell[0]
-        0, // 117 EffectTriggerSpell[1]
+        91131, // 116 EffectTriggerSpell[0]
+        91132, // 117 EffectTriggerSpell[1]
         0, // 118 EffectTriggerSpell[2]
         0, // 119 EffectPointsPerComboPoint[0]
         0, // 120 EffectPointsPerComboPoint[1]
         0, // 121 EffectPointsPerComboPoint[2]
-        1048576, // 122 EffectSpellClassMask[0]
+        0, // 122 EffectSpellClassMask[0]
         0, // 123 EffectSpellClassMask[1]
         0, // 124 EffectSpellClassMask[2]
         0, // 125 EffectSpellClassMask[3]
@@ -3986,7 +3314,7 @@
         1654, // 133 SpellIconID
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
-        "Holy Mastery", // 136 SpellName[0]
+        "Holy Affinity", // 136 SpellName[0]
         0, // 137 SpellName[1]
         0, // 138 SpellName[2]
         0, // 139 SpellName[3]
@@ -4020,7 +3348,475 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Your Holy spells have a $s1% increased chance to critically hit, but the duration of your Fear spells is reduced by $s2 sec.", // 170 Description[0]
+        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration, and Shadow Word: Pain and Devouring Plague last 50% less time.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration, and Shadow Word: Pain and Devouring Plague last 50% less time.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0]
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219 MinFactionId
+        0, // 220 MinReputation
+        0, // 221 RequiredAuraVision
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask
+        0, // 226 RuneCostID
+        0, // 227 SpellMissileID
+        0, // 228 PowerDisplayId
+        1065353216, // 229 EffectBonusMultiplier[0]
+        0, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    .{
+        91131, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        6, // 72 Effect[1]
+        6, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        6, // 80 EffectBasePoints[0]
+        1, // 81 EffectBasePoints[1]
+        2, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        1, // 87 EffectImplicitTargetA[1]
+        1, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        71, // 95 EffectApplyAuraName[0]
+        4, // 96 EffectApplyAuraName[1]
+        4, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        2, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        1654, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Holy Affinity", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0]
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219 MinFactionId
+        0, // 220 MinReputation
+        0, // 221 RequiredAuraVision
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask
+        0, // 226 RuneCostID
+        0, // 227 SpellMissileID
+        0, // 228 PowerDisplayId
+        1065353216, // 229 EffectBonusMultiplier[0]
+        0, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    .{
+        91132, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -51, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        1, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        33587200, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        234, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Shadow Weakness", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Your Shadow Word: Pain and Devouring Plague last 50% less time.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -4075,7 +3871,7 @@
         0, // 222 TotemCategory[0]
         0, // 223 TotemCategory[1]
         0, // 224 AreaGroupId
-        1, // 225 SchoolMask
+        32, // 225 SchoolMask
         0, // 226 RuneCostID
         0, // 227 SpellMissileID
         0, // 228 PowerDisplayId
@@ -4258,7 +4054,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Your Prayer of Healing also grants Archangel to every ally it heals, including you, increasing their damage dealt by 12% for 12 sec.", // 170 Description[0]
+        "Your Prayer of Healing is heard by an Archangel.\r\n\r\nFor 12 sec, every ally it heals deals 12% more damage. In addition, the Archangel will attempt to save a dying ally by healing them for up to 20% of their maximum health.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -4321,6 +4117,1678 @@
         0, // 230 EffectBonusMultiplier[1]
         1065353216, // 231 EffectBonusMultiplier[2]
     },
+    // Archangel's Grace (91140) - heal cast by spell_pri_archangel when an
+    // Archangel buff absorbs a killing blow. The script passes the actual
+    // amount (up to 20% of max health) as base point 0.
+    .{
+        91140, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        0, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime - no cooldown (test spell)
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        1, // 38 BaseLevel
+        1, // 39 SpellLevel
+        0, // 40 DurationIndex - 12 s (Archangel's Prayer)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        0, // 46 RangeIndex - self (0 yd)
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        10, // 71 Effect[0] - HEAL
+        0, // 72 Effect[1] - APPLY_AURA (death-save absorb)
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1] (value = base points + 1)
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        19, // 80 EffectBasePoints[0] - 20% (base points + 1)
+        0, // 81 EffectBasePoints[1] - heal 20% of max health
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1] - TARGET_UNIT_CASTER
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        0, // 95 EffectApplyAuraName[0] - MOD_DAMAGE_PERCENT_DONE
+        0, // 96 EffectApplyAuraName[1] - SCHOOL_ABSORB (spell_pri_archangel)
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - all schools
+        0, // 111 EffectMiscValue[1] - all schools
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0] - SpellVisual 6366 (Archangel cast + state)
+        0, // 132 SpellVisual[1]
+        4404, // 133 SpellIconID - Archangel icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Archangel's Grace", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Heals the target for up to $s1% of their maximum health.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Heals the target for up to $s1% of their maximum health.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory - no GCD
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName - priest
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219 MinFactionId (unused)
+        0, // 220 MinReputation (unused)
+        0, // 221 RequiredAuraVision (unused)
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask - holy
+        0, // 226 field
+        0, // 227 field
+        0, // 228 field
+        1065353216, // 229 EffectBonusMultiplier[0]
+        0, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    // Archangel's Resolve (91141) - linked to Archangel's Grace (91140) via
+    // spell_linked_spell, the same way Ardent Defender's heal (66235) links to
+    // its visual debuff (66233). Prevents another save for 2 min and plays the
+    // pillar of light through SpellVisual 41 (ImpactKit 70).
+    .{
+        91141, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        2885681152, // 4 Attributes - hidden debuff, cannot be cancelled
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime - no cooldown (test spell)
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        1, // 38 BaseLevel
+        1, // 39 SpellLevel
+        4, // 40 DurationIndex - 2 min
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        0, // 46 RangeIndex - self (0 yd)
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        0, // 72 Effect[1] - APPLY_AURA (death-save absorb)
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1] (value = base points + 1)
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0] - dummy
+        0, // 81 EffectBasePoints[1] - heal 20% of max health
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1] - TARGET_UNIT_CASTER
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] - DUMMY
+        0, // 96 EffectApplyAuraName[1] - SCHOOL_ABSORB (spell_pri_archangel)
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - all schools
+        0, // 111 EffectMiscValue[1] - all schools
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        41, // 131 SpellVisual[0] - 41 (Resurrection Low Base pillar, same as Ardent Defender)
+        0, // 132 SpellVisual[1]
+        4404, // 133 SpellIconID - Archangel icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Archangel's Resolve", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Recently saved by the Archangel. Cannot be saved again for 2 min.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Recently saved by the Archangel. Cannot be saved again for 2 min.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory - no GCD
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName - priest
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219 MinFactionId (unused)
+        0, // 220 MinReputation (unused)
+        0, // 221 RequiredAuraVision (unused)
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask - holy
+        0, // 226 field
+        0, // 227 field
+        0, // 228 field
+        1065353216, // 229 EffectBonusMultiplier[0]
+        0, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    // Divine Providence (47562/47564/47565/47566/47567) - PTR redesign.
+    // Effect 0 keeps the stock ADD_PCT_MODIFIER but now only matches Flash Heal
+    // (0x800) and Greater Heal (0x1000), for 2/4/6/8/10% healing. Effect 1 is a
+    // DUMMY marker carrying the Healing Remnant percentage (10/20/30/40/50) that
+    // the server reads; it also renders as $s2. Effect 2 (Prayer of Mending
+    // cooldown) is removed.
+    .{
+        47562, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes - passive talent
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        134217728, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        6, // 72 Effect[1] - APPLY_AURA (Healing Remnant marker)
+        0, // 73 Effect[2] - removed (was PoM cooldown)
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        1, // 80 EffectBasePoints[0] - +2% healing
+        9, // 81 EffectBasePoints[1] - Healing Remnant 10%
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        1, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
+        4, // 96 EffectApplyAuraName[1] - DUMMY
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE (direct heals)
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0] - Flash Heal 0x800 | Greater Heal 0x1000
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Divine Providence", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 1", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 187 ToolTip[0]
+    },
+    .{
+        47564, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes - passive talent
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        134217728, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        6, // 72 Effect[1] - APPLY_AURA (Healing Remnant marker)
+        0, // 73 Effect[2] - removed (was PoM cooldown)
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        3, // 80 EffectBasePoints[0] - +4% healing
+        19, // 81 EffectBasePoints[1] - Healing Remnant 20%
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        1, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
+        4, // 96 EffectApplyAuraName[1] - DUMMY
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE (direct heals)
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0] - Flash Heal 0x800 | Greater Heal 0x1000
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Divine Providence", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 2", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 187 ToolTip[0]
+    },
+    .{
+        47565, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes - passive talent
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        134217728, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        6, // 72 Effect[1] - APPLY_AURA (Healing Remnant marker)
+        0, // 73 Effect[2] - removed (was PoM cooldown)
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        5, // 80 EffectBasePoints[0] - +6% healing
+        29, // 81 EffectBasePoints[1] - Healing Remnant 30%
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        1, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
+        4, // 96 EffectApplyAuraName[1] - DUMMY
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE (direct heals)
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0] - Flash Heal 0x800 | Greater Heal 0x1000
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Divine Providence", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 3", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 187 ToolTip[0]
+    },
+    .{
+        47566, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes - passive talent
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        134217728, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        6, // 72 Effect[1] - APPLY_AURA (Healing Remnant marker)
+        0, // 73 Effect[2] - removed (was PoM cooldown)
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        7, // 80 EffectBasePoints[0] - +8% healing
+        39, // 81 EffectBasePoints[1] - Healing Remnant 40%
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        1, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
+        4, // 96 EffectApplyAuraName[1] - DUMMY
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE (direct heals)
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0] - Flash Heal 0x800 | Greater Heal 0x1000
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Divine Providence", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 4", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 187 ToolTip[0]
+    },
+    .{
+        47567, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes - passive talent
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        134217728, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        6, // 72 Effect[1] - APPLY_AURA (Healing Remnant marker)
+        0, // 73 Effect[2] - removed (was PoM cooldown)
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        9, // 80 EffectBasePoints[0] - +10% healing
+        49, // 81 EffectBasePoints[1] - Healing Remnant 50%
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        1, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
+        4, // 96 EffectApplyAuraName[1] - DUMMY
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE (direct heals)
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0] - Flash Heal 0x800 | Greater Heal 0x1000
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Divine Providence", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 5", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the healing of your Flash Heal and Greater Heal by $s1%.\r\n\r\nYour Flash Heal and Greater Heal will now also leave a Healing Remnant behind, replaying $s2% of their healed value over the next 8 sec. Overhealing does not count.", // 187 ToolTip[0]
+    },
+
+    // Healing Remnant (91142) - the Divine Providence heal-over-time. The server
+    // casts it with CastRolledPeriodicSpell, so the base points set here are only
+    // a placeholder; each application rolls the remaining ticks of the previous
+    // remnant into the new one (same stacking rule as Deep Wounds). 8 sec, 4 ticks.
+    .{
+        91142, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel - magic
+        0, // 3 Mechanic
+        2147483664, // 4 Attributes - IS_ABILITY | NO_AURA_CANCEL
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        0, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        31, // 40 DurationIndex - 8 sec (SpellDuration 31)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        4, // 46 RangeIndex - 40 yd
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass - none
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        0, // 74 EffectDieSides[0] - exact dynamic amount
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0] - dynamic per-tick amount
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        21, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_TARGET_ALLY
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        8, // 95 EffectApplyAuraName[0] - PERIODIC_HEAL
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        2000, // 98 EffectAmplitude[0] - 2 sec
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2845, // 133 SpellIconID - Divine Providence icon
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Healing Remnant", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Healing", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Healing", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory - no GCD
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName - priest
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        1, // 213 DmgClass - magic
+        1, // 214 PreventionType - silence
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
+        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
+        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
+        0, // 219 MinFactionId (unused)
+        0, // 220 MinReputation (unused)
+        0, // 221 RequiredAuraVision (unused)
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask - holy
+        0, // 226 field
+        0, // 227 field
+        0, // 228 field
+        0, // 229 EffectBonusMultiplier[0]
+        0, // 230 EffectBonusMultiplier[1]
+        0, // 231 EffectBonusMultiplier[2]
+    },
+
+
     // Empowered Healing rank 1 (33158). Effect 3 is a dummy marker
     // carrying the 10% mana refund for crit Greater/Flash/Binding Heal.
     // Effect 2 repeats the Greater Heal rate for Flash/Binding Heal.
@@ -5841,7 +7309,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        1, // 40 DurationIndex - 10 s
+        29, // 40 DurationIndex - 12 s
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -6079,7 +7547,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        1, // 40 DurationIndex - 10 s
+        29, // 40 DurationIndex - 12 s
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -7164,11 +8632,1290 @@
     },
 
     // ---------------------------------------------------------------------------
-    // Holy Ward (91130) - GM-only test spell
+    // Holy Concentration (34753/34859/34860) - PTR description update
     // ---------------------------------------------------------------------------
     //
-    // Not a talent and not a starting spell; it is only obtainable by a GM
-    // through .learn 91130, so it is not part of normal progression.
+    // Empowered Renew is gone from the PTR talent tree, so the talent's
+    // description and the three triggered buff descriptions now name Prayer of
+    // Mending instead. The crit condition itself still comes from the stock
+    // `spell_proc_event` row -34753 (procEx 2).
+    //
+    // Prayer of Mending's heal helper (33110) carries the same family flag bit
+    // (SpellFamilyFlags[2] 0x1000) that the Holy Concentration proc event mask
+    // (word 2 0x1000) tests for. That keeps the "critical Prayer of Mending heal
+    // procs Holy Concentration" behavior in DBC data, with no SpellMgr.cpp
+    // special case. The bit is otherwise only attached to Empowered Renew's heal
+    // (63544), which is unused on the PTR now that Empowered Renew has been replaced.
+    .{
+        34753, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        67108864, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        16384, // 34 ProcFlags
+        100, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        1, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        42, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        34754, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        50, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 1", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Your mana regeneration from spirit is increased by $34754s1% for $34754d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    .{
+        34859, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        67108864, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        16384, // 34 ProcFlags
+        100, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        1, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        42, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        63724, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        50, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 2", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Your mana regeneration from spirit is increased by $63724s1% for $63724d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    .{
+        34860, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        464, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        67108864, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        16384, // 34 ProcFlags
+        100, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        1, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        42, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        63725, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        50, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        "Rank 3", // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712190, // 169 unused
+        "Your mana regeneration from spirit is increased by $63725s1% for $63725d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    .{
+        34754, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        327680, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        10, // 38 BaseLevel
+        10, // 39 SpellLevel
+        31, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        6, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        15, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        110, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0]
+        4, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712188, // 169 unused
+        "Your mana regeneration from spirit is increased by $34754s1% for $34754d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    .{
+        63724, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        327680, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        10, // 38 BaseLevel
+        10, // 39 SpellLevel
+        31, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        6, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        31, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        110, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0]
+        4, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712188, // 169 unused
+        "Your mana regeneration from spirit is increased by $63724s1% for $63724d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    .{
+        63725, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        327680, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        10, // 38 BaseLevel
+        10, // 39 SpellLevel
+        31, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        6, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        49, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        110, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        6144, // 122 EffectSpellClassMask[0]
+        4, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2169, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Holy Concentration", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712188, // 169 unused
+        "Your mana regeneration from spirit is increased by $63725s1% for $63725d after you critically heal with Flash Heal, Greater Heal, Binding Heal or Prayer of Mending.", // 170 Description[0]
+    },
+
+    // ---------------------------------------------------------------------------
+    // Prayer of Mending heal (33110) - Holy Concentration proc family flag
+    // ---------------------------------------------------------------------------
+    // Fields 0-211 are reproduced because SpellFamilyFlags[2] is field 211.
+    .{
+        33110, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        134479872, // 4 Attributes
+        1024, // 5 AttributesEx
+        4, // 6 AttributesEx2
+        1073741824, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        767, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        1, // 38 BaseLevel
+        1, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        13, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        10, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        0, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        1714, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        2219, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Prayer of Mending", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712188, // 169 unused
+        "Places a spell on the target that heals them the next time they take damage.  When the heal occurs, Prayer of Mending jumps to a party or raid member within $41635a1 yards. Jumps up to $48113n times and lasts $48111d after each jump. This spell can only be placed on one target at a time.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        0, // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        16712188, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        6, // 208 SpellFamilyName
+        0, // 209 SpellFamilyFlags[0]
+        32, // 210 SpellFamilyFlags[1]
+        4096, // 211 SpellFamilyFlags[2] (0x1000 = Holy Concentration proc hook)
+    },
+
+    // ---------------------------------------------------------------------------
+    // Holy Ward (91130) - Holy talent (replaces Guardian Spirit)
+    // ---------------------------------------------------------------------------
+    //
+    // Granted by Talent.dbc row 1911 (the stock Guardian Spirit slot); the
+    // Guardian Spirit spell (47788) and its script are left in place, this row
+    // only stops the tree from granting it.
     // Instant, 30 s cooldown, no global cooldown (StartRecoveryCategory 0 and
     // StartRecoveryTime 0, i.e. not the standard 133 category). Usable during a
     // cast via SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING, but PreventionType is
@@ -7178,8 +9925,10 @@
     // AuraEffect::HandleModMechanicImmunity to apply the full loss-of-control /
     // movement-impairment mask plus silence immunity, and the
     // SPELL_ATTR1_IMMUNITY_PURGES_EFFECT attribute removes existing CC on use.
-    // The aura lasts 0.5 s and copies SpellVisual 7977 (Aegis of Dalaran, the
-    // Sindragosa's Flawless Fang on-use) for its animation.
+    // Spell::EffectInterruptCast also skips interrupting a unit that has this
+    // aura, so the warded target's casts cannot be interrupted. The aura lasts
+    // 0.5 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
+    // Flawless Fang on-use) for its animation.
     .{
         91130, // 0 Id
         0, // 1 Category
@@ -7314,7 +10063,7 @@
         0, // 130 EffectSpellClassMask[8]
         7977, // 131 SpellVisual[0] (Aegis of Dalaran)
         0, // 132 SpellVisual[1]
-        242, // 133 SpellIconID (placeholder: Flash Heal)
+        4405, // 133 SpellIconID - SpellIcon 4405 (ability_priest_soulwarding)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Holy Ward", // 136 SpellName[0]
@@ -7351,7 +10100,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Grants immunity to crowd control and silence effects for $d.", // 170 Description[0]
+        "Provides immunity to loss of control effects and spell interrupts for a brief period. Usable while casting.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -7368,7 +10117,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "Immune to crowd control and silence effects.", // 187 ToolTip[0]
+        "Immune to loss of control effects and spell interrupts.", // 187 ToolTip[0]
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]

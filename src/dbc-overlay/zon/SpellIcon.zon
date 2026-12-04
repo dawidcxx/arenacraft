@@ -15,4 +15,8 @@
     // Archangel (spell 91010), the Cataclysm/MoP icon for 81700. The BLP is
     // shipped in resources/Interface/Icons.
     .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
+    // Holy Ward (spell 91130). Legion's Holy Ward (213610) uses the Soul
+    // Warding icon; the BLP is extracted from the Legion client and shipped in
+    // resources/Interface/Icons.
+    .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
 }

@@ -43,6 +43,7 @@
 #include "OutdoorPvPMgr.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PriestTalents.hpp"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
@@ -3811,6 +3812,10 @@ void Spell::EffectInterruptCast(SpellEffIndex effIndex)
     return;
 
   if (!unitTarget || !unitTarget->IsAlive())
+    return;
+
+  // Holy Ward (Priest talent): a warded target's casts cannot be interrupted.
+  if (unitTarget->HasAura(arenacraft::priest::HolyWardSpellId))
     return;
 
   /// @todo: not all spells that used this effect apply cooldown at school spells

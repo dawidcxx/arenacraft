@@ -15372,10 +15372,10 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
     }
   }
 
-  // Arenacraft PTR Holy Mastery: the priest's own Fear spells last 2 sec less.
+  // Arenacraft PTR Holy Affinity: the priest's own Fear spells last 2 sec less.
   // Applied after diminishing returns and the percentage modifiers above.
   if (!positive && (spellProto->GetSpellMechanicMaskByEffectMask(effectMask) & (1 << MECHANIC_FEAR)))
-    duration -= arenacraft::priest::holyMasteryFearReductionMs(this);
+    duration -= arenacraft::priest::holyAffinityFearReductionMs(this);
 
   return std::max(duration, 0);
 }
