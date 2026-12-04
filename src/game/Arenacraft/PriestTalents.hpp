@@ -19,8 +19,8 @@ inline constexpr uint32_t LeapOfFaithSpellId = 91003;
 inline constexpr uint32_t ArchangelsPrayerSpellId = 91110;
 // Stock custom Archangel buff, now 12 sec and handed out by the talent.
 inline constexpr uint32_t ArchangelSpellId = 91010;
-// Surge of Light is split into two independent procs on the PTR: an offensive
-// critical grants the instant/free Flash Heal, a healing critical grants the
+// Surge of Light is split into two independent procs on the PTR: a Smite
+// critical grants the instant/free Flash Heal, a Flash Heal critical grants the
 // instant/free Smite. These are the two replacement buffs.
 inline constexpr uint32_t SurgeOfLightFlashHealBuffId = 91120;
 inline constexpr uint32_t SurgeOfLightSmiteBuffId     = 91121;
@@ -33,6 +33,11 @@ inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 // Player Greater Heal / Flash Heal / Binding Heal ranks.
 [[nodiscard]] bool isEmpoweredHealingHeal(uint32_t spellId);
 [[nodiscard]] bool isEmpoweredHealingHeal(SpellInfo const* spellInfo);
+
+// Player Flash Heal / Smite ranks. Surge of Light only reacts to these two
+// spells; other criticals (Holy Nova, Greater Heal, ...) must not proc it.
+[[nodiscard]] bool isFlashHeal(uint32_t spellId);
+[[nodiscard]] bool isSmite(uint32_t spellId);
 
 // PTR Holy Mastery: how much shorter this caster's Fear spells should last.
 // Reads the marker amount from the rank spell (2 sec), 0 when not talented.
@@ -51,9 +56,11 @@ inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 // the dev realm so production keeps the stock 33151 behavior.
 [[nodiscard]] bool isSurgeOfLightTalent(uint32_t spellId);
 
-// Buff granted by a Surge of Light critical: healing criticals (positive
-// spells) grant the Smite buff, everything else grants the Flash Heal buff.
-[[nodiscard]] uint32_t surgeOfLightBuff(bool healingSpell);
+// Buff granted by a Surge of Light critical: Flash Heal criticals grant the
+// Smite buff, Smite criticals grant the Flash Heal buff. Returns 0 for any
+// other spell so unrelated criticals do not proc the talent.
+[[nodiscard]] uint32_t surgeOfLightBuff(uint32_t procSpellId);
+[[nodiscard]] uint32_t surgeOfLightBuff(SpellInfo const* procSpell);
 
 // PTR Surge of Light: charge cap for one of the two buffs, given the aura's
 // current charges. Returns 0 for unrelated spells (callers keep the DBC value).

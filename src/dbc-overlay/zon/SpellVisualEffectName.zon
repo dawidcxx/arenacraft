@@ -59,13 +59,14 @@
         0.01, // 5 MinAllowedScale
         120.0, // 6 MaxAllowedScale
     },
-    // Legion Smoke Bomb: the hostile cloud plus the optional thrown-bomb ring.
+    // Legion Smoke Bomb: the hostile cloud and the friendly/hostile range rings.
     // The friendly cloud is effect 6360 above. 17000 is the hostile cloud in the
-    // PersistentAreaKit chain; 17001/17002 are the projectile models, retained
-    // for a future thrown variant but currently unused - the bomb spawns at the
-    // caster's feet. The highest stock id in those tables is 16679, so the block
-    // starts at the next major boundary, 17000. The `.mdx` spelling is the
-    // client's legacy path; it resolves to the `.m2` shipped in patch-R.
+    // PersistentAreaKit chain; 17001/17002 are the flat
+    // range-ring models used as the kit's BaseEffect (D&D's kit uses BaseEffect
+    // for its area model and WorldEffect for its runes the same way). The highest
+    // stock id in those tables is 16679, so the block starts at the next major
+    // boundary, 17000. The `.mdx` spelling is the client's legacy path; it
+    // resolves to the `.m2` shipped in patch-R.
     //
     // Query the next free block with:
     //   resources-tool dbc-dump SpellVisualEffectName --overlay --max-id
@@ -83,19 +84,19 @@
     },
     .{
         17001, // 0 Id
-        "Smoke Bomb Projectile (unused)", // 1 Name
+        "Smoke Bomb Range Ring", // 1 Name
         "Spells\\Rogue_Smokebomb_Project.mdx", // 2 FileName
         1.0, // 3 AreaEffectSize
-        0.15, // 4 Scale (native quad is ~31 units; 0.15 ~= 4.7 yd)
+        0.36, // 4 Scale (44-unit quad * 0.36 ~= 8 yd radius; matches SpellRadius 14)
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },
     .{
         17002, // 0 Id
-        "Smoke Bomb Projectile (Hostile, unused)", // 1 Name
+        "Smoke Bomb Range Ring (Hostile)", // 1 Name
         "Spells\\Rogue_Smokebomb_Project_Hostile.mdx", // 2 FileName
         1.0, // 3 AreaEffectSize
-        0.15, // 4 Scale (native quad is ~31 units; 0.15 ~= 4.7 yd)
+        0.36, // 4 Scale (44-unit quad * 0.36 ~= 8 yd radius; matches SpellRadius 14)
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },

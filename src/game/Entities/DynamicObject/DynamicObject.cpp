@@ -199,15 +199,26 @@ void DynamicObject::Remove()
 
 uint32 DynamicObject::GetUInt32ValueForUpdate(uint16 index, Player const* target) const
 {
-  // Arenacraft: a Smoke Bomb cloud looks different to enemies. The server keeps
-  // the real spell id (91000) for the aura/targeting rule; only the update block
-  // sent to hostile viewers substitutes the visual-only spell. That makes the
-  // client render SpellVisual 17000 for them without needing two dynobjs.
-  if (index == DYNAMICOBJECT_SPELLID && target && GetSpellId() == arenacraft::smokeBomb::DebuffSpellId)
+  // Arenacraft: Smoke Bomb visuals differ per viewer. The server keeps the real
+  // spell id (91000 for the cloud, 91011 for the range ring) for aura/targeting;
+  // only the update block sent to hostile viewers substitutes the hostile
+  // visual-only spell. That makes the client render the hostile model/ring
+  // without needing two clouds or two auras.
+  if (index == DYNAMICOBJECT_SPELLID && target)
   {
-    Unit* caster = GetCaster();
-    if (caster && target->IsHostileTo(caster))
-      return arenacraft::smokeBomb::HostileVisualSpellId;
+    uint32 hostileId = 0;
+    if (uint32 spellId = GetSpellId();
+        spellId == arenacraft::smokeBomb::DebuffSpellId)
+      hostileId = arenacraft::smokeBomb::HostileVisualSpellId;
+    else if (spellId == arenacraft::smokeBomb::RingSpellId)
+      hostileId = arenacraft::smokeBomb::HostileRingSpellId;
+
+    if (hostileId)
+    {
+      Unit* caster = GetCaster();
+      if (caster && target->IsHostileTo(caster))
+        return hostileId;
+    }
   }
 
   return Object::GetUInt32ValueForUpdate(index, target);

@@ -9353,15 +9353,16 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
     {
       // Arenacraft PTR: Surge of Light is split into two independent procs.
       // The talent keeps its crit-only proc from `spell_proc_event` -33150,
-      // but the triggered buff depends on what critically hit: offensive
-      // spells grant the instant/free Flash Heal, healing spells the Smite.
+      // but only Flash Heal and Smite criticals are valid: Flash Heal grants
+      // the instant/free Smite, Smite grants the instant/free Flash Heal, and
+      // any other critical (e.g. Holy Nova) does not proc at all.
       if (arenacraft::priest::isSurgeOfLightTalent(auraSpellInfo->Id))
       {
-        if (!procSpell)
+        trigger_spell_id = arenacraft::priest::surgeOfLightBuff(procSpell);
+        if (!trigger_spell_id)
           return false;
 
-        trigger_spell_id = arenacraft::priest::surgeOfLightBuff(procSpell->IsPositive());
-        target           = this;
+        target = this;
         break;
       }
       // Blessed Recovery

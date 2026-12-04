@@ -540,6 +540,290 @@
         0, // 205 StartRecoveryCategory
         0, // 206 StartRecoveryTime
     },
+    // Smoke Bomb range indicator (visual-only spell). The core creates a
+    // second DynamicObject with this spell id for the friendly ring; the
+    // client renders SpellVisual 17003, which is just the flat ring.
+    .{
+        91011, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        2214854672, // 4 Attributes (IS_ABILITY | DO_NOT_SHEATH | AURA_IS_DEBUFF | NO_AURA_CANCEL)
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets (self-cast; no explicit target required)
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex (instant)
+        60000, // 29 RecoveryTime (60 s cooldown)
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance (always procs)
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        4, // 46 RangeIndex (unused for self-cast; stock value)
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass (no weapon requirement)
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        27, // 71 Effect[0] (PERSISTENT_AREA_AURA at the caster's feet)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0] (aura amount unused)
+        -1, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        18, // 86 EffectImplicitTargetA[0] (TARGET_DEST_CASTER)
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        14, // 92 EffectRadiusIndex[0] (SpellRadius 14 = 8 yd)
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - the marker the core reads)
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        17003, // 131 SpellVisual[0] (friendly range ring)
+        17003, // 132 SpellVisual[1] (friendly range ring)
+        4401, // 133 SpellIconID (SpellIcon 4401)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Smoke Bomb Range", // 136 SpellName[0]
+    },
+    // Smoke Bomb range indicator (visual-only spell). The core creates a
+    // second DynamicObject with this spell id for the hostile ring; the
+    // client renders SpellVisual 17004, which is just the flat ring.
+    .{
+        91012, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        2214854672, // 4 Attributes (IS_ABILITY | DO_NOT_SHEATH | AURA_IS_DEBUFF | NO_AURA_CANCEL)
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets (self-cast; no explicit target required)
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex (instant)
+        60000, // 29 RecoveryTime (60 s cooldown)
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance (always procs)
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        4, // 46 RangeIndex (unused for self-cast; stock value)
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass (no weapon requirement)
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        27, // 71 Effect[0] (PERSISTENT_AREA_AURA at the caster's feet)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -1, // 80 EffectBasePoints[0] (aura amount unused)
+        -1, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        18, // 86 EffectImplicitTargetA[0] (TARGET_DEST_CASTER)
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        14, // 92 EffectRadiusIndex[0] (SpellRadius 14 = 8 yd)
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - the marker the core reads)
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        17004, // 131 SpellVisual[0] (hostile range ring)
+        17004, // 132 SpellVisual[1] (hostile range ring)
+        4401, // 133 SpellIconID (SpellIcon 4401)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Smoke Bomb Range (Hostile)", // 136 SpellName[0]
+    },
     // Stampeding Roar (91002) - backport of MoP 106898 for the dev realm.
     // Bear/dire-bear only (Stances 144), 3 min cooldown, 8 sec, 10 yd, free.
     // The area aura is a plain +30% speed buff (APPLY_AREA_AURA_RAID, so it
@@ -5159,7 +5443,8 @@
     // Surge of Light rank 1 (33150). The talent keeps its crit-only proc
     // (spell_proc_event -33150, procEx = crit) but no longer triggers 33151
     // directly: Unit::HandleProcTriggerSpell picks one of the two buffs below
-    // from the crit's spell - offensive -> Flash Heal, healing -> Smite.
+    // from the crit's spell - Flash Heal -> Smite, Smite -> Flash Heal. Other
+    // criticals (Holy Nova, Greater Heal, ...) do not proc.
     // ProcChance is doubled to 50% (stock 25); the description's $h follows it.
     .{
         33150, // 0 Id
@@ -5511,7 +5796,7 @@
         "Your offensive spell criticals have a $h% chance to cause your next Flash Heal to be instant cast and cost no mana, and your healing spell criticals have a $h% chance to cause your next Smite to be instant cast and cost no mana. Each effect lasts $91120d and stacks up to 2.", // 170 Description[0] - new split-proc description
     },
 
-    // Surge of Light: Flash Heal proc (91120). Granted by offensive criticals
+    // Surge of Light: Flash Heal buff (91120). Granted by Smite criticals
     // through Unit::HandleProcTriggerSpell. A fresh proc has one charge; every
     // further proc while active adds one up to two (Aura::CalcMaxCharges), so
     // up to two Flash Heals can be banked. Unlike stock 33151, they can crit.
@@ -5649,7 +5934,7 @@
         0, // 130 EffectSpellClassMask[8]
         12989, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        2176, // 133 SpellIconID - Surge of Light icon
+        242, // 133 SpellIconID - Flash Heal icon
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Surge of Light", // 136 SpellName[0]
@@ -5750,9 +6035,9 @@
         0, // 231 EffectBonusMultiplier[2]
     },
 
-    // Surge of Light: Smite proc (91121). Granted by healing criticals; a fresh
-    // proc has one charge, further procs add one up to two, and unlike stock
-    // 33151 the Smite can still critically hit.
+    // Surge of Light: Smite buff (91121). Granted by Flash Heal criticals; a
+    // fresh proc has one charge, further procs add one up to two, and unlike
+    // stock 33151 the Smite can still critically hit.
     .{
         91121, // 0 Id
         0, // 1 Category
@@ -5887,7 +6172,7 @@
         0, // 130 EffectSpellClassMask[8]
         12989, // 131 SpellVisual[0]
         0, // 132 SpellVisual[1]
-        2176, // 133 SpellIconID - Surge of Light icon
+        237, // 133 SpellIconID - Smite icon
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
         "Surge of Light", // 136 SpellName[0]

@@ -13,7 +13,8 @@
 // like Flare, so the cloud model goes in PersistentAreaKit and the client draws
 // it at the DynamicObject. StateKit stays empty - that slot renders the model on
 // every unit carrying the aura, which is what made the old version follow the
-// rogue. There is no missile: the bomb spawns at the caster's feet.
+// rogue. There is no missile: the bomb spawns at the caster's feet. The range
+// ring is the persistent kit's BaseEffect; the smoke cloud is its WorldEffect.
 .{
     .{
         6360, // 0 Id
@@ -154,5 +155,64 @@
         0, // 23 InstantAreaKit
         0, // 24 ImpactAreaKit
         17000, // 25 PersistentAreaKit -> SpellVisualKit 17000 (hostile ground cloud)
+    },
+    // Smoke Bomb range indicator. These are the visuals for the separate
+    // visual-only DynamicObjects (spells 91011/91012); only PersistentAreaKit
+    // matters, and the kit itself carries the flat ring model.
+    .{
+        17003, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        0, // 4 StateKit
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
+        0, // 24 ImpactAreaKit
+        17003, // 25 PersistentAreaKit -> SpellVisualKit 17003 (friendly range ring)
+    },
+    .{
+        17004, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        0, // 4 StateKit
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
+        0, // 24 ImpactAreaKit
+        17004, // 25 PersistentAreaKit -> SpellVisualKit 17004 (hostile range ring)
     },
 }

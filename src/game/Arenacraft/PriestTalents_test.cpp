@@ -34,16 +34,39 @@ TEST_CASE("priest empowered healing heal ranks")
   CHECK_FALSE(isEmpoweredHealingHeal(91010)); // Archangel
 }
 
-TEST_CASE("priest surge of light split buffs")
+TEST_CASE("priest surge of light proc spells")
 {
+  using arenacraft::priest::isFlashHeal;
+  using arenacraft::priest::isSmite;
   using arenacraft::priest::surgeOfLightBuff;
   using arenacraft::priest::SurgeOfLightFlashHealBuffId;
   using arenacraft::priest::SurgeOfLightSmiteBuffId;
 
-  // Offensive (non-positive) crits grant the Flash Heal buff; healing
-  // (positive) crits grant the Smite buff.
-  CHECK(surgeOfLightBuff(false) == SurgeOfLightFlashHealBuffId);
-  CHECK(surgeOfLightBuff(true) == SurgeOfLightSmiteBuffId);
+  for (uint32_t spellId : {2061u, 9472u, 9473u, 9474u, 10915u, 10916u, 10917u, 25233u, 25235u, 48070u, 48071u})
+  {
+    CHECK(isFlashHeal(spellId));
+    CHECK_FALSE(isSmite(spellId));
+    CHECK(surgeOfLightBuff(spellId) == SurgeOfLightSmiteBuffId);
+  }
+
+  for (uint32_t spellId : {585u, 591u, 598u, 984u, 1004u, 6060u, 10933u, 10934u, 25363u, 25364u, 48122u, 48123u})
+  {
+    CHECK(isSmite(spellId));
+    CHECK_FALSE(isFlashHeal(spellId));
+    CHECK(surgeOfLightBuff(spellId) == SurgeOfLightFlashHealBuffId);
+  }
+
+  // Only Flash Heal and Smite proc Surge of Light. Greater Heal shares Flash
+  // Heal's 0x800 family flag and Holy Nova is both damage and healing, neither
+  // may grant a buff.
+  CHECK_FALSE(isFlashHeal(48062)); // Greater Heal
+  CHECK_FALSE(isSmite(48062));     // Greater Heal
+  CHECK_FALSE(isFlashHeal(15237)); // Holy Nova
+  CHECK_FALSE(isSmite(15237));     // Holy Nova
+  CHECK(surgeOfLightBuff(48062) == 0);
+  CHECK(surgeOfLightBuff(15237) == 0);
+  CHECK(surgeOfLightBuff(0u) == 0);
+  CHECK(surgeOfLightBuff(nullptr) == 0);
   CHECK(SurgeOfLightFlashHealBuffId != SurgeOfLightSmiteBuffId);
 }
 
@@ -51,8 +74,8 @@ TEST_CASE("priest surge of light charge cap")
 {
   using arenacraft::priest::SurgeOfLightFlashHealBuffId;
   using arenacraft::priest::SurgeOfLightMaxCharges;
-  using arenacraft::priest::SurgeOfLightSmiteBuffId;
   using arenacraft::priest::surgeOfLightMaxCharges;
+  using arenacraft::priest::SurgeOfLightSmiteBuffId;
 
   // Fresh aura (0 charges) starts with 1; every proc while active adds one,
   // capped at two.

@@ -54,6 +54,16 @@ constexpr uint32_t EmpoweredHealingHealSpells[] = {
 
 constexpr uint32_t EmpoweredHealingRankSpells[] = {33158, 33159, 33160, 33161, 33162};
 
+// Player-castable ranks. Surge of Light reacts only to these two spells, so
+// the lists stay explicit: the 0x800 family flag also covers Greater Heal.
+constexpr uint32_t FlashHealSpells[] = {
+    2061, 9472, 9473, 9474, 10915, 10916, 10917, 25233, 25235, 48070, 48071,
+};
+
+constexpr uint32_t SmiteSpells[] = {
+    585, 591, 598, 984, 1004, 6060, 10933, 10934, 25363, 25364, 48122, 48123,
+};
+
 // Surge of Light rank 1/2 (Talent.dbc); the proc conditions live in
 // `spell_proc_event` row -33150 (crit only).
 constexpr uint32_t SurgeOfLightTalentSpells[] = {33150, 33154};
@@ -86,6 +96,10 @@ bool isEmpoweredHealingHeal(SpellInfo const* spellInfo)
          ((spellInfo->SpellFamilyFlags[0] & 0x1000) || (spellInfo->SpellFamilyFlags[0] & 0x800) ||
           (spellInfo->SpellFamilyFlags[1] & 0x4));
 }
+
+bool isFlashHeal(uint32_t spellId) { return contains(FlashHealSpells, spellId); }
+
+bool isSmite(uint32_t spellId) { return contains(SmiteSpells, spellId); }
 
 int32_t holyMasteryFearReductionMs(Unit const* caster)
 {
@@ -133,10 +147,18 @@ int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spell
 
 bool isSurgeOfLightTalent(uint32_t spellId) { return isDevRealm() && contains(SurgeOfLightTalentSpells, spellId); }
 
-uint32_t surgeOfLightBuff(bool healingSpell)
+uint32_t surgeOfLightBuff(uint32_t procSpellId)
 {
-  return healingSpell ? SurgeOfLightSmiteBuffId : SurgeOfLightFlashHealBuffId;
+  if (isFlashHeal(procSpellId))
+    return SurgeOfLightSmiteBuffId;
+
+  if (isSmite(procSpellId))
+    return SurgeOfLightFlashHealBuffId;
+
+  return 0;
 }
+
+uint32_t surgeOfLightBuff(SpellInfo const* procSpell) { return procSpell ? surgeOfLightBuff(procSpell->Id) : 0; }
 
 uint32_t surgeOfLightMaxCharges(uint32_t spellId, uint8_t currentCharges)
 {

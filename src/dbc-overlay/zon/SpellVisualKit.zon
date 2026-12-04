@@ -19,10 +19,11 @@
 //  37: Flags
 //
 // Effect slots hold SpellVisualEffectName ids. For a ground-anchored spell the
-// model belongs in WorldEffect: that is the slot Flare's PersistentAreaKit
-// (kit 6489 -> effect 3021) uses for Flare_State_Base. BaseEffect is the
-// unit-bound slot (Ice Block, Divine Shield, ...) and must stay empty here so
-// the cloud does not follow the caster.
+// main model belongs in WorldEffect: that is the slot Flare's PersistentAreaKit
+// (kit 6489 -> effect 3021) uses for Flare_State_Base. BaseEffect is the model
+// rendered at the area's base. Smoke Bomb's cloud kit uses WorldEffect only; the
+// range ring is its own visual-only DynamicObject (kits 17003/17004) so it gets
+// the full 5 sec lifetime independently of the cloud particles.
 .{
     .{
         6360, // 0 Id
@@ -30,7 +31,7 @@
         -1, // 2 AnimID
         0, // 3 HeadEffect
         0, // 4 ChestEffect
-        0, // 5 BaseEffect (empty: the cloud is ground-anchored)
+        0, // 5 BaseEffect (the separate range-ring dynobj draws it)
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
         0, // 8 BreathEffect
@@ -225,7 +226,7 @@
         -1, // 2 AnimID
         0, // 3 HeadEffect
         0, // 4 ChestEffect
-        0, // 5 BaseEffect (empty: the cloud is ground-anchored)
+        0, // 5 BaseEffect (the separate range-ring dynobj draws it)
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
         0, // 8 BreathEffect
@@ -242,5 +243,56 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0] (cleared; scale lives in SpellVisualEffectName)
+    },
+    // Smoke Bomb range indicator. This kit is used by the separate visual-only
+    // DynamicObject (spell 91011/91012), so the flat ring is the world model and
+    // stays for the full 5 sec. It has no cloud; the cloud lives on 91000.
+    .{
+        17003, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        17001, // 14 WorldEffect -> SpellVisualEffectName 17001 (friendly range ring)
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+        0.0, // 21 CharParamZero[0]
+    },
+    .{
+        17004, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        17002, // 14 WorldEffect -> SpellVisualEffectName 17002 (hostile range ring)
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+        0.0, // 21 CharParamZero[0]
     },
 }

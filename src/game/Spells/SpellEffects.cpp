@@ -24,6 +24,7 @@
 #include "Common.h"
 #include "Creature.h"
 #include "DynamicObject.h"
+#include "SmokeBomb.hpp"
 #include "Formulas.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
@@ -1900,6 +1901,26 @@ void Spell::EffectPersistentAA(SpellEffIndex effIndex)
       m_spellAura = aura;
       m_spellAura->SetTriggeredByAuraSpellInfo(m_triggeredByAuraSpell.spellInfo);
       m_spellAura->_RegisterForTargets();
+
+      // Arenacraft: Smoke Bomb also gets a persistent visual-only ring dynobj so
+      // the 8 yd radius stays visible for the cloud's whole lifetime. It has no
+      // aura; the duration is what removes it. Lift it slightly so uneven ground
+      // does not clip through the flat ring model.
+      if (m_spellInfo->Id == arenacraft::smokeBomb::DebuffSpellId)
+      {
+        Position ringPos = *destTarget;
+        ringPos.m_positionZ += 0.2f;
+
+        DynamicObject* ring = new DynamicObject(false);
+        if (ring->CreateDynamicObject(caster->GetMap()->GenerateLowGuid<HighGuid::DynamicObject>(), caster,
+                                      arenacraft::smokeBomb::RingSpellId, ringPos, radius,
+                                      DYNAMIC_OBJECT_AREA_SPELL))
+        {
+          ring->SetDuration(m_spellAura->GetDuration());
+        }
+        else
+          delete ring;
+      }
     }
     else
       return;

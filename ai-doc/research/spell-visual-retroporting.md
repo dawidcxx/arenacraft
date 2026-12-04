@@ -380,14 +380,20 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
 9. **Legion Smoke Bomb is particle-only; scale it in the DBC, not the M2.** Its
    M2 has no vertices (empty 48-byte skin); the cloud is nine emitters, the
    largest throwing particles 33.3 units/s for 1.8 s (~60 units). Native
-   bounding radius is ~95, and the thrown bomb ring is a 44-unit quad. Both are
-   meant to be shrunk by `SpellVisualEffectName.Scale`: Flare's ground state
-   uses 1.5x on a ~10-unit model. Smoke Bomb now ships native with `Scale=0.15`
-   (~14 radius, ~9-unit particle throw); the projectile effects (17001/17002,
-   currently unused because the cloud spawns at the caster) use 0.15 too. Keep
-   the models native and tune that field — do not bake scale into the M2. The
-   earlier "DBC scale does not work" conclusion was a stale `patch-D` during
-   the test plus an unscaled 44-unit projectile quad; that quad, not the cloud,
+   bounding radius is ~95, and the ground range ring
+   (`Rogue_Smokebomb_Project.m2`) is a flat 44-unit quad with
+   `WhiteRingNoise128.blp`. Both are meant to be shrunk by
+   `SpellVisualEffectName.Scale`: Flare's ground state uses 1.5x on a ~10-unit
+   model. Smoke Bomb now ships native with `Scale=0.15` (~14 radius, ~9-unit
+   particle throw). The ring is not a missile (`HasMissile` stays 0): it gets
+   its own visual-only DynamicObject (spells 91011/91012, `SpellVisual`
+   17003/17004, kits 17003/17004, `WorldEffect=17001/17002` at `Scale=0.36`
+   ~= 8 yd radius). `Spell::EffectPersistentAA` creates that ring dynobj at the
+   same position and for the same duration as the cloud, with no aura, so the
+   client keeps the ring for the whole 5 sec; the cloud kit itself has no ring.
+   Keep the models native and tune those fields — do not bake scale into the
+   M2. The earlier "DBC scale does not work" conclusion was a stale `patch-D`
+   during the test plus an unscaled 44-unit quad; that quad, not the cloud,
    was what covered the screen.
 
 10. **WotLK has no hostile/friendly `SpellVisual` slot.** `SpellVisual[1]` is not
@@ -399,8 +405,9 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    cloud, the core substitutes `DYNAMICOBJECT_SPELLID` per viewer in
    `DynamicObject::GetUInt32ValueForUpdate`: hostile players receive visual-only
    spell 91001 (hostile `SpellVisual` 17000), while the server's aura and
-   targeting logic keep the real spell 91000. This is a per-recipient update-block
-   value, not a second DynamicObject.
+   targeting logic keep the real spell 91000. The range-ring dynobj uses the
+   same override (91011 -> 91012). This is a per-recipient update-block value,
+   not duplicate cloud/aura objects.
 
 11. **Back-attached models need `SpellVisualKitModelAttach` (Archangel).** MoP
    81700's visual 17270 keeps `priest_archangel_impact_01.mdx` (500 vertices /

@@ -21,6 +21,11 @@ inline constexpr uint32_t DebuffSpellId = 91000;
 // viewers (see DynamicObject::GetUInt32ValueForUpdate). It points at the hostile
 // SpellVisual 17000. The server's aura logic always uses DebuffSpellId.
 inline constexpr uint32_t HostileVisualSpellId = 91001;
+// Visual-only spells for the persistent range-indicator DynamicObject. The core
+// creates a second dynobj (no aura) at the same position/duration as the cloud;
+// 91011 draws the friendly ring, 91012 the hostile one.
+inline constexpr uint32_t RingSpellId         = 91011;
+inline constexpr uint32_t HostileRingSpellId  = 91012;
 
 // Units interact only when they share a cloud (two empty ids mean both are
 // outside). `cloudOf` in the implementation supplies the ids.

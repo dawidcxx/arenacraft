@@ -74,14 +74,15 @@ the heal hit path in `Spell::DoAllEffectOnTarget`.
 The same file splits Surge of Light. Rows `33150`/`33154` keep their stock
 crit-only proc (`spell_proc_event` row `-33150`, `procEx` = crit) but double
 `ProcChance` to 50/100 (was 25/50) and get a new two-sided description. Two
-replacement buffs are added: `91120` (offensive criticals -> next Flash Heal
-instant and free) and `91121` (healing criticals -> next Smite instant and
-free). Both are `SPELL_AURA_ADD_PCT_MODIFIER` cost + cast-time buffs that bank
-one charge per proc, up to two
-(`Aura::CalcMaxCharges` + `arenacraft::priest::surgeOfLightMaxCharges`); neither
-carries the stock `33151` no-crit modifier. `Unit::HandleProcTriggerSpell`
-chooses the buff from the crit's spell (positivity); stock `33151` is no longer
-triggered on the PTR.
+replacement buffs are added: `91120` (Flash Heal criticals -> next Smite
+instant and free, using the stock Smite icon) and `91121` (Smite criticals ->
+next Flash Heal instant and free, using the stock Flash Heal icon). Both are
+`SPELL_AURA_ADD_PCT_MODIFIER` cost + cast-time buffs that bank one charge per
+proc, up to two (`Aura::CalcMaxCharges` +
+`arenacraft::priest::surgeOfLightMaxCharges`); neither carries the stock `33151`
+no-crit modifier. `Unit::HandleProcTriggerSpell` only accepts those two proc
+spells, so Holy Nova and other criticals grant nothing; stock `33151` is no
+longer triggered on the PTR.
 
 DBC fields are positional, so cell `N` maps to field `N`. Cell types are
 inferred from the literal:
