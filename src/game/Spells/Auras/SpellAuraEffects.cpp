@@ -4295,6 +4295,21 @@ void AuraEffect::HandleModMechanicImmunity(AuraApplication const* aurApp, uint8 
     // Actually we should apply immunities here, too, but the aura has only 100 ms duration, so there is practically no
     // point
     break;
+  case 91130: // Holy Ward (GM-only test spell)
+    mechanic = IMMUNE_TO_MOVEMENT_IMPAIRMENT_AND_LOSS_CONTROL_MASK | (1u << MECHANIC_SILENCE);
+    for (uint32 m = MECHANIC_CHARM; m < MAX_MECHANIC; ++m)
+      if (mechanic & (1u << m))
+        target->ApplySpellImmune(GetId(), IMMUNITY_MECHANIC, m, apply);
+    // Silence spells can be plain SPELL_AURA_MOD_SILENCE auras without a
+    // mechanic, so block those states as well and strip any that are active.
+    target->ApplySpellImmune(GetId(), IMMUNITY_STATE, SPELL_AURA_MOD_SILENCE, apply);
+    target->ApplySpellImmune(GetId(), IMMUNITY_STATE, SPELL_AURA_MOD_PACIFY_SILENCE, apply);
+    if (apply)
+    {
+      target->RemoveAurasByType(SPELL_AURA_MOD_SILENCE);
+      target->RemoveAurasByType(SPELL_AURA_MOD_PACIFY_SILENCE);
+    }
+    break;
   case 54508: // Demonic Empowerment
     mechanic = (1 << MECHANIC_SNARE) | (1 << MECHANIC_ROOT);
     target->RemoveAurasByType(SPELL_AURA_MOD_STUN);

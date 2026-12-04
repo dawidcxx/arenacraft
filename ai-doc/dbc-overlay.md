@@ -52,10 +52,11 @@ fields 81+ keep the base DBC values.
 
 The same file rewrites the five Spiritual Guidance rank spells
 (14901/15028/15029/15030/15031) for the PTR rework: `EffectBasePoints` go
-4/9/14/19/24 -> 1/3/5/7/9 and `Description[0]` (field 170) becomes the
-value-free "Converts a portion of your total spell critical strike chance into
-spell power." (the client already renders the rank and "more powerful than rank
-N"). Because the description is field 170, each row reproduces fields 0-170.
+4/9/14/19/24 -> 1/3/5/7/9 and `Description[0]` (field 170) becomes "Increases
+spell power by $s1 for every 1% of your total spell critical strike chance."
+`$s1` renders as `EffectBasePoints + 1`, so each rank's tooltip states its exact
+rate (2/4/6/8/10 spell power per 1% crit). Because the description is field
+170, each row reproduces fields 0-170.
 The server-side conversion lives in
 `src/game/Arenacraft/SpiritualGuidance.cpp` and is gated on
 `AC_IS_DEV_REALM` (see [server_side_balance](server_side_balance.md)).
@@ -70,6 +71,41 @@ rewrites the seven player Prayer of Healing ranks (`596`, `996`, `10960`,
 and a 1 min cooldown (`RecoveryTime` 60000). Archangel (`91010`) is now 12 sec.
 The server-side behavior lives in `src/game/Arenacraft/PriestTalents.cpp` plus
 the heal hit path in `Spell::DoAllEffectOnTarget`.
+
+It also rewrites the two Healing Prayers ranks (`14911`/`15018`): instead of
+stock `SPELLMOD_COST` (misc 14), effect 0 is `SPELLMOD_CASTING_TIME` (misc 10)
+and effect 1 is `SPELLMOD_COOLDOWN` (misc 11), both at `-11`/`-21` base points
+(10/20%). Both class masks keep only the Prayer of Healing family flag
+(`SpellFamilyFlags[0]` bit 9, `512`) and drop the Prayer of Mending flag
+(`SpellFamilyFlags[1]` bit 5, `32`), so the talent no longer touches Prayer of
+Mending. The description becomes "Reduces the cast time and cooldown of your
+Prayer of Healing by $s1%." Because the description is field 170, each row
+reproduces fields 0-170.
+
+It also rewrites the three Blessed Resilience ranks (`33142`/`33145`/`33146`)
+into a single healing-taken buff. The stock crit-prevention proc (effect 0,
+aura 42 -> `33143`) is removed, and the remaining effect changes from
+`SPELL_AURA_MOD_HEALING_DONE_PERCENT` (136) to `SPELL_AURA_MOD_HEALING_PCT`
+(118), the same aura Quick Recovery (`31244`) uses for "all healing effects on
+you". `EffectBasePoints` go 0/1/2 -> 2/5/9, so the tooltip reads "All healing
+effects on you are increased by 3/6/10%." Because the description is field
+170, each row reproduces fields 0-170.
+
+The file also adds a GM-only test spell, **Holy Ward** (`91130`). It is
+deliberately not in a talent or starting spell list; GMs learn it with
+`.learn 91130`, so it is not part of normal progression. It is instant, has a
+30 sec cooldown, and no global cooldown (`StartRecoveryCategory` 0,
+`StartRecoveryTime` 0; not the standard 133 category). Its 0.5 sec aura
+(`DurationIndex` 327) grants the Medallion-style loss-of-control immunity plus
+silence immunity, removes existing CC on use
+(`SPELL_ATTR1_IMMUNITY_PURGES_EFFECT`), and is usable during a cast
+(`SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING`) while remaining uncastable when
+silenced (`PreventionType` silence). The core special-cases `91130` in
+`AuraEffect::HandleModMechanicImmunity` to apply the full immunity mask; the
+DBC effect itself is a `SPELL_AURA_MECHANIC_IMMUNITY` aura. Its
+`SpellVisual[0]` is `7977` (Aegis of Dalaran, the Sindragosa's Flawless Fang
+on-use animation), and the icon is the Flash Heal icon as a temporary
+placeholder.
 
 The same file splits Surge of Light. Rows `33150`/`33154` keep their stock
 crit-only proc (`spell_proc_event` row `-33150`, `procEx` = crit) but double
