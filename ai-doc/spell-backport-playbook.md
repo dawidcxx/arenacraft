@@ -15,12 +15,12 @@ Run from the repo root. If script dependencies are missing: `(cd scripts && bun 
 
 ```sh
 # Inspect what the repo overrides; works without extracted DBCs.
-bun scripts/dbc_dump Spell --overlay --id 63848 -f 71,80,95
+resources-tool dbc-dump Spell --overlay --id 63848 -f 71,80,95
 # Find a base spell; inspect related fields only.
-bun scripts/dbc_dump Spell --search "Challenging Roar" -f 29,71-73,131,133 --limit 3
-bun scripts/dbc_dump Spell --id 5209 -f 71-73,80-82:i32,116-118,131,133
+resources-tool dbc-dump Spell --search "Challenging Roar" -f 29,71-73,131,133 --limit 3
+resources-tool dbc-dump Spell --id 5209 -f 71-73,80-82:i32,116-118,131,133
 # If you know a mechanic's attribute bit, look for templates by flag.
-bun scripts/dbc_dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73,86-91 --limit 5
+resources-tool dbc-dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73,86-91 --limit 5
 ```
 
 `--overlay` shows authored cells, not the final merged row. A missing cell is
@@ -43,7 +43,7 @@ See [query and field reference](client-spell-porting.md#spelldbc-field-map).
    a spell:
 
    ```sh
-   bun scripts/dbc_dump Spell --id 5209 --new-id 91999 --zon-through 170
+   resources-tool dbc-dump Spell --id 5209 --new-id 91999 --zon-through 170
    ```
 
    `91999` is an example, not a reservation. The generated row is a starting point,

@@ -27,12 +27,12 @@ some client-only fields.
 ### Compact queries
 
 ```sh
-bun scripts/dbc_dump Spell --id 63848 -f 71,80:i32,95,170:str,216:f32
-bun scripts/dbc_dump Spell --overlay --id 91002 -f 29,80,131,133,136 --json
+resources-tool dbc-dump Spell --id 63848 -f 71,80:i32,95,170:str,216:f32
+resources-tool dbc-dump Spell --overlay --id 91002 -f 29,80,131,133,136 --json
 # Reverse lookup: match SkillLineAbility by SpellID (field 2), not its row ID.
-bun scripts/dbc_dump SkillLineAbility -i 2 --id 5209 -f 0,1,3-6
+resources-tool dbc-dump SkillLineAbility -i 2 --id 5209 -f 0,1,3-6
 # Find stock spells with SPELL_ATTR1_EXCLUDE_CASTER (AttributesEx, field 5).
-bun scripts/dbc_dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73,86-91 --limit 5
+resources-tool dbc-dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73,86-91 --limit 5
 ```
 
 Use `--id` (comma-separated for several IDs) or `--search`, and project only
@@ -79,10 +79,10 @@ Challenging Roar (`5209`, visual `748`) supplies cast kit `812` used by
 Stampeding Roar. Inspect only the needed chain:
 
 ```sh
-bun scripts/dbc_dump SpellVisual --id 748 -f 1-4
-bun scripts/dbc_dump SpellVisualKit --id 812 -f 2,15
+resources-tool dbc-dump SpellVisual --id 748 -f 1-4
+resources-tool dbc-dump SpellVisualKit --id 812 -f 2,15
 # If a kit uses a model slot, check the exact effect name/path.
-bun scripts/dbc_dump SpellVisualEffectName --id 1184 -f 1-2:str
+resources-tool dbc-dump SpellVisualEffectName --id 1184 -f 1-2:str
 ```
 
 `SpellVisual` fields `1/2/3/4` are precast/cast/impact/state. `SpellVisualKit`
@@ -99,7 +99,7 @@ effects. Extract just the needed `DBFilesClient` tables from `misc.MPQ` and
 its patches: `SpellMisc` (field `1` joins the spell ID), `SpellEffect_internal`,
 or `SpellIcon`. Icons live in `interface.MPQ`. Use MPQEditor or StormLib with
 the update chain; exact-path extraction can work without a listfile.
-`dbc_dump` reads WDBC only; use a reader for the source format if it differs.
+`resources-tool dbc-dump` reads WDBC only; use a reader for the source format if it differs.
 Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
 
 ## Custom spell models (backported visuals)
@@ -116,7 +116,7 @@ Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
    stage, and the spell references the visual. A back attachment needs a
    `SpellVisualKitModelAttach` row (kit + effect + attachment), not a kit slot
    containing the attachment row ID. E.g. inspect Archangel's attachment with
-   `bun scripts/dbc_dump SpellVisualKitModelAttach --overlay --id 6366 -f 1-3`.
+   `resources-tool dbc-dump SpellVisualKitModelAttach --overlay --id 6366 -f 1-3`.
    For `Spells\Example.mdx` in the DBC, ship `resources/Spells/Example.m2`.
 
 ## Verification and delivery
@@ -126,8 +126,8 @@ Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
 stage=$(mktemp -d)
 cp -R data/dbc "$stage/dbc"   # only if data/dbc is pristine
 ./zig-out/bin/ac dbc-overlay "$stage/dbc"
-bun scripts/dbc_dump Spell --id 63848 --diff "$stage/dbc/Spell.dbc"
-bun scripts/dbc_dump "$stage/dbc/Spell.dbc" --id 91002 -f 29,80:i32,131,136:str
+resources-tool dbc-dump Spell --id 63848 --diff "$stage/dbc/Spell.dbc"
+resources-tool dbc-dump "$stage/dbc/Spell.dbc" --id 91002 -f 29,80:i32,131,136:str
 ```
 
 `--diff` compares one existing ID and prints only changed fields. For a

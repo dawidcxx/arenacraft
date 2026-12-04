@@ -155,7 +155,7 @@ rank spells from `character_talent`.
 Check the patched row before shipping:
 
 ```sh
-bun scripts/dbc_dump /tmp/stage/dbc/Talent.dbc --id 1902 -f 1-12
+resources-tool dbc-dump /tmp/stage/dbc/Talent.dbc --id 1902 -f 1-12
 # 1902  202 8 0 91004 91005 91006 0 0 0 0 0 0
 ```
 

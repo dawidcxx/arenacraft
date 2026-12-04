@@ -118,10 +118,11 @@ patch the code path instead when the rule is ours.
 - Idempotent SQL (REPLACE INTO etc.) may go in `data/sql/custom/` (gitignored).
 - `data/dbc|maps|vmaps[,mmaps]` come from `scripts/extract_assets` — generated,
   never commit or hand-edit.
-- Query DBCs and tracked overlays with `bun scripts/dbc_dump`. Use `--id` or
+- Query DBCs and tracked overlays with `resources-tool dbc-dump` in `nix develop`. Use `--id` or
   `--search` and `-f` to return only relevant rows/fields; add `--overlay` to
   query `.zon` without extracted assets. Don't dump whole tables or write
-  throwaway parsers. See `scripts/README.md#dbc_dump` for examples.
+  throwaway parsers. Use `--cursor` to resume paged results. See
+  `apps/resources-tool/README.md#querying-dbcs` for examples.
 
 ## Where gameplay code goes
 

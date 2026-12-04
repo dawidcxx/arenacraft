@@ -72,7 +72,13 @@
             ];
 
             # header-only unit testing framework
-            shellHook = buildShellHook [ pkgs.doctest ];
+            shellHook = buildShellHook [ pkgs.doctest ] + ''
+              resources-tool() (
+                root=$(${pkgs.git}/bin/git rev-parse --show-toplevel) &&
+                  cd "$root/apps/resources-tool" &&
+                  zig build run-resources-tool -- "$@"
+              )
+            '';
           };
         };
       }

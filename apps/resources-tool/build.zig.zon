@@ -1,0 +1,17 @@
+.{
+    .name = .resources_tool,
+    .version = "0.0.0",
+    .fingerprint = 0x2603f1b5c4a61ad9,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .storm = .{
+            .url = "git+https://github.com/ladislav-zezula/StormLib?ref=v9.40#6bb1882bd00ddbc3729cac5dac0fda81a61e5514",
+            .hash = "N-V-__8AAHuhNwDraKqdamj7wUKCCq5kLHbHDaG2pszmOZ_I",
+        },
+        .casc = .{
+            .url = "git+https://github.com/ladislav-zezula/CascLib?ref=3.0#4971d363e665551ac4142f541e5f2d71f1cda653",
+            .hash = "N-V-__8AADGZwwWQChT3DJHNoW4TxYmLKhIzN5T8PmpQEQT4",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}

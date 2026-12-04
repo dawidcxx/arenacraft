@@ -1,7 +1,5 @@
 /** Minimal reader for WoW 3.3.5 client database (WDBC) files. */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { repoRoot } from "./repo.ts";
+import { readFileSync } from "node:fs";
 
 export interface DbcFile {
   fieldCount: number;
@@ -54,14 +52,4 @@ export function readDbc(path: string): DbcFile {
     records.push(record);
   }
   return { fieldCount, recordSize, records, stringBlock, string };
-}
-
-/**
- * Resolve a DBC argument the way the server resolves AC_DATA_DIR: a bare name
- * (e.g. `Faction`) or nothing at all looks under `<repo>/data/dbc`.
- */
-export function resolveDbcPath(arg: string): string {
-  const candidates = [arg, join(repoRoot, "data", "dbc", arg), join(repoRoot, "data", "dbc", `${arg}.dbc`)];
-  for (const c of candidates) if (existsSync(c)) return c;
-  throw new Error(`cannot find DBC file '${arg}' (try a path or a name under data/dbc)`);
 }
