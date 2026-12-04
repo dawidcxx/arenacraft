@@ -27,6 +27,11 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
     });
+    const images = b.createModule(.{
+        .root_source_file = b.path("src/lib/images.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     const root = b.createModule(.{
         .root_source_file = b.path("src/cli/main.zig"),
         .target = target,
@@ -38,7 +43,11 @@ pub fn build(b: *std.Build) void {
         },
     });
 
-    const storm = nativeLib(b, target, optimize, "storm", "src/lib/mpq.cpp", &storm_cpp, &.{"-std=c++11"});
+    // StormLib is upstream C/C++; its MPQ header/attribute probing trips UBSan
+    // on real retail archives. Keep the checks on our code, not the library.
+    const storm = nativeLib(b, target, optimize, "storm", "src/lib/mpq.cpp", &storm_cpp, &.{
+        "-std=c++11", "-fno-sanitize=undefined",
+    });
     storm.root_module.addCMacro("__SYS_ZLIB", "1");
     storm.root_module.addCMacro("_7ZIP_ST", "1");
     storm.root_module.addCMacro("BZ_STRICT_ANSI", "1");
@@ -73,13 +82,18 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/test/integration.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{ .{ .name = "archives", .module = archives }, .{ .name = "dbc", .module = dbc } },
+        .imports = &.{
+            .{ .name = "archives", .module = archives },
+            .{ .name = "dbc", .module = dbc },
+            .{ .name = "asset_tool", .module = assets },
+        },
     });
     const test_options = b.addOptions();
     test_options.addOptionPath("exe", exe.getEmittedBin());
     integration.addOptions("test_options", test_options);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = integration })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = root })).step);
+    test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = images })).step);
     test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = tree })).step);
 }
 

@@ -6,6 +6,8 @@ pub const help =
     \\       resources-tool deps [-e EXPANSION | --expansion EXPANSION] [--json] MODEL.m2
     \\       resources-tool inspect [--section bones|animations|particles|textures] [--limit N] [--cursor N] [--json] MODEL.m2
     \\       resources-tool formats [--type m2] [--to CLIENT] [--json]
+    \\       resources-tool blp-to-png [--mip N] [-o FILE] [--dry-run] [--json] INPUT.blp
+    \\       resources-tool png-to-blp [--format blp1|blp2] [--no-mips] [-o FILE] [--dry-run] [--json] INPUT.png
     \\
     \\CLIENT is cata, mop, wotlk, or a supported exact build (e.g. 3.3.5a.12340).
     \\Convert writes one file and never discovers companions or overwrites files.
@@ -16,9 +18,13 @@ pub const help =
     \\Inspect defaults to a summary. Section pages default to 10 records (max 1000).
     \\JSON reports the command result; inspect includes parsed summary or section records.
     \\
+    \\blp-to-png decodes BLP1 and BLP2 paletted, DXT1/3/5 and BGRA textures. Mip 0 is default.
+    \\png-to-blp writes a palettized BLP2 (default) or BLP1, with a full mip chain unless --no-mips.
+    \\PNG input may be grayscale, palette, RGB or RGBA at 1-16 bits; interlaced PNG is rejected.
+    \\
 ;
 
-pub const Kind = enum { convert, inspect, formats, deps };
+pub const Kind = enum { convert, inspect, formats, deps, @"blp-to-png", @"png-to-blp" };
 pub const Options = struct {
     json: bool,
     action: union(Kind) {
@@ -26,6 +32,8 @@ pub const Options = struct {
         inspect: assets.inspect.Options,
         formats: ?assets.convert.Profile,
         deps: assets.deps.Options,
+        @"blp-to-png": assets.images.convert.ToPngOptions,
+        @"png-to-blp": assets.images.convert.ToBlpOptions,
     },
 };
 
@@ -42,9 +50,13 @@ const Flag = enum {
     section,
     limit,
     cursor,
+    mip,
+    format,
+    @"no-mips",
 };
 
 pub fn parse(kind: Kind, args: []const [:0]const u8) !?Options {
+    const image_kind = kind == .@"blp-to-png" or kind == .@"png-to-blp";
     var path: ?[]const u8 = null;
     var from: ?assets.convert.Profile = null;
     var to: ?assets.convert.Profile = null;
@@ -55,6 +67,8 @@ pub fn parse(kind: Kind, args: []const [:0]const u8) !?Options {
     var section: ?assets.inspect.Section = null;
     var limit: ?usize = null;
     var cursor: ?usize = null;
+    var mip: ?usize = null;
+    var format: ?assets.images.blp.Format = null;
     var seen: std.EnumSet(Flag) = .empty;
     var flags = true;
     var i: usize = 0;
@@ -82,14 +96,17 @@ pub fn parse(kind: Kind, args: []const [:0]const u8) !?Options {
         const allowed = switch (flag) {
             .json => true,
             .to, .type => kind == .convert or kind == .formats,
-            .from, .output, .model, .skin, .@"dry-run" => kind == .convert,
+            .from, .model, .skin => kind == .convert,
+            .output, .@"dry-run" => kind == .convert or image_kind,
             .expansion => kind == .deps,
             .section, .limit, .cursor => kind == .inspect,
+            .mip => kind == .@"blp-to-png",
+            .format, .@"no-mips" => kind == .@"png-to-blp",
         };
         if (!allowed) return error.UnknownOption;
         if (seen.contains(flag)) return error.DuplicateOption;
         seen.insert(flag);
-        if (flag == .json or flag == .@"dry-run") {
+        if (flag == .json or flag == .@"dry-run" or flag == .@"no-mips") {
             if (split != arg.len) return error.UnexpectedOptionValue;
             continue;
         }
@@ -113,7 +130,12 @@ pub fn parse(kind: Kind, args: []const [:0]const u8) !?Options {
                 if (limit.? < 1 or limit.? > 1000) return error.InvalidLimit;
             },
             .cursor => cursor = try number(value),
-            .json, .@"dry-run" => unreachable,
+            .mip => {
+                mip = try number(value);
+                if (mip.? >= 16) return error.InvalidMip;
+            },
+            .format => format = try assets.images.blp.Format.parse(value),
+            .json, .@"dry-run", .@"no-mips" => unreachable,
         }
     }
 
@@ -140,6 +162,19 @@ pub fn parse(kind: Kind, args: []const [:0]const u8) !?Options {
             },
             .formats => .{ .formats = to },
             .deps => .{ .deps = .{ .path = path orelse return error.MissingAssetPath, .expansion = expansion } },
+            .@"blp-to-png" => .{ .@"blp-to-png" = .{
+                .input = path orelse return error.MissingAssetPath,
+                .output = output orelse return error.MissingOutputPath,
+                .mip = mip orelse 0,
+                .dry_run = seen.contains(.@"dry-run"),
+            } },
+            .@"png-to-blp" => .{ .@"png-to-blp" = .{
+                .input = path orelse return error.MissingAssetPath,
+                .output = output orelse return error.MissingOutputPath,
+                .format = format orelse .blp2,
+                .mips = !seen.contains(.@"no-mips"),
+                .dry_run = seen.contains(.@"dry-run"),
+            } },
         },
     };
 }

@@ -32,6 +32,8 @@ pub fn main(init: std.process.Init) !u8 {
                 .inspect => |inspect| assets.inspect.run(init.io, arena, out, inspect, asset.json),
                 .formats => |to| assets.convert.formats(out, to, asset.json),
                 .deps => |deps| assets.deps.run(init.io, arena, out, deps, asset.json),
+                .@"blp-to-png" => |image| assets.images.convert.toPng(init.io, arena, out, image, asset.json),
+                .@"png-to-blp" => |image| assets.images.convert.toBlp(init.io, arena, out, image, asset.json),
             };
             result catch |err| {
                 const action = @tagName(asset.action);
@@ -56,7 +58,7 @@ pub fn main(init: std.process.Init) !u8 {
         .list_files => |listing| {
             var tree: archives.Tree = .{ .arena = arena, .depth = listing.depth };
             for (listing.archives) |path| {
-                archives.addToTree(init.io, path, &tree) catch |err| {
+                archives.addToTree(init.io, path, listing.listfile, &tree) catch |err| {
                     std.debug.print("resources-tool: {s}: {t}\n", .{ path, err });
                     return 1;
                 };

@@ -488,12 +488,12 @@ void Object::BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* targe
 
   for (uint16 index = 0; index < m_valuesCount; ++index)
   {
+    uint32 value = GetUInt32ValueForUpdate(index, target);
     if (_fieldNotifyFlags & flags[index] ||
-        ((updateType == UPDATETYPE_VALUES ? _changesMask.GetBit(index) : m_uint32Values[index]) &&
-         (flags[index] & visibleFlag)))
+        ((updateType == UPDATETYPE_VALUES ? _changesMask.GetBit(index) : value) && (flags[index] & visibleFlag)))
     {
       updateMask.SetBit(index);
-      fieldBuffer << m_uint32Values[index];
+      fieldBuffer << value;
     }
   }
 

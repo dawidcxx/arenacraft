@@ -17,6 +17,7 @@ pub const help =
     \\  --has-flag FIELD:MASK  Require all mask bits (repeatable, WDBC queries only).
     \\  -l, --limit N          Maximum matching rows per page (default: 10).
     \\  --cursor N             Resume at the next_cursor from the previous page.
+    \\  --max-id               Emit the highest ID in the table or overlay.
     \\  --json                 Emit { "rows": [...], "next_cursor": N or null }.
     \\  --diff DBC             Compare one exact --id; JSON emits field changes.
     \\  --zon-through N        Emit one exact Spell.dbc --id as ZON through field N.
@@ -54,6 +55,10 @@ pub fn parse(a: std.mem.Allocator, args: []const [:0]const u8) !?dbc.Query {
             }
             if (eq(u8, key, "--json")) {
                 q.json = true;
+                continue;
+            }
+            if (eq(u8, key, "--max-id")) {
+                q.max_id = true;
                 continue;
             }
         }
@@ -165,3 +170,10 @@ fn fieldSpec(text: []const u8) !dbc.Fields {
         .encoding = if (colon == text.len) null else std.meta.stringToEnum(dbc.Encoding, std.mem.trim(u8, text[colon + 1 ..], " \t")) orelse return error.InvalidFieldEncoding,
     };
 }
+
+test "--max-id is a boolean query mode" {
+    const a = std.testing.allocator;
+    const q = (try parse(a, &.{ "SpellVisualEffectName", "--overlay", "--max-id" })).?;
+    try std.testing.expect(q.overlay and q.max_id);
+}
+

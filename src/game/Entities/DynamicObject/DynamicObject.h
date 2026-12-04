@@ -62,6 +62,11 @@ public:
   [[nodiscard]] float      GetRadius() const { return GetFloatValue(DYNAMICOBJECT_RADIUS); }
   [[nodiscard]] bool       IsViewpoint() const { return _isViewpoint; }
 
+  // Smoke Bomb: hostile viewers get a different spell id (and therefore a
+  // different SpellVisual) in the update block, while the server keeps using
+  // the real spell id for the aura.
+  [[nodiscard]] uint32 GetUInt32ValueForUpdate(uint16 index, Player const* target) const override;
+
   ObjectGuid const& GetOldFarsightGUID() const { return _oldFarsightGUID; }
 
 protected:

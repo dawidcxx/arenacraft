@@ -18,7 +18,9 @@
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "ObjectAccessor.h"
+#include "Player.h"
 #include "ScriptMgr.h"
+#include "SmokeBomb.hpp"
 #include "SpellAuraEffects.h"
 #include "Transport.h"
 
@@ -193,6 +195,22 @@ void DynamicObject::Remove()
     RemoveFromWorld();
     AddObjectToRemoveList();
   }
+}
+
+uint32 DynamicObject::GetUInt32ValueForUpdate(uint16 index, Player const* target) const
+{
+  // Arenacraft: a Smoke Bomb cloud looks different to enemies. The server keeps
+  // the real spell id (91000) for the aura/targeting rule; only the update block
+  // sent to hostile viewers substitutes the visual-only spell. That makes the
+  // client render SpellVisual 17000 for them without needing two dynobjs.
+  if (index == DYNAMICOBJECT_SPELLID && target && GetSpellId() == arenacraft::smokeBomb::DebuffSpellId)
+  {
+    Unit* caster = GetCaster();
+    if (caster && target->IsHostileTo(caster))
+      return arenacraft::smokeBomb::HostileVisualSpellId;
+  }
+
+  return Object::GetUInt32ValueForUpdate(index, target);
 }
 
 int32 DynamicObject::GetDuration() const

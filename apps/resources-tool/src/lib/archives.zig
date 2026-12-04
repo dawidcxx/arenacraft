@@ -6,7 +6,7 @@ pub const Format = enum { mpq, casc };
 
 const VisitName = *const fn (*Collector, [*:0]const u8) callconv(.c) bool;
 extern fn list_mpq([*:0]const u8, VisitName, *Collector) u32;
-extern fn list_casc([*:0]const u8, VisitName, *Collector) u32;
+extern fn list_casc([*:0]const u8, ?[*:0]const u8, VisitName, *Collector) u32;
 extern fn create_mpq([*:0]const u8, [*]const [*:0]const u8, [*]const [*:0]const u8, usize) u32;
 
 const Collector = struct {
@@ -22,7 +22,7 @@ const Collector = struct {
     }
 };
 
-pub fn addToTree(io: std.Io, path: [:0]const u8, tree: *Tree) !void {
+pub fn addToTree(io: std.Io, path: [:0]const u8, listfile: ?[:0]const u8, tree: *Tree) !void {
     const stat = try std.Io.Dir.cwd().statFile(io, path, .{});
     const name = std.fs.path.basename(path);
     const casc = stat.kind == .directory or std.ascii.eqlIgnoreCase(name, ".build.info") or
@@ -30,7 +30,7 @@ pub fn addToTree(io: std.Io, path: [:0]const u8, tree: *Tree) !void {
     if (!casc and stat.kind != .file) return error.ExpectedMpqFileOrCascDirectory;
     var collector: Collector = .{ .tree = tree };
     const code = if (casc)
-        list_casc(path.ptr, Collector.visit, &collector)
+        list_casc(path.ptr, if (listfile) |lf| lf.ptr else null, Collector.visit, &collector)
     else
         list_mpq(path.ptr, Collector.visit, &collector);
     if (collector.failure) |err| return err;

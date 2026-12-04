@@ -6,19 +6,21 @@
 
 class Unit;
 
-// Smoke Bomb (spell 91000) is ordinary area data: an APPLY_AREA_AURA_ENEMY that
-// hands a debuff to the enemies standing in it, plus a caster-only buff (91001)
-// that carries the cloud model and is what makes the rogue untargetable from
-// outside. Nothing needs to remember where the cloud is - carrying the aura *is*
-// being inside it - so the only thing the core adds is the targeting rule: a unit
-// inside a cloud cannot target units outside it, and outsiders cannot target it.
-// The caster's own team sees through the smoke.
+// Smoke Bomb (spell 91000) is a self-centred persistent area aura, like Flare's
+// ground effect: the cast creates a DynamicObject at the caster's feet, and the
+// cloud stays there (it does not follow him). Enemies inside get a dummy debuff
+// (the marker); the caster is inside while he is within his own DynamicObject's
+// radius. The only thing the core adds is the targeting rule: a unit inside a
+// cloud cannot target units outside it, and outsiders cannot target it. The
+// caster's own team sees through the smoke.
 namespace arenacraft::smokeBomb
 {
 // Debuff applied to enemies standing in the cloud. Its aura is the marker.
 inline constexpr uint32_t DebuffSpellId = 91000;
-// Aura the caster carries while the cloud lasts (also the SpellVisual carrier).
-inline constexpr uint32_t AnchorSpellId = 91001;
+// Visual-only spell injected into the DynamicObject update fields for hostile
+// viewers (see DynamicObject::GetUInt32ValueForUpdate). It points at the hostile
+// SpellVisual 17000. The server's aura logic always uses DebuffSpellId.
+inline constexpr uint32_t HostileVisualSpellId = 91001;
 
 // Units interact only when they share a cloud (two empty ids mean both are
 // outside). `cloudOf` in the implementation supplies the ids.

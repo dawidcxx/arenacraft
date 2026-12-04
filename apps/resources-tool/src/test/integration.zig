@@ -6,6 +6,7 @@ const io = std.testing.io;
 
 test {
     _ = @import("m2_conversion.zig");
+    _ = @import("images.zig");
 }
 
 const CascHandle = ?*anyopaque;
@@ -50,8 +51,8 @@ test "create MPQ and CASC from disk, then list a single merged tree" {
     try archives.create(io, arena, .casc, casc, casc_source);
 
     var tree: archives.Tree = .{ .arena = arena, .depth = 2 };
-    try archives.addToTree(io, mpq, &tree);
-    try archives.addToTree(io, casc, &tree);
+    try archives.addToTree(io, mpq, null, &tree);
+    try archives.addToTree(io, casc, null, &tree);
     var out: std.Io.Writer.Allocating = .init(arena);
     try tree.render(&out.writer, true);
     const parsed = try std.json.parseFromSlice(std.json.Value, arena, out.written(), .{});

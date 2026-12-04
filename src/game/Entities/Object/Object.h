@@ -311,6 +311,14 @@ protected:
   void         BuildMovementUpdate(ByteBuffer* data, uint16 flags) const;
   virtual void BuildValuesUpdate(uint8 updateType, ByteBuffer* data, Player* target);
 
+  // Per-viewer value for the update block. Objects that must show a different
+  // client-side visual to different players override this (see DynamicObject's
+  // per-faction Smoke Bomb cloud). Server-side field reads keep the real value.
+  [[nodiscard]] virtual uint32 GetUInt32ValueForUpdate(uint16 index, Player const* target) const
+  {
+    return m_uint32Values[index];
+  }
+
   uint16 m_objectType;
 
   TypeID m_objectTypeId;

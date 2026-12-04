@@ -61,6 +61,8 @@ resources-tool dbc-dump Spell --has-flag 5:0x00080000 -n 136 -f 71-73 --limit 5
 resources-tool dbc-dump Spell --overlay --id 63848 -f 80,170 --json
 resources-tool dbc-dump Spell --id 63848 --diff /tmp/stage/dbc/Spell.dbc
 resources-tool dbc-dump Spell --id 5209 --new-id 91999 --zon-through 170
+resources-tool dbc-dump SpellVisualEffectName --overlay --max-id
+resources-tool dbc-dump /tmp/stage/dbc/SpellVisualEffectName.dbc --max-id
 ```
 
 `dbc-dump` is read-only. Bare names resolve under `data/dbc`, or under
@@ -104,6 +106,11 @@ resources-tool convert --from mop --to wotlk /tmp/assets/Example.m2 \
   --skin /tmp/assets/Example00.skin --output /tmp/converted/Example.m2
 resources-tool convert --from mop --to wotlk /tmp/assets/Example00.skin \
   -o /tmp/converted/Example00.skin
+resources-tool blp-to-png /tmp/assets/Icon.blp -o /tmp/converted/Icon.png
+resources-tool blp-to-png /tmp/assets/Icon.blp --mip 2 -o /tmp/converted/Icon-mip2.png
+resources-tool png-to-blp /tmp/converted/Icon.png -o /tmp/assets/Icon.blp
+resources-tool png-to-blp /tmp/converted/Icon.png --format=blp1 --no-mips \
+  -o /tmp/assets/Icon-b1.blp
 ```
 
 `deps` reads only the named M2, not its companions. It lists direct references
@@ -138,6 +145,18 @@ skin shaders. It does not copy textures or external animations. The parent of
 validates inputs and checks the destination without writing. The conversion
 can be lossy; the Bun `scripts/m2_downport` command remains available.
 
+`blp-to-png` decodes BLP1 and BLP2 textures and writes RGBA8 PNG. It supports
+palettized content with 0/1/4/8-bit alpha, DXT1/DXT3/DXT5, and uncompressed
+BGRA. Mip 0 is written by default; `--mip N` selects another stored level.
+JPEG-content BLPs are rejected because 3.3.5 textures do not use them.
+
+`png-to-blp` writes a palettized BLP2 by default, or BLP1 with `--format=blp1`.
+The encoder quantises to a 256-entry palette and writes 8-bit alpha when any
+pixel is transparent. It generates a full mip chain unless `--no-mips` is
+given. PNG input can be grayscale, palette, RGB, or RGBA at 1-16 bits per
+sample; interlaced PNG is not supported. Output is written whole and never
+overwrites an existing file, matching `convert`; the parent of `-o` must exist.
+
 `inspect` defaults to a summary of the original layout and counts, including
 the number of declared skins. Select `bones`, `animations`, `particles`, or `textures` with
 `--section` to see parsed fields. Pages default to ten records (maximum 1000).
@@ -152,9 +171,10 @@ error object and a nonzero exit status; argument errors print usage to stderr.
 `src/cli/` contains the parser and dispatch. `src/lib/` contains archive
 creation, enumeration, and DBC queries, including the native archive adapters.
 Asset readers live in `src/lib/assets/<type>/`; conversion rules live in
-`src/lib/convert/<target expansion>/<type>/`. The route table also backs
+`src/lib/convert/<target expansion>/<type>/`. Image (PNG/BLP) codec and
+conversion code lives in `src/lib/images/`. The route table also backs
 `formats`. `src/util/tree.zig` renders archive paths, and `src/test/` exercises
-archive, DBC, and model flows with generated fixtures on disk.
+archive, DBC, model, and image flows with generated fixtures on disk.
 
 Listing opens one input at a time and visits one borrowed filename at a time.
 Depth limits retained metadata, not the native libraries' flat index scans.

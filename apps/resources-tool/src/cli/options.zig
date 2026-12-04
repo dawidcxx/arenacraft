@@ -4,19 +4,22 @@ const dbc_options = @import("dbc_options.zig");
 const asset_options = @import("asset_options.zig");
 
 pub const help =
-    \\Usage: resources-tool list-files [--depth=N] [--json] [--] ARCHIVE...
+    \\Usage: resources-tool list-files [--depth=N] [--json] [--listfile=FILE] [--] ARCHIVE...
     \\       resources-tool create --format=mpq|casc [--] OUTPUT SOURCE_DIR
     \\       resources-tool dbc-dump [OPTIONS] TABLE_OR_PATH
     \\       resources-tool convert|deps|inspect|formats [OPTIONS]
+    \\       resources-tool blp-to-png|png-to-blp [OPTIONS]
     \\
     \\List the merged tree of local MPQ files and CASC storage directories.
-    \\  --depth=N  Show at most N levels below the root (default: unlimited).
-    \\  --json     Write a JSON array instead of an indented tree.
-    \\  --help     Show this help.
+    \\  --depth=N       Show at most N levels below the root (default: unlimited).
+    \\  --json          Write a JSON array instead of an indented tree.
+    \\  --listfile=FILE Resolve CASC FileDataIDs with a "id;path" listfile.
+    \\  --help          Show this help.
     \\
     \\Create an archive from the regular files in SOURCE_DIR. OUTPUT must not exist.
     \\Use dbc-dump --help for DBC queries, comparisons and overlay tools.
     \\Use convert --help for asset conversion, dependencies, inspection and supported routes.
+    \\Use blp-to-png/png-to-blp for texture conversion.
     \\
 ;
 
@@ -32,6 +35,7 @@ pub const ProgramOptions = struct {
         list_files: struct {
             json: bool,
             depth: usize,
+            listfile: ?[:0]const u8,
             archives: []const [:0]const u8,
         },
         create: struct {
@@ -59,6 +63,7 @@ pub fn parse(arena: std.mem.Allocator, args: []const [:0]const u8) !ProgramOptio
     var paths: std.ArrayList([:0]const u8) = .empty;
     var depth: usize = std.math.maxInt(usize);
     var format: ?Format = null;
+    var listfile: ?[:0]const u8 = null;
     var json = false;
     var flags = true;
     for (args[1..]) |arg| {
@@ -73,6 +78,10 @@ pub fn parse(arena: std.mem.Allocator, args: []const [:0]const u8) !ProgramOptio
                 const value = arg["--depth=".len..];
                 for (value) |c| if (!std.ascii.isDigit(c)) return error.InvalidDepth;
                 depth = std.fmt.parseUnsigned(usize, value, 10) catch return error.InvalidDepth;
+            } else if (!creating and std.mem.startsWith(u8, arg, "--listfile=")) {
+                const value = arg["--listfile=".len..];
+                if (value.len == 0) return error.MissingListfile;
+                listfile = arg["--listfile=".len.. :0];
             } else if (creating and std.mem.startsWith(u8, arg, "--format=")) {
                 if (format != null) return error.DuplicateFormat;
                 format = std.meta.stringToEnum(Format, arg["--format=".len..]) orelse return error.InvalidFormat;
@@ -90,7 +99,7 @@ pub fn parse(arena: std.mem.Allocator, args: []const [:0]const u8) !ProgramOptio
         } } };
     }
     if (paths.items.len == 0) return error.MissingArchive;
-    return .{ .command = .{ .list_files = .{ .depth = depth, .json = json, .archives = paths.items } } };
+    return .{ .command = .{ .list_files = .{ .depth = depth, .json = json, .listfile = listfile, .archives = paths.items } } };
 }
 
 test "mixed paths and flags, including literal paths after --" {

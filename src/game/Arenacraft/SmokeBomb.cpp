@@ -1,5 +1,6 @@
 #include "SmokeBomb.hpp"
 
+#include "DynamicObject.h"
 #include "ObjectAccessor.h"
 #include "SpellAuras.h"
 #include "Unit.h"
@@ -20,11 +21,19 @@ ObjectGuid cloudOf(Unit const* unit)
     return ObjectGuid::Empty;
 
   // Enemy marker first: a unit standing in somebody else's cloud belongs to that
-  // cloud even if it carries an anchor of its own.
+  // cloud even if it is also inside his own.
   if (Aura const* aura = unit->GetAura(DebuffSpellId))
     return aura->GetCasterGUID();
-  if (Aura const* aura = unit->GetAura(AnchorSpellId))
-    return aura->GetCasterGUID();
+
+  // The caster never gets the marker (the dynamic object's aura only targets
+  // hostiles), so he is "inside" exactly while he stands in his own cloud.
+  // `GetDynObject` is a non-const lookup but does not modify the unit.
+  if (DynamicObject* dyn = const_cast<Unit*>(unit)->GetDynObject(DebuffSpellId))
+  {
+    if (dyn->IsWithinDistInMap(unit, dyn->GetRadius(), true, false))
+      return unit->GetGUID();
+  }
+
   return ObjectGuid::Empty;
 }
 } // namespace

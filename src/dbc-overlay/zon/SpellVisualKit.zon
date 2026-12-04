@@ -18,10 +18,11 @@
 //  21-36: CharParamZero/One/Two/Three (float[4] each)
 //  37: Flags
 //
-// Effect slots hold SpellVisualEffectName ids, so the BaseEffect slot is what
-// ties this kit to the smoke-bomb model in SpellVisualEffectName.dbc. Base is
-// the slot the stock client uses for "model that sits on the unit for as long
-// as the buff lasts" (Ice Block, Divine Shield, Anti-Magic Shell, ...).
+// Effect slots hold SpellVisualEffectName ids. For a ground-anchored spell the
+// model belongs in WorldEffect: that is the slot Flare's PersistentAreaKit
+// (kit 6489 -> effect 3021) uses for Flare_State_Base. BaseEffect is the
+// unit-bound slot (Ice Block, Divine Shield, ...) and must stay empty here so
+// the cloud does not follow the caster.
 .{
     .{
         6360, // 0 Id
@@ -29,7 +30,7 @@
         -1, // 2 AnimID
         0, // 3 HeadEffect
         0, // 4 ChestEffect
-        6360, // 5 BaseEffect -> SpellVisualEffectName 6360
+        0, // 5 BaseEffect (empty: the cloud is ground-anchored)
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
         0, // 8 BreathEffect
@@ -38,13 +39,14 @@
         0, // 11 SpecialEffect[0]
         0, // 12 SpecialEffect[1]
         0, // 13 SpecialEffect[2]
-        0, // 14 WorldEffect
+        6360, // 14 WorldEffect -> SpellVisualEffectName 6360 (friendly cloud)
         0, // 15 SoundID
         0, // 16 ShakeID
         -1, // 17 CharProc[0]
         -1, // 18 CharProc[1]
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
+        0.0, // 21 CharParamZero[0] (cleared; scale lives in SpellVisualEffectName)
     },
     // Stampeding Roar (spell 91002) cast impact: a roar burst from the bear's
     // head. Effect 4729 is Savage Roar's own "Savage Roar Impact Head"
@@ -213,5 +215,32 @@
         -1, // 18 CharProc[1]
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
+    },
+    // Legion Smoke Bomb: hostile ground cloud. The friendly cloud is kit 6360;
+    // both are referenced by SpellVisual.PersistentAreaKit, so the client draws
+    // the model at the DynamicObject position instead of on the caster.
+    .{
+        17000, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect (empty: the cloud is ground-anchored)
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        17000, // 14 WorldEffect -> SpellVisualEffectName 17000 (hostile cloud)
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+        0.0, // 21 CharParamZero[0] (cleared; scale lives in SpellVisualEffectName)
     },
 }

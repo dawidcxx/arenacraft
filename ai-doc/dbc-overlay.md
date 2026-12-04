@@ -23,9 +23,9 @@ named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
 `SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon` and `Talent.zon` exist
-(the visual ones add the Smoke Bomb model chain, Stampeding Roar's roar
-burst/Sprint trail, Leap of Faith's downported wings and Archangel's
-back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
+(the visual ones add Smoke Bomb's friendly/hostile cloud and projectile models,
+Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings and
+Archangel's back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
 Feral tab and Leap of Faith/Archangel in the Priest Discipline tab;
 `Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame and
 three priest Holy talents with Holy Mastery / Leap of Faith / Archangel's
@@ -97,6 +97,30 @@ updated; otherwise a zero-filled record is appended. Only the leading cells
 listed in a row are written, so a wide DBC such as `Spell.dbc` (234 fields) can
 override a few columns without listing every field — the remaining fields keep
 their existing values (and stay zero for a new record).
+
+### Allocating new IDs
+
+New rows must not collide with a stock row. Do **not** hunt for the first gap in
+the stock table: it is dense and the next free id is not obvious. Use the
+highest id as the starting point and round up to a major block:
+
+1. For a table that already has an overlay, read its highest id:
+   `resources-tool dbc-dump <Table> --overlay --max-id`.
+2. Measure the real target DBC as well (the overlay can be much lower):
+   `resources-tool dbc-dump /path/to/<Table>.dbc --max-id`. With no overlay,
+   this is the only source.
+3. Take the higher value, add one, and round up to the next thousand (or a
+   round 10000 block for a new feature). Check the whole block is free; if the
+   rounded value still hits a stock row, move to the next major boundary.
+4. Reuse the same id across related tables (`SpellVisual`,
+   `SpellVisualKit`, `SpellVisualEffectName`, ...) when practical, so a chain
+   reads consistently.
+
+Example: the Legion Smoke Bomb hostile/projectile rows use `17000`-`17002`.
+The highest stock id across `SpellVisualEffectName` (7087), `SpellVisualKit`
+(15542) and `SpellVisual` (16679) is 16679, so the block starts at 17000.
+`6371`-`6373` look free in `SpellVisual` but are stock rows in the other two
+tables.
 
 Strings are reused if an identical entry already exists in the string block, and
 files are only rewritten when their bytes actually change, so running the tool

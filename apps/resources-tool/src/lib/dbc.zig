@@ -20,6 +20,7 @@ pub const Query = struct {
     limit: u32 = 10,
     cursor: u32 = 0,
     json: bool = false,
+    max_id: bool = false,
     mode: union(enum) {
         rows,
         diff: []const u8,
@@ -117,6 +118,18 @@ pub fn run(io: Io, gpa: Allocator, out: *Io.Writer, repo: []const u8, q: Query) 
     }
     if (q.flags.len != 0 and (overlay or q.mode != .rows)) return error.FlagsRequireBinaryRowQuery;
 
+    if (q.max_id) {
+        if (q.ids.len != 0 or searching or q.fields.len != 0 or q.flags.len != 0 or
+            q.cursor != 0 or q.mode != .rows) return error.MaxIdExcludesFilters;
+        const max = try maxId(&table, a, rows, q.id_field);
+        if (q.json) {
+            try out.print("{{\"max_id\":{d}}}\n", .{max});
+        } else {
+            try out.print("{d}\n", .{max});
+        }
+        return;
+    }
+
     if (q.mode == .rows) return renderPage(gpa, out, &table, q, rows, name_field);
     if (overlay or q.ids.len != 1 or searching or q.name_field != null or q.cursor != 0)
         return error.ExactBinaryIdRequired;
@@ -148,6 +161,21 @@ pub fn run(io: Io, gpa: Allocator, out: *Io.Writer, repo: []const u8, q: Query) 
             try out.writeAll("},\n");
         },
     }
+}
+
+fn maxId(table: *Table, a: Allocator, rows: u32, id_field: u32) !u32 {
+    if (rows == 0) return error.EmptyTable;
+    var max: u32 = 0;
+    for (0..rows) |i| {
+        const cell = try table.cell(a, @intCast(i), id_field, .u32);
+        const value = switch (cell) {
+            .integer => |n| n,
+            else => return error.ExpectedOverlayId,
+        };
+        if (value < 0 or value > std.math.maxInt(u32)) return error.OverlayIntegerOutOfRange;
+        max = @max(max, @as(u32, @intCast(value)));
+    }
+    return max;
 }
 
 fn defaultPath(a: Allocator, repo: []const u8, dir: []const u8, name: []const u8, ext: []const u8) ![]const u8 {

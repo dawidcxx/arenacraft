@@ -315,7 +315,7 @@ blend overrides, multi-texture particles/ribbons and geoset remapping.
 
 ## 7. Answers after the first end-to-end (2026-11-29)
 
-Done, in-repo: Smoke Bomb (91000/91001), Stampeding Roar (91002) and Leap of
+Done, in-repo: Smoke Bomb (91000), Stampeding Roar (91002) and Leap of
 Faith (91003) are wired end to end — see
 [client-spell-porting](../client-spell-porting.md#custom-spell-models-backported-visuals)
 and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
@@ -340,9 +340,14 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    attach ids). Attach rows only supply transforms for unit-bound models.
 5. **Spell visual stages that actually persist:** `StateKit` on a self-buff, with the
    model in the kit's `BaseEffect` slot (Ice Block / Divine Shield / Anti-Magic Shell
-   pattern). `StateKit` renders per unit carrying the aura, so a spell that debuffs
-   enemies needs a separate self-only aura spell for the model — that is why Smoke
-   Bomb is two spells (91000 marker debuff + targeting rule, 91001 visual anchor).
+   pattern) follows the aura carrier. A ground-anchored AoE must instead use
+   `SPELL_EFFECT_PERSISTENT_AREA_AURA` and put the model in the
+   `SpellVisual.PersistentAreaKit`, with the model in the kit's `WorldEffect` slot —
+   exactly Flare (visual 10387 -> kit 6489 -> effect 3021 "Flare Ground State").
+   The effect's implicit target decides where the DynamicObject spawns:
+   `TARGET_DEST_DEST` (28) is a clicked location, `TARGET_DEST_CASTER` (18) is the
+   caster's feet at cast time. Smoke Bomb uses 18, so it spawns on the rogue and
+   then stays fixed; the old caster-anchored 91001 anchor is dormant.
 6. **Empty skins are normal for particle-only models.** Stock 3.3.5 particle-only
    models ship a 48-byte all-zero `SKIN` with `0x15` in the last header word; some
    are even 0 bytes. A downported emitter needs no skin translation; geometry
@@ -372,7 +377,32 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    `patch-R`; `T_VFX_RING_AURA.BLP`, `VALKIERWINGWHITE.BLP` and
    `BLESSINGOFPROTECTION.BLP` are stock. MoP's 10724 cast sound is the same
    SoundEntries id in 3.3.5; its dedicated 22713 impact sound is not.
-9. **Back-attached models need `SpellVisualKitModelAttach` (Archangel).** MoP
+9. **Legion Smoke Bomb is particle-only; scale it in the DBC, not the M2.** Its
+   M2 has no vertices (empty 48-byte skin); the cloud is nine emitters, the
+   largest throwing particles 33.3 units/s for 1.8 s (~60 units). Native
+   bounding radius is ~95, and the thrown bomb ring is a 44-unit quad. Both are
+   meant to be shrunk by `SpellVisualEffectName.Scale`: Flare's ground state
+   uses 1.5x on a ~10-unit model. Smoke Bomb now ships native with `Scale=0.15`
+   (~14 radius, ~9-unit particle throw); the projectile effects (17001/17002,
+   currently unused because the cloud spawns at the caster) use 0.15 too. Keep
+   the models native and tune that field — do not bake scale into the M2. The
+   earlier "DBC scale does not work" conclusion was a stale `patch-D` during
+   the test plus an unscaled 44-unit projectile quad; that quad, not the cloud,
+   was what covered the screen.
+
+10. **WotLK has no hostile/friendly `SpellVisual` slot.** `SpellVisual[1]` is not
+   "what enemies see". Scanning 3.3.5 `Spell.dbc`, only three spells differ between
+   the two slots: Sire's Suicide (normal vs green-blood impact) and Underwater
+   Blood (red vs green fog), plus our custom spell; all glyphs duplicate `[0]`
+   into `[1]`. The second slot is the green-blood/creature-type alternate, so a
+   player rogue always renders `[0]`. To show enemies a different Smoke Bomb
+   cloud, the core substitutes `DYNAMICOBJECT_SPELLID` per viewer in
+   `DynamicObject::GetUInt32ValueForUpdate`: hostile players receive visual-only
+   spell 91001 (hostile `SpellVisual` 17000), while the server's aura and
+   targeting logic keep the real spell 91000. This is a per-recipient update-block
+   value, not a second DynamicObject.
+
+11. **Back-attached models need `SpellVisualKitModelAttach` (Archangel).** MoP
    81700's visual 17270 keeps `priest_archangel_impact_01.mdx` (500 vertices /
    324 triangles / 8 bones + 4 emitters) on the back through attach row 7670
    (kit 18381 -> effect 8169, attachment 12), not a kit slot. 3.3.5 has no back
@@ -392,9 +422,10 @@ Still open:
    batch shader ids (`>= 0x8000`), texture-combiner blend overrides, geoset
    remapping, multi-texture particles (flags 0x10000000) or ribbons. Those still
    need MultiConverter/M2Mod/manual 010 work.
-4. Smoke Bomb's look/scale in game: its 4 emitters use `T_VFX_FLARE05_A`,
-   `T_VFX_FREEZE_C`, `T_VFX_FLAR_BLUR_64` and `FIRE05`; only `FIRE05.BLP` is missing
-   from 3.3.5 and is shipped in `patch-R`.
+4. Smoke Bomb's final in-game `Scale` (0.15) is settled; the model ships native.
+   Its emitters use `T_VFX_FLARE05_A`, `T_VFX_FREEZE_C`, `T_VFX_FLAR_BLUR_64`
+   and `FIRE05`; only `FIRE05.BLP` is missing from 3.3.5 and is shipped in
+   `patch-R`.
 
 ### Extraction tooling used
 

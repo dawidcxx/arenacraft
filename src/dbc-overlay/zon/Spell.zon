@@ -91,29 +91,29 @@
     // Smoke Bomb (91000) - custom, see ai-doc/research/spell-visual-retroporting.md
     // ---------------------------------------------------------------------------
     //
-    // 91000 is what a GM learns: an instant, self-centred area aura that marks
-    // units within 8 yards for 5 sec (SPELL_EFFECT_APPLY_AREA_AURA_ENEMY +
-    // SPELL_AURA_DUMMY). The marker is the whole mechanic - see SmokeBomb.cpp. It is
-    // NO_AURA_CANCEL so it cannot be clicked off to escape the cloud. Effect 1
-    // triggers 91001 on the caster.
+    // 91000 is what a GM learns: an instant, self-centred persistent area aura
+    // (SPELL_EFFECT_PERSISTENT_AREA_AURA at TARGET_DEST_CASTER, 8 yd radius,
+    // 5 sec). The DynamicObject is the cloud: it spawns at the caster's feet and
+    // stays there - it does not follow him. It carries the world model through
+    // SpellVisual.PersistentAreaKit and marks enemies inside with
+    // SPELL_AURA_DUMMY. The marker is the whole mechanic - see SmokeBomb.cpp.
+    // It is NO_AURA_CANCEL so it cannot be clicked off to escape the cloud.
     //
-    // The marker is for enemies only: Smoke Bomb is an offensive ability, so the
-    // area aura rides on Unit::_IsValidAttackTarget and the caster's team never gets
-    // it (and never gets cut off by it). Note for testing: .gm on makes the tester
-    // friendly to everybody, so a GM's cloud marks nobody - test with .gm off.
+    // The marker is for enemies only: DynObjAura's default target check is the
+    // AoE attackable-unit check, so the caster's team never gets it (and never
+    // gets cut off by it). Note for testing: .gm on makes the tester friendly to
+    // everybody, so a GM's cloud marks nobody - test with .gm off.
     //
     // The debuff is marked AURA_IS_DEBUFF so the client frames it red. Carrying the
-    // aura is what "standing in the cloud" means, so the only rule the core adds is
-    // "units in the same cloud can target each other, units in different clouds (or
-    // none) cannot" plus breaking stealth - see src/game/Arenacraft/SmokeBomb.cpp,
-    // keyed on these spell ids.
+    // aura is what "standing in the cloud" means for enemies; the caster is inside
+    // while he is within his own DynamicObject's radius. The core rule is "units in
+    // the same cloud can target each other, units in different clouds (or none)
+    // cannot" plus breaking stealth - see src/game/Arenacraft/SmokeBomb.cpp.
     //
-    // 91001 is the rogue's own buff for as long as the cloud lasts. It exists because
-    // a SpellVisual StateKit is rendered on *every* unit carrying the spell's aura:
-    // putting the model on 91000 would draw a cloud on each marked enemy, so the
-    // model lives on this second, caster-only spell. It is a plain positive aura, so
-    // the rogue sees a green "Smoke Bomb" buff - which is also what makes him
-    // untargetable from outside, since carrying this aura is what "inside" means.
+    // 91001 is the visual-only spell used in the DynamicObject update fields for
+    // hostile viewers (see DynamicObject::GetUInt32ValueForUpdate). It mirrors
+    // 91000 but points at the hostile SpellVisual 17000. It is never cast; the
+    // server's real cloud/aura logic always uses 91000.
     //
     // Cells are positional: cell N is field N of the record. A new record starts
     // zero-filled and only the leading cells listed here are written, so the rows
@@ -139,7 +139,7 @@
         0, // 13 Stances2
         0, // 14 StancesNot
         0, // 15 StancesNot2
-        0, // 16 Targets
+        0, // 16 Targets (self-cast; no explicit target required)
         0, // 17 TargetCreatureType
         0, // 18 RequiresSpellFocus
         0, // 19 FacingCasterFlags
@@ -169,7 +169,7 @@
         0, // 43 ManaCostPerLevel
         0, // 44 ManaPerSecond
         0, // 45 ManaPerSecondPerLevel
-        1, // 46 RangeIndex
+        4, // 46 RangeIndex (unused for self-cast; stock value)
         0, // 47 Speed
         0, // 48 ModalNextSpell
         0, // 49 StackAmount
@@ -194,8 +194,8 @@
         -1, // 68 EquippedItemClass (no weapon requirement)
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        129, // 71 Effect[0] (APPLY_AREA_AURA_ENEMY)
-        64, // 72 Effect[1] (TRIGGER_SPELL -> 91001)
+        27, // 71 Effect[0] (PERSISTENT_AREA_AURA at the caster's feet)
+        0, // 72 Effect[1]
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
         1, // 75 EffectDieSides[1]
@@ -209,8 +209,8 @@
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
-        1, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CASTER)
-        1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
+        18, // 86 EffectImplicitTargetA[0] (TARGET_DEST_CASTER)
+        0, // 87 EffectImplicitTargetA[1]
         0, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
@@ -240,7 +240,7 @@
         0, // 114 EffectMiscValueB[1]
         0, // 115 EffectMiscValueB[2]
         0, // 116 EffectTriggerSpell[0]
-        91001, // 117 EffectTriggerSpell[1] (visual anchor spell)
+        0, // 117 EffectTriggerSpell[1]
         0, // 118 EffectTriggerSpell[2]
         0, // 119 EffectPointsPerComboPoint[0]
         0, // 120 EffectPointsPerComboPoint[1]
@@ -254,8 +254,8 @@
         0, // 128 EffectSpellClassMask[6]
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
-        6360, // 131 SpellVisual[0] (SpellVisual 6360)
-        0, // 132 SpellVisual[1]
+        6360, // 131 SpellVisual[0] (friendly cloud)
+        6360, // 132 SpellVisual[1] (friendly cloud; the per-viewer update sends 91001 to enemies)
         4401, // 133 SpellIconID (SpellIcon 4401)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
@@ -293,7 +293,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Creates a cloud of thick smoke in an 8 yard radius for 5 sec. Units inside cannot target units outside it, and units outside cannot target them. Stealth is broken.", // 170 Description[0]
+        "Creates a cloud of thick smoke at your location for 5 sec. The cloud stays where it was created. Units inside cannot target units outside it, and units outside cannot target them. Stealth is broken.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -336,7 +336,7 @@
         0, // 1 Category
         0, // 2 Dispel
         0, // 3 Mechanic
-        2147483664, // 4 Attributes (IS_ABILITY | NO_AURA_CANCEL) - a positive buff
+        2214854672, // 4 Attributes (same shape as 91000: IS_ABILITY | DO_NOT_SHEATH | AURA_IS_DEBUFF | NO_AURA_CANCEL)
         0, // 5 AttributesEx
         0, // 6 AttributesEx2
         0, // 7 AttributesEx3
@@ -378,7 +378,7 @@
         0, // 43 ManaCostPerLevel
         0, // 44 ManaPerSecond
         0, // 45 ManaPerSecondPerLevel
-        1, // 46 RangeIndex
+        4, // 46 RangeIndex (self-cast; value unused)
         0, // 47 Speed
         0, // 48 ModalNextSpell
         0, // 49 StackAmount
@@ -403,7 +403,7 @@
         -1, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] (APPLY_AURA)
+        27, // 71 Effect[0] (PERSISTENT_AREA_AURA - copied from 91000 for the client visual)
         0, // 72 Effect[1]
         0, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
@@ -418,16 +418,16 @@
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
-        1, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CASTER)
+        18, // 86 EffectImplicitTargetA[0] (TARGET_DEST_CASTER - copied from 91000)
         0, // 87 EffectImplicitTargetA[1]
         0, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
         0, // 91 EffectImplicitTargetB[2]
-        0, // 92 EffectRadiusIndex[0]
+        14, // 92 EffectRadiusIndex[0] (SpellRadius 14 = 8 yd)
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - carries the visual)
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY - same shape as 91000)
         0, // 96 EffectApplyAuraName[1]
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
@@ -463,8 +463,8 @@
         0, // 128 EffectSpellClassMask[6]
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
-        6360, // 131 SpellVisual[0] (SpellVisual 6360 (StateKit))
-        0, // 132 SpellVisual[1]
+        17000, // 131 SpellVisual[0] (hostile cloud)
+        17000, // 132 SpellVisual[1] (hostile cloud; both slots so blood-type selection cannot blank it)
         4401, // 133 SpellIconID (SpellIcon 4401)
         0, // 134 ActiveIconID
         0, // 135 SpellPriority

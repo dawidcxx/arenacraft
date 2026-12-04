@@ -12,13 +12,20 @@
 // The .mdx path is the client's legacy spelling: it appends the real extension
 // when resolving the file, so `Spells\Rogue_Smokebomb_01.mdx` loads
 // `Spells\Rogue_Smokebomb_01.m2` shipped in patch-R.
+//
+// The Legion models are shipped at their native size (bounding radius ~95 for
+// the cloud, ~31 for the thrown ring). `Scale` is what shrinks them: Flare's
+// ground state uses 1.5x on a ~10-unit model, so 0.15 here produces the same
+// ~14-unit visual radius (60-unit particle throw * 0.15 = 9). Keep the models
+// unscaled and tune this one field; baking scale into the M2 breaks the
+// particle proportions.
 .{
     .{
         6360, // 0 Id
         "Smoke Bomb", // 1 Name
         "Spells\\Rogue_Smokebomb_01.mdx", // 2 FileName
         1.0, // 3 AreaEffectSize
-        1.0, // 4 Scale
+        0.15, // 4 Scale (Flare-sized; the model ships native)
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },
@@ -51,5 +58,45 @@
         1.0, // 4 Scale
         0.01, // 5 MinAllowedScale
         120.0, // 6 MaxAllowedScale
+    },
+    // Legion Smoke Bomb: the hostile cloud plus the optional thrown-bomb ring.
+    // The friendly cloud is effect 6360 above. 17000 is the hostile cloud in the
+    // PersistentAreaKit chain; 17001/17002 are the projectile models, retained
+    // for a future thrown variant but currently unused - the bomb spawns at the
+    // caster's feet. The highest stock id in those tables is 16679, so the block
+    // starts at the next major boundary, 17000. The `.mdx` spelling is the
+    // client's legacy path; it resolves to the `.m2` shipped in patch-R.
+    //
+    // Query the next free block with:
+    //   resources-tool dbc-dump SpellVisualEffectName --overlay --max-id
+    //   resources-tool dbc-dump SpellVisualKit --overlay --max-id
+    //   resources-tool dbc-dump SpellVisual --overlay --max-id
+    // (add a real DBC path instead of --overlay to measure the stock table).
+    .{
+        17000, // 0 Id
+        "Smoke Bomb (Hostile)", // 1 Name
+        "Spells\\Rogue_Smokebomb_01Hostile.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        0.15, // 4 Scale (Flare-sized; the model ships native)
+        0.01, // 5 MinAllowedScale
+        100.0, // 6 MaxAllowedScale
+    },
+    .{
+        17001, // 0 Id
+        "Smoke Bomb Projectile (unused)", // 1 Name
+        "Spells\\Rogue_Smokebomb_Project.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        0.15, // 4 Scale (native quad is ~31 units; 0.15 ~= 4.7 yd)
+        0.01, // 5 MinAllowedScale
+        100.0, // 6 MaxAllowedScale
+    },
+    .{
+        17002, // 0 Id
+        "Smoke Bomb Projectile (Hostile, unused)", // 1 Name
+        "Spells\\Rogue_Smokebomb_Project_Hostile.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        0.15, // 4 Scale (native quad is ~31 units; 0.15 ~= 4.7 yd)
+        0.01, // 5 MinAllowedScale
+        100.0, // 6 MaxAllowedScale
     },
 }

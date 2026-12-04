@@ -67,10 +67,16 @@ compare effect and target fields before choosing a template.
   rank list while preserving layout and prerequisites, and handle stale learned
   ranks. See [Replacing a talent](dbc-overlay.md#replacing-a-talent-talentdbc).
 - Example shapes to query: `91002` for a raid speed aura plus one-shot root/snare
-  break, `91003` for a targeted ally pull, and `91000`/`91001` for an enemy
-  marker plus a separate caster visual. A one-shot dispel is not a continuous
-  immunity aura; `RemoveMovementImpairingAuras` misses some `Mechanic = 0` roots
-  and snares.
+  break, `91003` for a targeted ally pull, and `91000` for a self-centred
+  persistent area aura (`PERSISTENT_AREA_AURA` at `TARGET_DEST_CASTER`, Flare's
+  ground-effect mechanism) that marks enemies inside. `TARGET_DEST_DEST` (28)
+  would spawn it at a clicked location instead; `TARGET_DEST_CASTER` (18) spawns
+  it at the caster and leaves it there. `SpellVisual[1]` is *not* a hostile-viewer
+  slot in 3.3.5 (it is the green-blood/creature-type alternate); a per-faction
+  dynobj visual needs the `DYNAMICOBJECT_SPELLID` update-field override described
+  in [spell-visual-retroporting](research/spell-visual-retroporting.md). A
+  one-shot dispel is not a continuous immunity aura;
+  `RemoveMovementImpairingAuras` misses some `Mechanic = 0` roots and snares.
 
 ## Reuse stock visuals
 
