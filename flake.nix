@@ -71,15 +71,18 @@
               readline
               ncurses
               mysql84
+
+              # Runs from apps/resources-tool regardless of the caller's cwd
+              (pkgs.writeShellScriptBin "resources-tool" ''
+                root=''${ARENACRAFT_ROOT:-$(${pkgs.git}/bin/git rev-parse --show-toplevel)} || exit 1
+                cd "$root/apps/resources-tool" || exit 1
+                exec ${pkgs.zig_0_17}/bin/zig build run-resources-tool -- "$@"
+              '')
             ];
 
             # header-only unit testing framework
             shellHook = buildShellHook [ pkgs.doctest ] + ''
-              resources-tool() (
-                root=$(${pkgs.git}/bin/git rev-parse --show-toplevel) &&
-                  cd "$root/apps/resources-tool" &&
-                  zig build run-resources-tool -- "$@"
-              )
+              export ARENACRAFT_ROOT=$(${pkgs.git}/bin/git rev-parse --show-toplevel)
             '';
           };
         };
