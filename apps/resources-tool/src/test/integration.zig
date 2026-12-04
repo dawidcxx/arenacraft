@@ -4,6 +4,10 @@ const dbc = @import("dbc");
 const exe = @import("test_options").exe;
 const io = std.testing.io;
 
+test {
+    _ = @import("m2_conversion.zig");
+}
+
 const CascHandle = ?*anyopaque;
 extern fn CascOpenStorage([*:0]const u8, u32, *CascHandle) bool;
 extern fn CascOpenFile(CascHandle, [*:0]const u8, u32, u32, *CascHandle) bool;

@@ -1,7 +1,7 @@
 # resources-tool
 
-A standalone CLI for inspecting and creating game resource archives and querying
-WoW 3.3.5 client databases. In the interactive `nix develop` shell, run
+A standalone CLI for inspecting and creating game resource archives, querying
+WoW 3.3.5 client databases, and inspecting or downporting client models. In the interactive `nix develop` shell, run
 `resources-tool --help` from anywhere in the checkout. The shell function runs
 Zig from `apps/resources-tool` without changing your shell's directory. File
 arguments are relative to `apps/resources-tool`; use absolute paths for files
@@ -92,14 +92,72 @@ localized strings when diffing or generating a ZON prefix. `--zon-through`
 writes only to stdout; see the [spell playbook](../../ai-doc/spell-backport-playbook.md)
 for how to apply the result.
 
+## Inspecting and converting assets
+
+```sh
+resources-tool formats --type m2 --to wotlk
+resources-tool deps /tmp/assets/Example.m2 --json
+resources-tool deps --expansion legion /tmp/assets/Chunked.m2
+resources-tool inspect /tmp/assets/Example.m2
+resources-tool inspect /tmp/assets/Example.m2 --section particles --limit 5 --json
+resources-tool convert --from mop --to wotlk /tmp/assets/Example.m2 \
+  --skin /tmp/assets/Example00.skin --output /tmp/converted/Example.m2
+resources-tool convert --from mop --to wotlk /tmp/assets/Example00.skin \
+  -o /tmp/converted/Example00.skin
+```
+
+`deps` reads only the named M2, not its companions. It lists direct references
+as `stored_path`, `inferred_path`, or `file_id`. Inferred paths are filenames
+relative to the source model, not claims that those files exist. The parser
+recognizes legacy skin, texture, animation, physics, and particle-model
+references, and known file-ID chunks in chunked models. It does not resolve
+IDs through a listfile, follow references recursively, or interpret unknown chunks.
+
+Use `-e` / `--expansion` to force `wotlk`, `cata`, `mop`, or `legion`. By
+default `deps` selects the parser from the header (`MD20` v264 is Wrath,
+v265-271 is Cata, and v272 defaults to MoP) and otherwise tries the Legion
+parser. That parser accepts `MD20` or `MD21`-wrapped model data v272-274.
+An incompatible or malformed file returns a nonzero exit status. The selected
+parser is not proof of the asset's exact source build.
+
+`convert` writes one file per invocation. The M2 route takes Cata/MoP `MD20` v265-272
+to Wrath `MD20` v264 (`wotlk` means 3.3.5a build 12340). It can also copy an
+already-v264 asset. `--from` checks compatibility with what the header says;
+omit it to select by file layout. Cata and MoP share supported layouts, so
+the tool does not infer a precise source client build from the file. The
+supported exact builds are `4.3.4.15595`, `5.4.8.18414`, and `3.3.5a.12340`.
+
+Conversion never discovers companions. For a downport with one declared skin,
+pass the original skin with `--skin` to convert the model. To convert a skin,
+select its layout with `--from`, or pass `--model` to infer the layout from the
+original model. Both conversions use the same texture-coordinate lookup order.
+A model without a skin can be converted by itself. The downport
+rejects multiple declared skin profiles, chunked Legion+ M2s, and unsupported
+skin shaders. It does not copy textures or external animations. The parent of
+`-o` / `--output` must already exist, and files are never overwritten. `--dry-run`
+validates inputs and checks the destination without writing. The conversion
+can be lossy; the Bun `scripts/m2_downport` command remains available.
+
+`inspect` defaults to a summary of the original layout and counts, including
+the number of declared skins. Select `bones`, `animations`, `particles`, or `textures` with
+`--section` to see parsed fields. Pages default to ten records (maximum 1000).
+Pass `--cursor N` with the same model and section to continue.
+`inspect --json` returns either the summary or `{section, rows, next_cursor}`;
+`convert --json` reports the selected route, input, any context, output, and limitations;
+`formats --json` lists the available routes. JSON command failures return an
+error object and a nonzero exit status; argument errors print usage to stderr.
+
 ## Code layout
 
 `src/cli/` contains the parser and dispatch. `src/lib/` contains archive
-creation, enumeration, and DBC queries, including the native archive adapters. `src/util/tree.zig`
-collects distinct visible path components and renders them, and `src/test/`
-exercises archive and DBC flows with fixtures on disk.
+creation, enumeration, and DBC queries, including the native archive adapters.
+Asset readers live in `src/lib/assets/<type>/`; conversion rules live in
+`src/lib/convert/<target expansion>/<type>/`. The route table also backs
+`formats`. `src/util/tree.zig` renders archive paths, and `src/test/` exercises
+archive, DBC, and model flows with generated fixtures on disk.
 
 Listing opens one input at a time and visits one borrowed filename at a time.
 Depth limits retained metadata, not the native libraries' flat index scans.
-The tool never extracts or buffers archive payloads; the libraries still read
-the indices, manifests and listfiles they need for enumeration.
+Listing never extracts or buffers archive payloads; the libraries still read
+the indices, manifests and listfiles they need for enumeration. Model commands
+read the loose file and any explicitly supplied conversion context into memory.

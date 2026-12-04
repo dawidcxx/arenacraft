@@ -1,11 +1,13 @@
 const std = @import("std");
 const dbc = @import("dbc");
 const dbc_options = @import("dbc_options.zig");
+const asset_options = @import("asset_options.zig");
 
 pub const help =
     \\Usage: resources-tool list-files [--depth=N] [--json] [--] ARCHIVE...
     \\       resources-tool create --format=mpq|casc [--] OUTPUT SOURCE_DIR
     \\       resources-tool dbc-dump [OPTIONS] TABLE_OR_PATH
+    \\       resources-tool convert|deps|inspect|formats [OPTIONS]
     \\
     \\List the merged tree of local MPQ files and CASC storage directories.
     \\  --depth=N  Show at most N levels below the root (default: unlimited).
@@ -14,6 +16,7 @@ pub const help =
     \\
     \\Create an archive from the regular files in SOURCE_DIR. OUTPUT must not exist.
     \\Use dbc-dump --help for DBC queries, comparisons and overlay tools.
+    \\Use convert --help for asset conversion, dependencies, inspection and supported routes.
     \\
 ;
 
@@ -24,6 +27,8 @@ pub const ProgramOptions = struct {
         help,
         dbc_help,
         dbc_dump: dbc.Query,
+        asset_help,
+        asset: asset_options.Options,
         list_files: struct {
             json: bool,
             depth: usize,
@@ -43,6 +48,10 @@ pub fn parse(arena: std.mem.Allocator, args: []const [:0]const u8) !ProgramOptio
     if (std.mem.eql(u8, args[0], "dbc-dump")) {
         const q = try dbc_options.parse(arena, args[1..]) orelse return .{ .command = .dbc_help };
         return .{ .command = .{ .dbc_dump = q } };
+    }
+    if (std.meta.stringToEnum(asset_options.Kind, args[0])) |kind| {
+        const asset = try asset_options.parse(kind, args[1..]) orelse return .{ .command = .asset_help };
+        return .{ .command = .{ .asset = asset } };
     }
     const creating = std.mem.eql(u8, args[0], "create");
     if (!creating and !std.mem.eql(u8, args[0], "list-files")) return error.UnknownCommand;

@@ -22,11 +22,20 @@ pub fn build(b: *std.Build) void {
     });
     dbc.addCSourceFile(.{ .file = b.path("src/lib/dbc_regex.c") });
     dbc.linkSystemLibrary("libpcre2-8", .{});
+    const assets = b.createModule(.{
+        .root_source_file = b.path("src/lib/asset_tool.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
     const root = b.createModule(.{
         .root_source_file = b.path("src/cli/main.zig"),
         .target = target,
         .optimize = optimize,
-        .imports = &.{ .{ .name = "archives", .module = archives }, .{ .name = "dbc", .module = dbc } },
+        .imports = &.{
+            .{ .name = "archives", .module = archives },
+            .{ .name = "dbc", .module = dbc },
+            .{ .name = "asset_tool", .module = assets },
+        },
     });
 
     const storm = nativeLib(b, target, optimize, "storm", "src/lib/mpq.cpp", &storm_cpp, &.{"-std=c++11"});

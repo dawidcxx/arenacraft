@@ -104,8 +104,14 @@ Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
 
 ## Custom spell models (backported visuals)
 
-1. **Convert the model/skins with the repo's tool**:
+1. **Convert the model and its base skin**: the established command is
    `bun scripts/m2_downport <in.m2> <out.m2> <in.skin> <out.skin>`.
+   For the Zig port, list dependencies with `resources-tool deps <in.m2>`.
+   Convert each file separately, passing the original skin only for the model:
+   `resources-tool convert --from mop --to wotlk <in.m2> --skin <in.skin> --output <out.m2>`
+   and `resources-tool convert --from mop --to wotlk <in.skin> -o <out.skin>`.
+   The Zig downport refuses models that declare multiple skin profiles; see
+   [asset conversion](../apps/resources-tool/README.md#inspecting-and-converting-assets).
    Keep the required LOD skins (`<model>00.skin`, `01.skin`, …) and only
    textures that aren't already provided by 3.3.5. Overwriting a shared texture
    can change unrelated stock effects. See the [tool reference](../scripts/README.md#m2_downport)

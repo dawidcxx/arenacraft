@@ -3,12 +3,19 @@ const options = @import("options.zig");
 const archives = @import("archives");
 const dbc = @import("dbc");
 const dbc_options = @import("dbc_options.zig");
+const asset_options = @import("asset_options.zig");
+const assets = @import("asset_tool");
 
 pub fn main(init: std.process.Init) !u8 {
     const arena = init.arena.allocator();
     const args = try init.minimal.args.toSlice(arena);
     const opts = options.parse(arena, args[1..]) catch |err| {
-        const help = if (args.len > 1 and std.mem.eql(u8, args[1], "dbc-dump")) dbc_options.help else options.help;
+        const help = if (args.len > 1 and std.mem.eql(u8, args[1], "dbc-dump"))
+            dbc_options.help
+        else if (args.len > 1 and std.meta.stringToEnum(asset_options.Kind, args[1]) != null)
+            asset_options.help
+        else
+            options.help;
         std.debug.print("resources-tool: {t}\n{s}", .{ err, help });
         return 2;
     };
@@ -18,6 +25,26 @@ pub fn main(init: std.process.Init) !u8 {
     switch (opts.command) {
         .help => try out.writeAll(options.help),
         .dbc_help => try out.writeAll(dbc_options.help),
+        .asset_help => try out.writeAll(asset_options.help),
+        .asset => |asset| {
+            const result = switch (asset.action) {
+                .convert => |convert| assets.convert.run(init.io, arena, out, convert, asset.json),
+                .inspect => |inspect| assets.inspect.run(init.io, arena, out, inspect, asset.json),
+                .formats => |to| assets.convert.formats(out, to, asset.json),
+                .deps => |deps| assets.deps.run(init.io, arena, out, deps, asset.json),
+            };
+            result catch |err| {
+                const action = @tagName(asset.action);
+                if (asset.json and err != error.WriteFailed) {
+                    try std.json.Stringify.value(.{ .command = action, .@"error" = @errorName(err) }, .{}, out);
+                    try out.writeByte('\n');
+                    try out.flush();
+                } else {
+                    std.debug.print("resources-tool: {s}: {t}\n", .{ action, err });
+                }
+                return 1;
+            };
+        },
         .dbc_dump => |query| {
             dbc.run(init.io, init.gpa, out, "../..", query) catch |err| {
                 std.debug.print("resources-tool: dbc-dump '{s}': {t}", .{ query.table, err });
