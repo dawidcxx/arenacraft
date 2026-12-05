@@ -65,7 +65,6 @@
 #include "Pet.h"
 #include "PetitionMgr.h"
 #include "PreBuffs.hpp"
-#include "PriestTalents.hpp"
 #include "QuestDef.h"
 #include "Realm.h"
 #include "ReputationMgr.h"
@@ -11202,20 +11201,6 @@ void Player::AddSpellAndCategoryCooldowns(SpellInfo const* spellInfo, uint32 ite
     if (catrec > 0 && !spellInfo->HasAttribute(SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS))
     {
       ApplySpellMod(spellInfo->Id, SPELLMOD_COOLDOWN, catrec, spell);
-    }
-
-    // Arenacraft PTR Holy Affinity: the priest's own Fear spells have a longer
-    // cooldown. Applied after the spell mods and only to spells with an actual
-    // cooldown.
-    if (int32 fearCooldown = arenacraft::priest::holyAffinityFearCooldownIncreaseMs(this))
-    {
-      if (spellInfo->GetAllEffectsMechanicMask() & (1 << MECHANIC_FEAR))
-      {
-        if (rec > 0)
-          rec += fearCooldown;
-        if (catrec > 0 && !spellInfo->HasAttribute(SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS))
-          catrec += fearCooldown;
-      }
     }
 
     if (int32 cooldownMod = GetTotalAuraModifier(SPELL_AURA_MOD_COOLDOWN))

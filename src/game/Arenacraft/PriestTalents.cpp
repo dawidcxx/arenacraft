@@ -101,42 +101,6 @@ bool isFlashHeal(uint32_t spellId) { return contains(FlashHealSpells, spellId); 
 
 bool isSmite(uint32_t spellId) { return contains(SmiteSpells, spellId); }
 
-int32_t holyAffinityFearReductionMs(Unit const* caster)
-{
-  if (!isDevRealm() || !caster)
-    return 0;
-
-  // The dummy effect carries the flat reduction (2 sec) so the tooltip and the
-  // server stay in sync through the DBC overlay.
-  if (AuraEffect const* marker = caster->GetAuraEffect(HolyAffinitySpellId, EFFECT_1))
-    if (marker->GetAmount() > 0)
-      return marker->GetAmount() * 1000;
-
-  // Fallback for an aura created from an older DBC split.
-  if (caster->HasAura(HolyAffinitySpellId))
-    return 2000;
-
-  return 0;
-}
-
-int32_t holyAffinityFearCooldownIncreaseMs(Unit const* caster)
-{
-  if (!isDevRealm() || !caster)
-    return 0;
-
-  // The dummy effect carries the flat increase (3 sec) so the tooltip and the
-  // server stay in sync through the DBC overlay.
-  if (AuraEffect const* marker = caster->GetAuraEffect(HolyAffinitySpellId, EFFECT_2))
-    if (marker->GetAmount() > 0)
-      return marker->GetAmount() * 1000;
-
-  // Fallback for an aura created from an older DBC split.
-  if (caster->HasAura(HolyAffinitySpellId))
-    return 3000;
-
-  return 0;
-}
-
 bool prayerOfHealingAppliesArchangel(uint32_t spellId, Unit const* caster)
 {
   return isDevRealm() && caster && isPrayerOfHealing(spellId) && caster->HasAura(ArchangelsPrayerSpellId);

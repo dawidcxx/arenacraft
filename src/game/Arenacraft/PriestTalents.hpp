@@ -47,16 +47,6 @@ inline constexpr uint8_t SurgeOfLightMaxCharges = 2;
 [[nodiscard]] bool isFlashHeal(uint32_t spellId);
 [[nodiscard]] bool isSmite(uint32_t spellId);
 
-// PTR Holy Affinity: how much shorter this caster's Fear spells should last.
-// Reads the marker amount from the Holy Affinity buff (2 sec), 0 when not
-// talented.
-[[nodiscard]] int32_t holyAffinityFearReductionMs(Unit const* caster);
-
-// PTR Holy Affinity: how much longer this caster's Fear spells should be on
-// cooldown. Reads the marker amount from the Holy Affinity buff (3 sec), 0
-// when not talented.
-[[nodiscard]] int32_t holyAffinityFearCooldownIncreaseMs(Unit const* caster);
-
 // PTR Archangel's Prayer: true when `caster`'s Prayer of Healing should hand
 // Archangel to everyone it heals.
 [[nodiscard]] bool prayerOfHealingAppliesArchangel(uint32_t spellId, Unit const* caster);

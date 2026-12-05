@@ -17,6 +17,7 @@
 
 #include "Unit.h"
 #include "AccountMgr.h"
+#include "AncestralWinds.hpp"
 #include "ArenaSpectator.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
@@ -52,7 +53,6 @@
 #include "PetAI.h"
 #include "Player.h"
 #include "PriestTalents.hpp"
-#include "AncestralWinds.hpp"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
@@ -15394,11 +15394,6 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
       break;
     }
   }
-
-  // Arenacraft PTR Holy Affinity: the priest's own Fear spells last 2 sec less.
-  // Applied after diminishing returns and the percentage modifiers above.
-  if (!positive && (spellProto->GetSpellMechanicMaskByEffectMask(effectMask) & (1 << MECHANIC_FEAR)))
-    duration -= arenacraft::priest::holyAffinityFearReductionMs(this);
 
   return std::max(duration, 0);
 }

@@ -3158,9 +3158,13 @@
     //
     // 91100 learns two passive buffs: 91131 Holy Affinity (+7% Holy crit, -2 sec
     // Fear duration, +3 sec Fear cooldown) and 91132 Shadow Weakness (-50%
-    // Shadow Word: Pain / Devouring Plague duration). 91110 is a passive
-    // dummy marker read by Spell::DoAllEffectOnTarget, which hands Archangel
-    // (91010) to every Prayer of Healing target. 91010 above is now 12 s.
+    // Shadow Word: Pain / Devouring Plague duration). The Fear penalties are
+    // real SPELL_AURA_ADD_FLAT_MODIFIER effects (SPELLMOD_DURATION /
+    // SPELLMOD_COOLDOWN) on the Fear and Psychic Scream family flags, not
+    // hidden dummy markers, so the client tooltips show the changed numbers.
+    // 91110 is a passive dummy marker read by Spell::DoAllEffectOnTarget, which
+    // hands Archangel (91010) to every Prayer of Healing target. 91010 above is
+    // now 12 s.
     //
     // Empowered Healing (33158-33162) gains a third, dummy effect carrying the
     // 10/20/30/40/50% mana refund for critical Greater Heal / Flash Heal /
@@ -3171,8 +3175,8 @@
     // Holy Affinity (91100) - PTR replacement for Spirit of Redemption in Talent.dbc
     // row 1561. The talent spell itself is a learn-spell wrapper that grants two
     // passive buffs, because the effects do not fit in one spell:
-    //   91131 Holy Affinity: +7% Holy crit plus two dummy markers read by the
-    //         core (2 sec Fear duration cut, 3 sec Fear cooldown increase).
+    //   91131 Holy Affinity: +7% Holy crit plus two flat spellmods that apply
+    //         to Fear and Psychic Scream (duration -2 sec, cooldown +3 sec).
     //   91132 Shadow Weakness: -50% duration on Shadow Word: Pain and
     //         Devouring Plague through SPELLMOD_DURATION.
     // The duration cut also halves the number of DoT ticks, so their total
@@ -3493,8 +3497,8 @@
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
         6, // 80 EffectBasePoints[0]
-        1, // 81 EffectBasePoints[1]
-        2, // 82 EffectBasePoints[2]
+        -2001, // 81 EffectBasePoints[1] - -2000 ms Fear duration (ADD_FLAT_MODIFIER)
+        2999, // 82 EffectBasePoints[2] - +3000 ms Fear cooldown (ADD_FLAT_MODIFIER)
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
@@ -3508,8 +3512,8 @@
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
         71, // 95 EffectApplyAuraName[0]
-        4, // 96 EffectApplyAuraName[1]
-        4, // 97 EffectApplyAuraName[2]
+        107, // 96 EffectApplyAuraName[1] - SPELL_AURA_ADD_FLAT_MODIFIER
+        107, // 97 EffectApplyAuraName[2] - SPELL_AURA_ADD_FLAT_MODIFIER
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
         0, // 100 EffectAmplitude[2]
@@ -3523,8 +3527,8 @@
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
         2, // 110 EffectMiscValue[0]
-        0, // 111 EffectMiscValue[1]
-        0, // 112 EffectMiscValue[2]
+        1, // 111 EffectMiscValue[1] - SPELLMOD_DURATION
+        11, // 112 EffectMiscValue[2] - SPELLMOD_COOLDOWN
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
         0, // 115 EffectMiscValueB[2]
@@ -3537,10 +3541,10 @@
         0, // 122 EffectSpellClassMask[0]
         0, // 123 EffectSpellClassMask[1]
         0, // 124 EffectSpellClassMask[2]
-        0, // 125 EffectSpellClassMask[3]
+        66560, // 125 EffectSpellClassMask[3] - Fear 0x400 | Psychic Scream 0x10000
         0, // 126 EffectSpellClassMask[4]
         0, // 127 EffectSpellClassMask[5]
-        0, // 128 EffectSpellClassMask[6]
+        66560, // 128 EffectSpellClassMask[6] - Fear 0x400 | Psychic Scream 0x10000
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]

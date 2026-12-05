@@ -330,9 +330,14 @@ included). Duration (15 sec) and cooldown (3 min) are unchanged.
 party.
 
 Holy Affinity is a talent spell that learns two passive buffs because the
-effects do not fit in one spell: `91131` grants +7% Holy crit plus two dummy
-markers the core reads for the priest's own Fear spells (-2 sec duration,
-+3 sec cooldown), and `91132` is a `SPELLMOD_DURATION` buff that makes Shadow
+effects do not fit in one spell: `91131` grants +7% Holy crit plus two
+`SPELL_AURA_ADD_FLAT_MODIFIER` effects for the priest's own Fear and Psychic
+Scream spells (`SPELLMOD_DURATION` -2000 ms, `SPELLMOD_COOLDOWN` +3000 ms,
+class mask `0x10400` = Fear `0x400` | Psychic Scream `0x10000`). Using real
+spellmods instead of dummy markers means the client applies them to the Fear
+and Psychic Scream tooltips too (same mechanism as Glyph of Psychic Scream),
+and the core applies them through the normal spellmod path. `91132` is a
+`SPELLMOD_DURATION` buff that makes Shadow
 Word: Pain and Devouring Plague last 50% less time. Shortening a DoT aura halves
 its tick count, so its total damage falls with it; the per-tick amount is not
 increased to compensate. Archangel's Prayer uses the Archangel icon (4404) and
@@ -348,10 +353,10 @@ Ardent Defender uses for `66235 -> 66233`), so the resolve is applied after the
 heal lands, blocks another save for 2 min, and plays the pillar of light via
 stock `SpellVisual` 41 (ImpactKit 70, Resurrection Low Base). The talent and
 buff descriptions use `\r\n` line breaks. The server-side behavior
-is in `src/game/Arenacraft/PriestTalents.cpp` (plus the Fear cooldown hook in
-`Player::AddSpellAndCategoryCooldowns` and the Archangel AuraScript in
-`src/game/Scripts/Spells/spell_priest.cpp`); the new spell records are in
-`Spell.zon`. `data/sql/updates/db_characters/2026_11_29_01.sql` removes the old
+is in `src/game/Arenacraft/PriestTalents.cpp` (the Fear duration and cooldown
+penalties are pure DBC spellmods and need no core hook); the Archangel
+AuraScript is in `src/game/Scripts/Spells/spell_priest.cpp`; the new spell
+records are in `Spell.zon`. `data/sql/updates/db_characters/2026_11_29_01.sql` removes the old
 rank spells from `character_talent`.
 
 Check the patched row before shipping:
