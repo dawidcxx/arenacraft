@@ -111,8 +111,8 @@ The file also replaces Guardian Spirit in the Holy tree with **Holy Ward**
 1) now grants Holy Ward; the Guardian Spirit spell `47788` and its script are
 left untouched, so this only stops the tree from granting it. Holy Ward is
 instant, has a 30 sec cooldown, and no global cooldown (`StartRecoveryCategory`
-0, `StartRecoveryTime` 0; not the standard 133 category). Its 0.5 sec aura
-(`DurationIndex` 327) grants the Medallion-style loss-of-control immunity plus
+0, `StartRecoveryTime` 0; not the standard 133 category). Its 1 sec aura
+(`DurationIndex` 36) grants the Medallion-style loss-of-control immunity plus
 silence immunity, removes existing CC on use
 (`SPELL_ATTR1_IMMUNITY_PURGES_EFFECT`), and is usable during a cast
 (`SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING`) while remaining uncastable when

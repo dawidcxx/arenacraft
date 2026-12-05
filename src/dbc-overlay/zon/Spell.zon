@@ -9927,7 +9927,7 @@
     // SPELL_ATTR1_IMMUNITY_PURGES_EFFECT attribute removes existing CC on use.
     // Spell::EffectInterruptCast also skips interrupting a unit that has this
     // aura, so the warded target's casts cannot be interrupted. The aura lasts
-    // 0.5 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
+    // 1 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
     // Flawless Fang on-use) for its animation.
     .{
         91130, // 0 Id
@@ -9970,7 +9970,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        327, // 40 DurationIndex (0.5 s)
+        36, // 40 DurationIndex (1 s)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
