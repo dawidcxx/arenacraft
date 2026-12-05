@@ -1,7 +1,13 @@
 #!/usr/bin/env bun
 /**
- * sync_resources - publish the local `resources/` tree to the PTR host and
- * restart the launcher so it rebuilds `patch-R.mpq`.
+ * sync_resources - sync the local `resources/` tree with the PTR host.
+ *
+ * Push (default) publishes `resources/` to the PTR host and restarts the
+ * launcher so it rebuilds `patch-R.mpq`:
+ *
+ *   1. rsync `resources/` into `~/ptr/resources` on the host;
+ *   2. restart `podman-arenacraft-launcher` through the sudo rule in
+ *      arenacraft-infra.
  *
  * The PTR launcher container mounts the deploy user's home read-only:
  *
@@ -9,24 +15,46 @@
  *
  * `ac launcher-server` packs patch-R once at startup, so the restart at the end
  * is what makes a new model/texture/icon reach clients; without it the new
- * files sit on disk unused. `data/` (DBCs, maps, vmaps, mmaps) is not touched
- * by this script.
+ * files sit on disk unused.
  *
- * Steps:
- *   1. rsync `resources/` into `~/ptr/resources` on the host;
- *   2. restart `podman-arenacraft-launcher` through the sudo rule in
- *      arenacraft-infra.
+ * Pull (`--pull`) copies the host tree back down into `resources/`, e.g. to
+ * recover files that only exist on the server:
+ *
+ *   ./scripts/sync_resources --pull
+ *
+ * Diff (`--diff`) lists what the sync directions would move, without
+ * transferring anything:
+ *
+ *   ./scripts/sync_resources --diff
+ *
+ * A pull does not restart anything. All modes are additive (nothing is
+ * deleted) and use `--checksum`; `data/` (DBCs, maps, vmaps, mmaps) is never
+ * touched.
  */
 import { $ } from "bun";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { Command } from "commander";
 import { repoRoot } from "./lib/repo.ts";
+
+const program = new Command();
+program
+  .name("sync_resources")
+  .description("Publish resources/ to the PTR host, pull it back down, or diff the two trees.")
+  .option("--pull", "copy ~/ptr/resources down into the local resources/ tree instead of pushing")
+  .option("--diff", "list changed/added/missing files against the PTR host without transferring anything")
+  .parse(process.argv);
+
+const { pull, diff } = program.opts<{ pull: boolean; diff: boolean }>();
+if (pull && diff) fail("--pull and --diff are mutually exclusive");
 
 const host = "arenacraft@logon.arenacraft.fun";
 const remoteRoot = "ptr";
+const remoteResources = `${remoteRoot}/resources`;
 const service = "podman-arenacraft-launcher";
 
 const resourcesDir = join(repoRoot, "resources");
+const remoteUrl = `${host}:${remoteResources}/`;
 
 // `-c` (checksum) instead of rsync's size+mtime quick check: the PTR serves
 // this tree read-only, so identical files must not be rewritten. The sync is
@@ -39,6 +67,10 @@ const rsyncFlags = [
   "--info=progress2",
   "--partial",
 ];
+
+// --diff is a dry run, so no compression/progress/partial; `-i` itemizes every
+// transfer as `%i %n%L`.
+const diffFlags = ["-a", "-c", "-n", "-i", "--no-motd"];
 
 function fail(message: string): never {
   console.error(message);
@@ -59,33 +91,96 @@ async function step(label: string, run: () => Promise<unknown>): Promise<void> {
   console.log(`   done in ${Math.round((performance.now() - started) / 1000)}s`);
 }
 
-if (!existsSync(resourcesDir)) fail(`missing local directory: ${resourcesDir}`);
+/** Fail unless the remote resources tree exists (a wrong host would look empty). */
+async function requireRemote(): Promise<void> {
+  const res = await $`ssh ${host} test -d ${remoteResources}`.nothrow().quiet();
+  if (res.exitCode !== 0) fail(`missing remote directory: ${host}:~/${remoteResources}`);
+}
+
+interface Transfer {
+  path: string;
+  /** file does not exist on the receiving side yet */
+  created: boolean;
+}
+
+/**
+ * Dry-run one direction of the sync and return the files rsync would transfer.
+ * Directories and attribute-only differences are ignored; exit code 24 means
+ * "source files vanished mid-scan", which is fine for a listing.
+ */
+async function scan(from: string, to: string): Promise<Transfer[]> {
+  const res = await $`rsync ${diffFlags} ${from} ${to}`.nothrow().quiet();
+  if (res.exitCode !== 0 && res.exitCode !== 24) {
+    fail(`rsync scan failed (exit ${res.exitCode}): ${res.stderr.toString().trim()}`);
+  }
+
+  const transfers: Transfer[] = [];
+  for (const line of res.stdout.toString().split("\n")) {
+    // `%i` is always 11 chars, then a space, then the name (`%L` appends
+    // " -> target" for symlinks, which `resources/` does not use today).
+    const item = line.slice(0, 11);
+    if (item.length < 11) continue;
+    if (item[1] === "d") continue; // directory
+    if (item[0] !== ">" && item[0] !== "<") continue; // not an actual transfer
+    transfers.push({ path: line.slice(12).replace(/ -> .*$/, ""), created: item.includes("+++++++++") });
+  }
+  return transfers.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+function printList(label: string, paths: string[]): void {
+  console.log(`\n${label} (${paths.length})`);
+  if (paths.length === 0) console.log("  (none)");
+  for (const path of paths) console.log(`  ${path}`);
+}
+
 if (!Bun.which("rsync")) fail("rsync not found in PATH");
 if (!Bun.which("ssh")) fail("ssh not found in PATH");
 
 console.log(`repo: ${repoRoot}`);
 console.log(`host: ${host}:~/${remoteRoot}`);
 
-await step(`create ~/${remoteRoot}/resources on ${host}`, () =>
-  $`ssh ${host} mkdir -p ${remoteRoot}/resources`,
-);
+if (diff) {
+  await requireRemote();
+  mkdirSync(resourcesDir, { recursive: true });
 
-const sizes = await $`du -sh ${resourcesDir}`.text();
-console.log("\nlocal: ", sizes.trim());
+  // remote -> local: newly created files are on the PTR only, the rest differ.
+  const down = await scan(remoteUrl, `${resourcesDir}/`);
+  // local -> remote: newly created files exist locally only (missing on PTR).
+  const up = await scan(`${resourcesDir}/`, remoteUrl);
 
-await step(`rsync resources/ -> ${host}:~/${remoteRoot}/resources/`, () =>
-  $`rsync ${rsyncFlags} ${resourcesDir}/ ${host}:${remoteRoot}/resources/`,
-);
+  printList("added (on PTR, not local)", down.filter((t) => t.created).map((t) => t.path));
+  printList("changed (different content)", down.filter((t) => !t.created).map((t) => t.path));
+  printList("missing (local, not on PTR)", up.filter((t) => t.created).map((t) => t.path));
+} else if (pull) {
+  await requireRemote();
 
-const remote = await $`ssh ${host} du -sh ${remoteRoot}/resources`.text();
-console.log(`\nremote: ${remote.trim()}`);
+  const remote = await $`ssh ${host} du -sh ${remoteResources}`.text();
+  console.log("\nremote: ", remote.trim());
 
-await step(`restart ${service} (rebuilds patch-R)`, () =>
-  $`ssh ${host} sudo systemctl restart ${service}`,
-);
+  mkdirSync(resourcesDir, { recursive: true });
 
-const state = (await $`ssh ${host} systemctl is-active ${service}`.text()).trim();
-console.log(`\n${service}: ${state}`);
-if (state !== "active") fail(`service is ${state}`);
+  await step(`rsync ${remoteUrl} -> resources/`, () => $`rsync ${rsyncFlags} ${remoteUrl} ${resourcesDir}/`);
+
+  const size = await $`du -sh ${resourcesDir}`.text();
+  console.log(`\nlocal:  ${size.trim()}`);
+} else {
+  if (!existsSync(resourcesDir)) fail(`missing local directory: ${resourcesDir}`);
+
+  await step(`create ~/${remoteResources} on ${host}`, () => $`ssh ${host} mkdir -p ${remoteResources}`);
+
+  const sizes = await $`du -sh ${resourcesDir}`.text();
+  console.log("\nlocal: ", sizes.trim());
+
+  await step(`rsync resources/ -> ${remoteUrl}`, () => $`rsync ${rsyncFlags} ${resourcesDir}/ ${remoteUrl}`);
+
+  const remote = await $`ssh ${host} du -sh ${remoteResources}`.text();
+  console.log(`\nremote: ${remote.trim()}`);
+
+  await step(`restart ${service} (rebuilds patch-R)`, () => $`ssh ${host} sudo systemctl restart ${service}`);
+
+  const state = (await $`ssh ${host} systemctl is-active ${service}`).text().trim();
+  console.log(`\n${service}: ${state}`);
+  if (state !== "active") fail(`service is ${state}`);
+}
 
 console.log("\ndone");

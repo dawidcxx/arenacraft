@@ -52,6 +52,7 @@
 #include "PetAI.h"
 #include "Player.h"
 #include "PriestTalents.hpp"
+#include "AncestralWinds.hpp"
 #include "ReputationMgr.h"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
@@ -9163,6 +9164,13 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
   // Get triggered aura spell info
   SpellInfo const* auraSpellInfo = triggeredByAura->GetSpellInfo();
 
+  // Arenacraft: Ancestral Winds procs stock Windfury Attack; that attack must
+  // not chain another Ancestral Winds proc.
+  if (auraSpellInfo->Id == arenacraft::ancestralWinds::BuffSpellId && procSpell &&
+      (procSpell->Id == arenacraft::ancestralWinds::WindfuryAttackSpellId ||
+       procSpell->Id == arenacraft::ancestralWinds::WindfuryOffhandAttackSpellId))
+    return false;
+
   // Basepoints of trigger aura
   int32 triggerAmount = triggeredByAura->GetAmount();
 
@@ -9171,6 +9179,21 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
 
   Unit* target      = nullptr;
   int32 basepoints0 = 0;
+
+  // Arenacraft: Ancestral Winds triggers Windfury Attack, which carries no
+  // target data of its own (its weapon-damage effect otherwise looks positive).
+  // Always land the extra attack on the unit that was hit, and use the stock
+  // off-hand variant when the proc came from an off-hand attack.
+  if (auraSpellInfo->Id == arenacraft::ancestralWinds::BuffSpellId)
+  {
+    if (!victim || !victim->IsAlive())
+      return false;
+
+    trigger_spell_id = (procFlags & PROC_FLAG_DONE_OFFHAND_ATTACK)
+                           ? arenacraft::ancestralWinds::WindfuryOffhandAttackSpellId
+                           : arenacraft::ancestralWinds::WindfuryAttackSpellId;
+    target           = victim;
+  }
 
   if (triggeredByAura->GetAuraType() == SPELL_AURA_PROC_TRIGGER_SPELL_WITH_VALUE)
     basepoints0 = triggerAmount;

@@ -1156,22 +1156,6 @@ class spell_sha_t8_electrified : public AuraScript
   }
 };
 
-// CUSTOM SPELL : 80869
-class spell_sha_acenstral_winds : public AuraScript
-{
-  PrepareAuraScript(spell_sha_acenstral_winds);
-
-  bool CheckProc(ProcEventInfo& eventInfo)
-  {
-    // Should not proc if windfury totem is not up!
-
-    // use default dbc proc chance..
-    return true;
-  }
-
-  void Register() override { DoCheckProc += AuraCheckProcFn(spell_sha_acenstral_winds::CheckProc); }
-};
-
 void AddSC_shaman_spell_scripts()
 {
   RegisterSpellScript(spell_sha_totem_of_wrath);

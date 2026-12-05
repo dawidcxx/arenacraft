@@ -16,6 +16,7 @@
  */
 
 #include "Spell.h"
+#include "AncestralWinds.hpp"
 #include "ArenaSpectator.h"
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
@@ -6050,6 +6051,11 @@ SpellCastResult Spell::CheckCast(bool strict)
   if (m_caster->IsPlayer())
     if (((Player const*)m_caster)->IsSpectator() && m_spellInfo->Id != SPECTATOR_SPELL_BINDSIGHT)
       return SPELL_FAILED_NOT_HERE;
+
+  // Arenacraft: Ancestral Winds (91200) only empowers a live Windfury Totem.
+  if (m_spellInfo->Id == arenacraft::ancestralWinds::SpellId &&
+      !arenacraft::ancestralWinds::findTotem(m_caster->ToPlayer()))
+    return SPELL_FAILED_TOTEMS;
 
   SpellCastResult res = SPELL_CAST_OK;
 

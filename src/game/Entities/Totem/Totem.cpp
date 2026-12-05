@@ -16,6 +16,7 @@
  */
 
 #include "Totem.h"
+#include "AncestralWinds.hpp"
 #include "Group.h"
 #include "ObjectMgr.h"
 #include "Player.h"
@@ -93,17 +94,8 @@ void Totem::InitSummon()
     }
   }
 
-  // dawid: Check for Ancestral Winds talent being activated
-  if (GetEntry() == WINDFURY_TOTEM)
-  {
-    if (GetOwner()->HasAura(80867))
-    {
-      CastSpell(this, GetSpell(1), true);
-    }
-  }
-
   // Some totems can have both instant effect and passive spell
-  else if (GetSpell(1))
+  if (GetSpell(1))
   {
     CastSpell(this, GetSpell(1), true);
   }
@@ -149,6 +141,11 @@ void Totem::UnSummon(uint32 msTime)
     }
 
     owner->RemoveAurasDueToSpell(GetSpell(), GetGUID());
+
+    // Ancestral Winds only lasts while the totem that granted it is alive.
+    if (GetEntry() == WINDFURY_TOTEM)
+      if (Player* player = owner->ToPlayer())
+        arenacraft::ancestralWinds::removeFromParty(player, GetGUID());
 
     // Remove Sentry Totem Aura
     if (GetEntry() == SENTRY_TOTEM_ENTRY)

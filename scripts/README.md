@@ -70,28 +70,47 @@ in `nix develop` for WDBC and ZON queries.
 
 ## sync_resources
 
-Publishes the local `resources/` working tree to the PTR host and restarts the
-launcher container. The PTR launcher mounts that tree read-only
-(`~/ptr/resources` -> `AC_RESOURCES_DIR`), and `ac launcher-server` packs
-`patch-R` once at startup, so the restart is what makes a model/texture/icon
-change reach clients.
+Publishes the local `resources/` working tree to the PTR host (or pulls it back
+down) and, when pushing, restarts the launcher container. The PTR launcher
+mounts that tree read-only (`~/ptr/resources` -> `AC_RESOURCES_DIR`), and
+`ac launcher-server` packs `patch-R` once at startup, so the restart is what
+makes a model/texture/icon change reach clients.
 
 ```bash
+# push local resources/ to the PTR host and restart the launcher
 ./scripts/sync_resources
+
+# pull ~/ptr/resources from the PTR host into the local resources/
+./scripts/sync_resources --pull
+
+# list what a push/pull would move, without transferring anything
+./scripts/sync_resources --diff
 ```
 
-It takes no options and always does the same two things:
+Push (the default) always does the same two things:
 
 1. rsyncs `resources/` to `~/ptr/resources` on
    `arenacraft@logon.arenacraft.fun`;
 2. restarts `podman-arenacraft-launcher` via `sudo`.
 
-It does not touch `data/` and does not run `ac dbc-overlay`; DBCs, maps and the
-rest of the base data are deployed separately. rsync runs with
-`--checksum`, so unchanged files are not rewritten under the running launcher,
-and it is additive (nothing is deleted). The restart needs the `NOPASSWD` rule
-for that unit in `arenacraft-infra`
-(`hosts/netcupbox/arenacraft/default.nix`).
+Pull (`--pull`) rsyncs `~/ptr/resources/` back into the local `resources/`
+(creating it if needed) and restarts nothing — use it to recover files that
+only exist on the server.
+
+Diff (`--diff`) runs a checksumming dry run in both directions and prints three
+sorted lists, without touching either side:
+
+- `added` — on the PTR but not local;
+- `changed` — present on both sides with different content;
+- `missing` — local but not on the PTR.
+
+`--pull` and `--diff` are mutually exclusive.
+
+Neither direction touches `data/` or runs `ac dbc-overlay`; DBCs, maps and the
+rest of the base data are deployed separately. rsync runs with `--checksum`, so
+unchanged files are not rewritten under the running launcher, and it is
+additive (nothing is deleted). The restart needs the `NOPASSWD` rule for that
+unit in `arenacraft-infra` (`hosts/netcupbox/arenacraft/default.nix`).
 
 ## restore_local_backup
 

@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "AncestralWinds.hpp"
 #include "Battleground.h"
 #include "BattlegroundIC.h"
 #include "BattlegroundMgr.h"
@@ -24,7 +25,6 @@
 #include "Common.h"
 #include "Creature.h"
 #include "DynamicObject.h"
-#include "SmokeBomb.hpp"
 #include "Formulas.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
@@ -48,6 +48,7 @@
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "SkillExtraItems.h"
+#include "SmokeBomb.hpp"
 #include "SocialMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -1914,8 +1915,7 @@ void Spell::EffectPersistentAA(SpellEffIndex effIndex)
 
         DynamicObject* ring = new DynamicObject(false);
         if (ring->CreateDynamicObject(caster->GetMap()->GenerateLowGuid<HighGuid::DynamicObject>(), caster,
-                                      arenacraft::smokeBomb::RingSpellId, ringPos, radius,
-                                      DYNAMIC_OBJECT_AREA_SPELL))
+                                      arenacraft::smokeBomb::RingSpellId, ringPos, radius, DYNAMIC_OBJECT_AREA_SPELL))
         {
           ring->SetDuration(m_spellAura->GetDuration());
         }
@@ -3932,6 +3932,19 @@ void Spell::EffectScriptEffect(SpellEffIndex effIndex)
 
       Position dest = m_caster->GetNearPosition(2.0f, 0.0f);
       unitTarget->CastSpell(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), 57604, true);
+      return;
+    }
+    // Arenacraft: Ancestral Winds (91200) - empower the shaman's live Windfury
+    // Totem. Only members already carrying that totem's Windfury aura get the
+    // buff, and the totem is the aura caster so UnSummon can clean them up.
+    case 91200:
+    {
+      Player* owner = m_caster->ToPlayer();
+      if (!owner)
+        return;
+
+      if (Creature* totem = arenacraft::ancestralWinds::findTotem(owner))
+        arenacraft::ancestralWinds::applyToParty(owner, totem);
       return;
     }
     // Shadow Flame (All script effects, not just end ones to prevent player from dodging the last triggered spell)
