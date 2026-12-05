@@ -281,6 +281,20 @@ placed in the Restoration tab by `SkillLineAbility.zon` row 90004; the old
 rank rows are removed from `character_talent` by
 `data/sql/updates/db_characters/2026_12_05_00.sql`.
 
+The same file rewrites Tidal Force (`55198` and its buff `55166`). The buff is
+still 20% crit per stack, but `StackAmount` goes 3 -> 4 so the cooldown starts
+at 80% instead of 60%, and its `EffectSpellClassMask` is widened to all bits.
+`55198`'s `EffectBasePoints` goes 59 -> 79 so its `$s1` tooltip macro reports
+80%, and both descriptions now say "all your spells" instead of naming the
+three heals. On the server side, `SpellInfo::IsAffectedBySpellMod`
+(`src/game/Spells/SpellInfo.cpp`) bypasses the family/mask check for aura
+`55166`, so the bonus reaches every spell, including shaman spells that have no
+`SpellFamilyFlags` at all. `SpellInfoCorrections.cpp` also pins the server
+stack count to 4, so the mechanic does not depend on the overlay being applied.
+`SpellMgr::LoadSpellProcEvents` widens `55198`'s proc to all shaman spell
+damage classes and periodic ticks, so any critical spell, heal or damage,
+consumes one 20% stack.
+
 Holy Affinity is a talent spell that learns two passive buffs because the
 effects do not fit in one spell: `91131` grants +7% Holy crit plus two dummy
 markers the core reads for the priest's own Fear spells (-2 sec duration,

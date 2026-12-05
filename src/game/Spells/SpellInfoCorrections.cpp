@@ -857,6 +857,9 @@ void SpellMgr::LoadSpellInfoCorrections()
                 {
                   spellInfo->DurationEntry = sSpellDurationStore.LookupEntry(18);
                   spellInfo->ProcCharges   = 0;
+                  // Arenacraft: start at 80% crit (4 x 20%) instead of 60%.
+                  if (spellInfo->Id == 55166)
+                    spellInfo->StackAmount = 4;
                 });
 
   // Healing Stream Totem

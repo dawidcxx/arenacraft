@@ -1,3 +1,4 @@
 {
-    "nixEnvSelector.nixFile": "${workspaceFolder}/flake.nix"
+    "nixEnvSelector.nixFile": "${workspaceFolder}/flake.nix",
+    "cmake.sourceDirectory": "/home/dawid/code/arenacraft2-reference-cores/arenacraft/deps/argon2"
 }
