@@ -27,8 +27,8 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 (the visual ones add Smoke Bomb's friendly/hostile cloud and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings and
 Archangel's back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
-Feral tab, Leap of Faith/Archangel in the Priest Discipline tab, and Holy Ward
-in the Priest Holy tab; `Talent.zon` replaces the Empowered Renew talent with
+Feral tab, Leap of Faith and Holy Ward in the Priest Holy tab, and Archangel in
+the Priest Discipline tab; `Talent.zon` replaces the Empowered Renew talent with
 Embraced by the Flame, three priest Holy talents with Holy Affinity / Leap of
 Faith / Archangel's Prayer, and Guardian Spirit with Holy Ward; `Item.zon` and
 `GlyphProperties.zon` carry the PTR custom glyph item "Glyph of Powershot", see

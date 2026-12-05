@@ -28,12 +28,12 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
-    // Leap of Faith (91003), same shape as Power Word: Shield (row 7928):
-    // Discipline (613), Priest only (ClassMask 1 << (5 - 1) = 16), so it lands
-    // in the Discipline spellbook tab instead of General.
+    // Leap of Faith (91003) is a Holy talent (Talent.dbc row 1637, TalentTab
+    // 202), so put it in the Holy spellbook tab like Flash Heal (row 5107) and
+    // Holy Ward: Holy (56), Priest only (ClassMask 1 << 4 = 16).
     .{
         90001, // 0 ID (unused by the client, must be unique)
-        613, // 1 SkillLine: Discipline (Priest)
+        56, // 1 SkillLine: Holy (Priest)
         91003, // 2 Spell: Leap of Faith (Arenacraft)
         0, // 3 RaceMask: all races
         16, // 4 ClassMask: Priest (1 << 4)
