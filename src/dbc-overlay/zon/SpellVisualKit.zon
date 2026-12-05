@@ -295,16 +295,18 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0]
     },
-    // Fleshripper visual aura kit: an empty kit whose only job is to host the
-    // SpellVisualKitModelAttach row that puts the backported BFA cone on the
-    // enemy's back. SpellVisual 6369 uses it as StateKit (field 4) for the
-    // hidden 2 sec aura that Fleshripper triggers on each cone target.
+    // Fleshripper visual aura kit: played on each victim (TargetImpactKit on
+    // Fleshripper's visual and StateKit for the hidden 2 sec aura 91313). The
+    // ChestEffect slot attaches the backported BFA cone to the victim's torso;
+    // this is the same kit-slot mechanism stock target effects use, so it
+    // works on any unit model. The SpellVisualKitModelAttach row additionally
+    // puts a copy on the upper back (attachment 16, ChestBloodBack).
     .{
         6363, // 0 Id
         -1, // 1 StartAnimID
         -1, // 2 AnimID
         0, // 3 HeadEffect
-        0, // 4 ChestEffect
+        6371, // 4 ChestEffect -> backported BFA blood cone on the victim
         0, // 5 BaseEffect
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
@@ -322,12 +324,11 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
-    // Fleshripper (spell 91311) cast: Shockwave's kit 9854 geometry (Shockwave
-    // Area world effect 4058) with Mutilate's AnimID 212, CharProc[0] 8, and
-    // the new whip sound 3338 instead of Shockwave's 12981. The downported BFA
-    // blood cone is not in this caster kit; it is attached to the target's back
-    // by kit 6363 (see SpellVisualKitModelAttach.zon). The Shockwave impact
-    // model stays in ImpactKit 9855.
+    // Fleshripper (spell 91311) cast: Shockwave's kit 9854 skeleton with
+    // Mutilate's AnimID 212, CharProc[0] 8, and the new whip sound 3338
+    // instead of Shockwave's 12981. The cone is NOT drawn on the caster any
+    // more: kit 6363 (TargetImpactKit / aura StateKit) renders it on each
+    // victim's body instead.
     .{
         6368, // 0 Id
         -1, // 1 StartAnimID
@@ -343,10 +344,39 @@
         0, // 11 SpecialEffect[0]
         0, // 12 SpecialEffect[1]
         0, // 13 SpecialEffect[2]
-        4058, // 14 WorldEffect -> Shockwave Area
+        0, // 14 WorldEffect (nothing on the caster)
         3338, // 15 SoundID -> SoundEntries 3338 (Sound\Item\Weapons\Whip\BullWhipHit1.wav)
         0, // 16 ShakeID
         8, // 17 CharProc[0] (Mutilate)
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+    // Fleshripper instant-area kit: a drop-in replacement for Shockwave's stock
+    // area kit 9856 (BaseEffect/WorldEffect 4058 = warrior_shockwave_area.mdx).
+    // Both slots point at the backported BFA blood cone. The visual currently
+    // does NOT use it - the cone must stay on the victim, so kit 6363 is used
+    // instead - but the row stays defined (the overlay tool cannot delete rows)
+    // in case an area-side effect is wanted again.
+    .{
+        91900, // 0 Id
+        -1, // 1 StartAnimID
+        0, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        6371, // 5 BaseEffect -> backported BFA blood cone
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        6371, // 14 WorldEffect -> backported BFA blood cone
+        0, // 15 SoundID (whip sound stays in cast kit 6368)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
         -1, // 18 CharProc[1]
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
