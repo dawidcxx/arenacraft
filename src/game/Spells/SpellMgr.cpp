@@ -1829,6 +1829,22 @@ void SpellMgr::LoadSpellProcEvents()
     spellProcEvent.customChance       = fields[10].Get<float>();
     spellProcEvent.cooldown           = fields[11].Get<uint32>();
 
+    // Arenacraft: Tidal Force (55198) burns a stack on every critical spell,
+    // offensive or healing, instead of only on critical heals. Keep the shaman
+    // family requirement but drop the heal-only family mask, and listen to all
+    // spell damage classes plus periodic ticks. procEx stays crit-only.
+    if (spellId == 55198)
+    {
+      spellProcEvent.procFlags = PROC_FLAG_DONE_SPELL_MELEE_DMG_CLASS | PROC_FLAG_DONE_SPELL_RANGED_DMG_CLASS |
+                                 PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_NONE_DMG_CLASS_NEG |
+                                 PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_POS | PROC_FLAG_DONE_SPELL_MAGIC_DMG_CLASS_NEG |
+                                 PROC_FLAG_DONE_PERIODIC;
+      spellProcEvent.spellFamilyMask[0] = 0;
+      spellProcEvent.spellFamilyMask[1] = 0;
+      spellProcEvent.spellFamilyMask[2] = 0;
+      spellProcEvent.procEx             = PROC_EX_CRITICAL_HIT;
+    }
+
     // PROC_SPELL_PHASE_NONE is by default PROC_SPELL_PHASE_HIT
     if (spellProcEvent.procPhase == PROC_SPELL_PHASE_NONE)
     {

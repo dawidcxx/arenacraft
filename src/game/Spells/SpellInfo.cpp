@@ -1330,6 +1330,14 @@ bool SpellInfo::IsAffectedBySpellMod(SpellModifier const* mod) const
     return false;
   }
 
+  // Arenacraft: Tidal Force (55198) grants the 55166 crit bonus to every spell,
+  // not just the stock Healing Wave / Lesser Healing Wave / Chain Heal mask.
+  // Zero-flag shaman spells would never match even an all-ones mask, so bypass
+  // the family/mask check for this aura. The DBC mask is still widened so the
+  // client sees the same thing where it evaluates the spellmod itself.
+  if (mod->spellId == 55166)
+    return true;
+
   if (!sScriptMgr->OnIsAffectedBySpellModCheck(affectSpell, this, mod))
   {
     return true;
