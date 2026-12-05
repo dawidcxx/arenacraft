@@ -228,17 +228,23 @@ Fleshripper is a Combat rogue finisher with Shockwave's 10 yd frontal cone,
 doubled (253 base / 509 die sides / 740 per combo point), and the attack-power
 coefficient is doubled from 0.07 to 0.14 per combo point in
 `Spell::EffectSchoolDMG` via `arenacraft::rogue::fleshripperApBonus`. It uses
-`SpellVisual` 6368 (Shockwave sound/impact/area, Mutilate animation) and the
-stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. Fleshripper's
-second effect triggers a hidden 2 sec marker aura (91013) on each cone target;
-that aura's `SpellVisual` 6369 uses `StateKit` 6363, which attaches the
-backported BFA Nazmir blood-troll cone (`SpellVisualEffectName` 6371 ->
-`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) to the enemy's back at quarter
-scale. The model was converted from MD21 v274 to MD20 v264 with a separate
-3.3.5 skin; its particle emitters are stripped because the air particles render
-as green artifacts in 3.3.5, leaving only the cone mesh. The cast kit plays
-SoundEntries 3338 (`Sound\Item\Weapons\Whip\BullWhipHit1.wav`) instead of
-Shockwave's 12981; the instant-area kit remains the stock Shockwave kit 9856.
+`SpellVisual` 6368 (Mutilate animation, whip sound, blood cone) and the
+stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. The backported BFA
+Nazmir blood-troll cone (`SpellVisualEffectName` 6371 ->
+`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) is drawn **on each victim, not
+on the caster**: kit 6363 carries it as a `ChestEffect` (the same kit-slot
+mechanism stock unit-attached spell models use) and a
+`SpellVisualKitModelAttach` row also puts a copy on attachment 16
+(`ChestBloodBack`). Kit 6363 is both `SpellVisual` 6368's `TargetImpactKit` and
+the `StateKit` of the hidden 2 sec marker aura (`91013`) that Fleshripper's
+second effect triggers on every cone target. The cast kit has no `WorldEffect`
+and the visual has no `ImpactKit`/`InstantAreaKit`, so nothing renders on the
+player. The model is drawn at quarter scale. It was converted from MD21 v274 to
+MD20 v264 with a separate 3.3.5 skin; its particle emitters are stripped because
+the air particles render as green artifacts in 3.3.5, leaving only the cone
+mesh. The cast kit plays SoundEntries 3338
+(`Sound\Item\Weapons\Whip\BullWhipHit1.wav`) instead of Shockwave's 12981, and
+no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
 
 Death Mark (91012) replaces Nerves of Steel in row 1707. It is a single-rank
