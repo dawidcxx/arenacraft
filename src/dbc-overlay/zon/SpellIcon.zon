@@ -26,4 +26,7 @@
     // extracted from the Legion client (the WoD Iron Maidens icon) and shipped
     // in resources/Interface/Icons. Reserved for the custom spell that uses it.
     .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
+    // Smeared in Blood (spell 91314), Fleshripper's splash debuff. Placeholder
+    // icon made for Arenacraft; the BLP ships in resources/Interface/Icons.
+    .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
 }

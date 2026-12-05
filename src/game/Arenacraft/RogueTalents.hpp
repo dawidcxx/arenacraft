@@ -7,7 +7,7 @@ class Unit;
 
 // Arenacraft Combat rogue talent changes. The tooltips live in
 // `src/dbc-overlay/zon/Spell.zon`; the server-side behavior is in
-// `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`,
+// `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`, `Unit::ModSpellDuration`,
 // `Player::CastItemCombatSpell` and `spell_rog_tricks_of_the_trade::HandleProc`.
 namespace arenacraft::rogue
 {
@@ -28,6 +28,11 @@ inline constexpr uint32_t FleshripperSpellId = 91311;
 // strong. The DBC row doubles the flat/per-point damage; this is the doubled
 // attack-power coefficient that Eviscerate adds in Spell::EffectSchoolDMG.
 inline constexpr float FleshripperApScalePerCombo = 0.14f;
+
+// Smeared in Blood (Fleshripper splash debuff, 6 sec). Its dummy aura carries
+// the combo points spent on Fleshripper and makes Blind and Fear effects on the
+// target last 1 sec longer per point.
+inline constexpr uint32_t SmearedInBloodSpellId = 91314;
 
 // Adrenaline Rush (Combat). Its spell row is overlaid for 10 sec / 1 min
 // cooldown / +30% Energy regeneration and it refills Energy on use; this id is
@@ -68,4 +73,15 @@ void playBackstabVisual(Unit* caster, Unit* target);
 // Attack-power damage added by Fleshripper, exactly twice Eviscerate's
 // per-combo-point coefficient.
 [[nodiscard]] int32_t fleshripperApBonus(uint8_t comboPoints, float attackPower);
+
+// Extra duration (milliseconds) Smeared in Blood grants to a Blind or Fear
+// effect. `comboPoints` is the dummy aura's amount.
+[[nodiscard]] int32_t smearedInBloodDurationBonusMs(int32_t comboPoints);
+
+// True when `mechanicMask` includes Blind (MECHANIC_DISORIENTED) or Fear.
+[[nodiscard]] bool isBlindOrFearMechanicMask(uint32_t mechanicMask);
+
+// Puts Smeared in Blood on a Fleshripper splash target. The spell's dummy aura
+// amount is the combo points spent, so the duration bonus scales per point.
+void applySmearedInBlood(Unit* caster, Unit* target, uint8_t comboPoints);
 } // namespace arenacraft::rogue

@@ -559,8 +559,15 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
       else if (m_spellInfo->Id == arenacraft::rogue::FleshripperSpellId)
       {
         if (Player* player = m_caster->ToPlayer())
-          damage += arenacraft::rogue::fleshripperApBonus(player->GetComboPoints(),
-                                                          player->GetTotalAttackPowerValue(BASE_ATTACK));
+        {
+          uint8 comboPoints = player->GetComboPoints();
+          damage += arenacraft::rogue::fleshripperApBonus(comboPoints, player->GetTotalAttackPowerValue(BASE_ATTACK));
+
+          // Every cone victim except the spell's primary target is smeared in
+          // blood for 6 sec (Blind/Fear duration scales with the points spent).
+          if (unitTarget != m_targets.GetUnitTarget())
+            arenacraft::rogue::applySmearedInBlood(player, unitTarget, comboPoints);
+        }
       }
       // Eviscerate
       else if (m_spellInfo->SpellFamilyFlags[0] & 0x00020000)

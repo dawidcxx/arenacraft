@@ -40,7 +40,7 @@ are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4406:
+`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4407:
 
 ```zig
 .{
@@ -50,6 +50,7 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
     .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
     .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
     .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
+    .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
 }
 ```
 
@@ -397,10 +398,12 @@ effect triggers that aura with `TARGET_UNIT_TARGET_ENEMY` rather than the cone
 target, so only the unit the finisher was used on gets it. `SpellVisual` 6368
 has no `TargetImpactKit` (which would replay on every cone target), no
 `ImpactKit` and no `InstantAreaKit`, and the cast kit has no `WorldEffect`, so
-the cone never renders on the player or on incidental cone targets. The cone is drawn at
-quarter scale and was converted from MD21 v274 to MD20 v264 with a separate
-3.3.5 skin; its particle emitters are stripped because the air particles render
-as green artifacts in 3.3.5, leaving only the cone mesh.
+the cone never renders on the player or on incidental cone targets. The model
+reaches ~53 yd from its origin at ~80 degrees wide, so it is drawn at 0.2 scale
+to cover the same footprint as the actual 10 yd / 90 degree Fleshripper cone. It
+was converted from MD21 v274 to MD20 v264 with a separate 3.3.5 skin; its
+particle emitters are stripped because the air particles render as green
+artifacts in 3.3.5, leaving only the cone mesh.
 
 The cast itself also plays the downported BFA `BackStab_Cast_Base` crescent
 slashes (`SpellVisualEffectName` 6376 ->
@@ -414,6 +417,17 @@ The cast kit plays SoundEntries 3338
 no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
 
+Smeared in Blood (91314) is Fleshripper's splash debuff: a 6 sec physical
+debuff applied to every cone victim except the spell's primary target. Its
+dummy aura (`SPELL_AURA_DUMMY`) amount is the combo points spent on
+Fleshripper, and while it is active Blind and Fear effects on the target last
+1 sec longer per point, applied after diminishing returns. The spell is cast
+from `Spell::EffectSchoolDMG` via `arenacraft::rogue::applySmearedInBlood`, and
+the duration bonus is applied in `Unit::ModSpellDuration` through the
+`smearedInBloodDurationBonusMs`/`isBlindOrFearMechanicMask` helpers. It uses
+the placeholder `SpellIcon` 4407 (`ability_rogue_smearedinblood`, shipped in
+`resources/Interface/Icons`).
+
 Death Mark (91312) replaces Nerves of Steel in row 1707. It is a single-rank
 active ability: target-only, no energy cost, and it instantly grants 5 combo
 points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It uses
@@ -426,9 +440,14 @@ talent rows.
 
 Riposte's Combat tier 2 row 301 is repointed at Weapon Expertise
 (30919/30920, passive) and keeps its Deflection rank-2 prerequisite. Weapon
-Expertise's old tier 5 row 1703 is repointed at the existing custom Smoke Bomb
-(91000, with 91001 as the triggered caster aura) and keeps its Blade Flurry
-prerequisite; that row also gets `addToSpellBook` because Smoke Bomb is active.
+Expertise also gets a second passive effect that reduces Eviscerate's energy
+cost by 15: `Spell.zon` rows 30919/30920 add a flat `SPELLMOD_COST` modifier
+(aura 107, misc 14) scoped to the rogue Eviscerate flag `0x20000`, and set the
+spell family to rogue (8) so `Player::ApplySpellMod` matches. Fleshripper has
+no family flags, so it is unaffected. Weapon Expertise's old tier 5 row 1703 is
+repointed at the existing custom Smoke Bomb (91000, with 91001 as the triggered
+caster aura) and keeps its Blade Flurry prerequisite; that row also gets
+`addToSpellBook` because Smoke Bomb is active.
 Existing 14251 talent rows are removed by `2026_12_04_01.sql`, and the swapped
 talents are refunded by `2026_12_04_02.sql`.
 

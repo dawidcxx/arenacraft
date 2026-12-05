@@ -15023,7 +15023,8 @@
     // Effect 1 triggers hidden visual aura 91313 on the spell's primary target
     // only (TARGET_UNIT_TARGET_ENEMY, not the cone), so the backported BFA
     // blood cone shows up on the victim Fleshripper was used on and is not
-    // duplicated onto every other enemy caught in the cone.
+    // duplicated onto every other enemy caught in the cone. The core also
+    // applies Smeared in Blood (91314) to every other cone victim.
 
     .{
         91311, // 0
@@ -15685,5 +15686,680 @@
         "", // 168
         0, // 169
         "", // 170
+    },
+    // Smeared in Blood (91314) - Arenacraft, Fleshripper splash debuff
+    // ---------------------------------------------------------------------------
+    //
+    // Fleshripper applies this 6 sec debuff to every cone victim except its
+    // primary target. The dummy aura amount is the combo points spent on
+    // Fleshripper; Unit::ModSpellDuration adds 1 sec per point to Blind and
+    // Fear effects applied to the target. The icon is a placeholder.
+
+    .{
+        91314, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        67108880, // 4 Attributes (IS_ABILITY | AURA_IS_DEBUFF)
+        0, // 5 AttributesEx
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28 CastingTimeIndex (instant)
+        0, // 29 RecoveryTime
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38 BaseLevel
+        0, // 39
+        32, // 40 DurationIndex (SpellDuration 32 = 6 sec)
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        2, // 46 RangeIndex (melee)
+        0, // 47
+        0, // 48
+        0, // 49 StackAmount
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        -1, // 68 EquippedItemClass
+        0, // 69
+        0, // 70
+        6, // 71 Effect[0] (APPLY_AURA)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        0, // 74 EffectDieSides[0] (fixed; cast supplies the combo points)
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        0, // 80 EffectBasePoints[0] (overridden with the combo points)
+        0, // 81
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        6, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_TARGET_ENEMY)
+        0, // 87
+        0, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        0, // 92
+        0, // 93
+        0, // 94
+        4, // 95 EffectApplyAuraName[0] (SPELL_AURA_DUMMY)
+        0, // 96
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        0, // 110
+        0, // 111
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        0, // 125
+        0, // 126
+        0, // 127
+        0, // 128
+        0, // 129
+        0, // 130
+        0, // 131 SpellVisual[0] (none)
+        0, // 132
+        4407, // 133 SpellIconID (SpellIcon 4407)
+        0, // 134
+        0, // 135
+        "Smeared in Blood", // 136 SpellName[0]
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        0, // 152
+        "", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        0, // 169
+        "More susceptible to Fear and Blind effects.", // 170 Description[0]
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        0, // 186 unused
+        "More susceptible to Fear and Blind effects.", // 187 ToolTip[0]
+        "", // 188
+        "", // 189
+        "", // 190
+        "", // 191
+        "", // 192
+        "", // 193
+        "", // 194
+        "", // 195
+        "", // 196
+        "", // 197
+        "", // 198
+        "", // 199
+        "", // 200
+        "", // 201
+        "", // 202
+        0, // 203 unused
+        0, // 204 unused
+        0, // 205 unused
+        0, // 206 unused
+        0, // 207 unused
+        0, // 208 SpellFamilyName (generic)
+        0, // 209 SpellFamilyFlags[0] (no Eviscerate talent/glyph synergy)
+        0, // 210
+        0, // 211
+        0, // 212
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 unused
+        1065353216, // 216 EffectDamageMultiplier[0]
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219
+        0, // 220
+        0, // 221
+        0, // 222
+        0, // 223
+        0, // 224
+        1, // 225 SchoolMask (physical)
+        0, // 226
+        0, // 227
+        0, // 228
+        1065353216, // 229 EffectBonusMultiplier[0]
+        1065353216, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    // ---------------------------------------------------------------------------
+    // Weapon Expertise (30919/30920) - Arenacraft
+    // ---------------------------------------------------------------------------
+    //
+    // Stock is a pure expertise passive. The Combat talent now also reduces the
+    // energy cost of Eviscerate by 15: effect 1 is a passive flat spellmod
+    // (SPELLMOD_COST) with the rogue family flag 0x20000 (Eviscerate). The
+    // SpellFamilyName is changed from generic to rogue so Player::ApplySpellMod
+    // matches the Eviscerate spells. Fleshripper has family flags 0, so it is
+    // not affected.
+
+    .{
+        30919, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        448, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28
+        0, // 29
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38
+        0, // 39
+        21, // 40
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        6, // 71 Effect[0] (APPLY_AURA - expertise)
+        6, // 72 Effect[1] (APPLY_AURA - Eviscerate cost)
+        0, // 73
+        1, // 74
+        1, // 75 EffectDieSides[1]
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        4, // 80 EffectBasePoints[0] (expertise)
+        -16, // 81 EffectBasePoints[1] (-15 energy, value-1)
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        1, // 86
+        1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
+        1, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        0, // 92
+        0, // 93
+        0, // 94
+        240, // 95 EffectApplyAuraName[0] (MOD_EXPERTISE)
+        107, // 96 EffectApplyAuraName[1] (ADD_FLAT_MODIFIER)
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        0, // 101
+        0, // 102
+        0, // 103
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        0, // 110
+        14, // 111 EffectMiscValue[1] (SPELLMOD_COST)
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        131072, // 125 EffectSpellClassMask[1] (Eviscerate 0x20000)
+        0, // 126 EffectSpellClassMask[1]
+        0, // 127 EffectSpellClassMask[1]
+        0, // 128
+        0, // 129
+        0, // 130
+        0, // 131
+        0, // 132
+        239, // 133
+        0, // 134
+        0, // 135
+        "Weapon Expertise", // 136
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        16712190, // 152
+        "Rank 1", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        16712190, // 169
+        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 15.", // 170 Description[0]
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        16712190, // 186
+        "", // 187
+        "", // 188
+        "", // 189
+        "", // 190
+        "", // 191
+        "", // 192
+        "", // 193
+        "", // 194
+        "", // 195
+        "", // 196
+        "", // 197
+        "", // 198
+        "", // 199
+        "", // 200
+        "", // 201
+        "", // 202
+        16712188, // 203
+        0, // 204
+        0, // 205
+        0, // 206
+        0, // 207
+        8, // 208 SpellFamilyName (rogue)
+    },
+    .{
+        30920, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        448, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28
+        0, // 29
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38
+        0, // 39
+        21, // 40
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        6, // 71 Effect[0] (APPLY_AURA - expertise)
+        6, // 72 Effect[1] (APPLY_AURA - Eviscerate cost)
+        0, // 73
+        1, // 74
+        1, // 75 EffectDieSides[1]
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        9, // 80 EffectBasePoints[0] (expertise)
+        -16, // 81 EffectBasePoints[1] (-15 energy, value-1)
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        1, // 86
+        1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
+        1, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        0, // 92
+        0, // 93
+        0, // 94
+        240, // 95 EffectApplyAuraName[0] (MOD_EXPERTISE)
+        107, // 96 EffectApplyAuraName[1] (ADD_FLAT_MODIFIER)
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        0, // 101
+        0, // 102
+        0, // 103
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        0, // 110
+        14, // 111 EffectMiscValue[1] (SPELLMOD_COST)
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        131072, // 125 EffectSpellClassMask[1] (Eviscerate 0x20000)
+        0, // 126 EffectSpellClassMask[1]
+        0, // 127 EffectSpellClassMask[1]
+        0, // 128
+        0, // 129
+        0, // 130
+        0, // 131
+        0, // 132
+        239, // 133
+        0, // 134
+        0, // 135
+        "Weapon Expertise", // 136
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        16712190, // 152
+        "Rank 2", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        16712190, // 169
+        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 15.", // 170 Description[0]
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        16712190, // 186
+        "", // 187
+        "", // 188
+        "", // 189
+        "", // 190
+        "", // 191
+        "", // 192
+        "", // 193
+        "", // 194
+        "", // 195
+        "", // 196
+        "", // 197
+        "", // 198
+        "", // 199
+        "", // 200
+        "", // 201
+        "", // 202
+        16712188, // 203
+        0, // 204
+        0, // 205
+        0, // 206
+        0, // 207
+        8, // 208 SpellFamilyName (rogue)
     },
 }

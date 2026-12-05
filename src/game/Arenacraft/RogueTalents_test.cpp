@@ -87,3 +87,19 @@ TEST_CASE("fleshripper attack power scaling is twice eviscerate")
   CHECK(fleshripperApBonus(5, 5000.0f) == 3500);
   CHECK(fleshripperApBonus(5, 100.0f) == 70);
 }
+
+TEST_CASE("smeared in blood extends blind and fear duration per combo point")
+{
+  using arenacraft::rogue::isBlindOrFearMechanicMask;
+  using arenacraft::rogue::smearedInBloodDurationBonusMs;
+
+  CHECK(smearedInBloodDurationBonusMs(0) == 0);
+  CHECK(smearedInBloodDurationBonusMs(1) == 1000);
+  CHECK(smearedInBloodDurationBonusMs(5) == 5000);
+
+  CHECK(isBlindOrFearMechanicMask(1u << MECHANIC_FEAR));
+  CHECK(isBlindOrFearMechanicMask(1u << MECHANIC_DISORIENTED));
+  CHECK(isBlindOrFearMechanicMask((1u << MECHANIC_FEAR) | (1u << MECHANIC_STUN)));
+  CHECK_FALSE(isBlindOrFearMechanicMask(1u << MECHANIC_STUN));
+  CHECK_FALSE(isBlindOrFearMechanicMask(0));
+}

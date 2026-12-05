@@ -17,6 +17,7 @@
 
 #include "Unit.h"
 #include "AccountMgr.h"
+#include "AncestralWinds.hpp"
 #include "ArenaSpectator.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
@@ -52,7 +53,6 @@
 #include "PetAI.h"
 #include "Player.h"
 #include "PriestTalents.hpp"
-#include "AncestralWinds.hpp"
 #include "ReputationMgr.h"
 #include "RogueTalents.hpp"
 #include "ScriptMgr.h"
@@ -9986,8 +9986,7 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
     // when the critical Sinister Strike lands from behind. Seal Fate and the
     // Netherblade set bonus still use 14189 normally.
     if (auraSpellInfo->Id == arenacraft::rogue::GlyphOfSinisterStrikeSpellId &&
-        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(
-            procSpell, victim && victim->HasInArc(M_PI, this)))
+        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(procSpell, victim && victim->HasInArc(M_PI, this)))
       return false;
 
     victim = nullptr;
@@ -15411,8 +15410,16 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
 
   // Arenacraft PTR Holy Affinity: the priest's own Fear spells last 2 sec less.
   // Applied after diminishing returns and the percentage modifiers above.
-  if (!positive && (spellProto->GetSpellMechanicMaskByEffectMask(effectMask) & (1 << MECHANIC_FEAR)))
+  uint32 mechanicMask = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+  if (!positive && (mechanicMask & (1 << MECHANIC_FEAR)))
     duration -= arenacraft::priest::holyAffinityFearReductionMs(this);
+
+  // Arenacraft Combat rogue Smeared in Blood: Blind and Fear effects on a
+  // smeared target last 1 sec longer per combo point spent on Fleshripper.
+  // Also applied after diminishing returns.
+  if (!positive && target && arenacraft::rogue::isBlindOrFearMechanicMask(mechanicMask))
+    if (AuraEffect const* smeared = target->GetAuraEffect(arenacraft::rogue::SmearedInBloodSpellId, EFFECT_0))
+      duration += arenacraft::rogue::smearedInBloodDurationBonusMs(smeared->GetAmount());
 
   return std::max(duration, 0);
 }

@@ -106,16 +106,18 @@
     // free in the 3.3.5 table. All of the BFA model's particle emitters are
     // stripped (its air particles render as green artifacts in 3.3.5); only the
     // cone mesh remains. The model is attached to the target's back by
-    // SpellVisualKitModelAttach 6363, and its scale is a quarter of the BFA
-    // source scale to fit on a character.
+    // SpellVisualKitModelAttach 6363. The raw mesh reaches ~53 yd out from its
+    // origin at ~80 degrees wide, so 0.2 makes its footprint match SpellRadius
+    // 13 (the 10 yd / 90 degree Fleshripper cone); the old 0.25 quarter-scale
+    // was ~33% too large for the actual area.
     .{
         6371, // 0 Id
         "Fleshripper Blood Cone", // 1 Name
         "spells\\8fx_nazmir_bloodtroll_basickit_cone.mdx", // 2 FileName
         0.0, // 3 AreaEffectSize
-        0.25, // 4 Scale (4x smaller than the BFA source)
-        0.125, // 5 MinAllowedScale
-        0.375, // 6 MaxAllowedScale
+        0.2, // 4 Scale (fits the 10 yd / 90 degree cone, not a character)
+        0.1, // 5 MinAllowedScale
+        0.3, // 6 MaxAllowedScale
     },
     // Fleshripper (spell 91311): additional backstab slash on the caster. BFA
     // SpellVisualEffectName 396 "BackStab_Cast_Base" (model
