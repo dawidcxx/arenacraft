@@ -15020,10 +15020,10 @@
     // doubled attack-power part (0.14 per combo point) is added in
     // Spell::EffectSchoolDMG via arenacraft::rogue::fleshripperApBonus.
     //
-    // Effect 1 triggers hidden visual aura 91313 on every cone target; that
-    // aura's StateKit puts the backported BFA blood cone on the enemy's back.
-    // SpellVisual 6368 keeps Shockwave's cast sound + impact/area visuals with
-    // Mutilate's animation; the icon is the stock inv_misc_head_tuskarr BLP.
+    // Effect 1 triggers hidden visual aura 91313 on the spell's primary target
+    // only (TARGET_UNIT_TARGET_ENEMY, not the cone), so the backported BFA
+    // blood cone shows up on the victim Fleshripper was used on and is not
+    // duplicated onto every other enemy caught in the cone.
 
     .{
         91311, // 0
@@ -15113,13 +15113,13 @@
         0, // 84 EffectMechanic[1]
         0, // 85
         104, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CONE_ENEMY_104)
-        104, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CONE_ENEMY_104)
+        6, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_TARGET_ENEMY - primary victim)
         0, // 88
         0, // 89
         0, // 90
         0, // 91
         13, // 92 EffectRadiusIndex[0] (SpellRadius 13 = 10 yd)
-        13, // 93 EffectRadiusIndex[1] (same 10 yd cone as effect 0)
+        0, // 93 EffectRadiusIndex[1] (unused - effect 1 is single-target)
         0, // 94
         0, // 95
         0, // 96 EffectApplyAuraName[1]

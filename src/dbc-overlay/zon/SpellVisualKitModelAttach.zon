@@ -28,10 +28,11 @@
         0.0, // 9 Roll
     },
     // Fleshripper (spell 91311): kit 6363 puts the backported BFA blood cone
-    // on each victim. Attachment 16 is ChestBloodBack (upper back, not the
-    // cloak "Back" point 12); stock spells such as Saronite Rock use it for
-    // back-mounted spell models. Kit 6363 is both the TargetImpactKit of
-    // SpellVisual 6368 and the StateKit of the hidden 2 sec aura 91313.
+    // on the primary victim. Attachment 16 is ChestBloodBack (upper back, not
+    // the cloak "Back" point 12); stock spells such as Saronite Rock use it
+    // for back-mounted spell models. Kit 6363 is used only as the StateKit of
+    // the hidden 2 sec aura 91313, so only the unit Fleshripper was used on
+    // gets it; enemies merely caught in the cone do not.
     .{
         6363, // 0 Id
         6363, // 1 KitID -> SpellVisualKit 6363 (Fleshripper victim kit)

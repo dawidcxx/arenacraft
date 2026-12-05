@@ -387,18 +387,29 @@ coefficient is doubled from 0.07 to 0.14 per combo point in
 `SpellVisual` 6368 (Mutilate animation, whip sound, blood cone) and the
 stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. The backported BFA
 Nazmir blood-troll cone (`SpellVisualEffectName` 6371 ->
-`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) is drawn **on each victim, not
-on the caster**: kit 6363 carries it as a `ChestEffect` (the same kit-slot
-mechanism stock unit-attached spell models use) and a
-`SpellVisualKitModelAttach` row also puts a copy on attachment 16
-(`ChestBloodBack`). Kit 6363 is both `SpellVisual` 6368's `TargetImpactKit` and
-the `StateKit` of the hidden 2 sec marker aura (`91313`) that Fleshripper's
-second effect triggers on every cone target. The cast kit has no `WorldEffect`
-and the visual has no `ImpactKit`/`InstantAreaKit`, so nothing renders on the
-player. The model is drawn at quarter scale. It was converted from MD21 v274 to
-MD20 v264 with a separate 3.3.5 skin; its particle emitters are stripped because
-the air particles render as green artifacts in 3.3.5, leaving only the cone
-mesh. The cast kit plays SoundEntries 3338
+`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) is drawn **on the primary
+target only, not on the caster and not on every cone target**: kit 6363 carries
+it as a `ChestEffect` (the same kit-slot mechanism stock unit-attached spell
+models use) and a `SpellVisualKitModelAttach` row also puts a copy on attachment
+16 (`ChestBloodBack`). Kit 6363 is used only by the hidden 2 sec marker aura
+(`91313`) as both `StateKit` and `TargetImpactKit`, and Fleshripper's second
+effect triggers that aura with `TARGET_UNIT_TARGET_ENEMY` rather than the cone
+target, so only the unit the finisher was used on gets it. `SpellVisual` 6368
+has no `TargetImpactKit` (which would replay on every cone target), no
+`ImpactKit` and no `InstantAreaKit`, and the cast kit has no `WorldEffect`, so
+the cone never renders on the player or on incidental cone targets. The cone is drawn at
+quarter scale and was converted from MD21 v274 to MD20 v264 with a separate
+3.3.5 skin; its particle emitters are stripped because the air particles render
+as green artifacts in 3.3.5, leaving only the cone mesh.
+
+The cast itself also plays the downported BFA `BackStab_Cast_Base` crescent
+slashes (`SpellVisualEffectName` 6376 ->
+`spells\backstab_cast_base.mdx`, texture `spells\gradientcrescent.blp`) from
+cast kit 6368's `BaseEffect`, so two white arcs appear in front of the rogue
+during the Mutilate animation. That model was converted from MD21 v272 to MD20
+v264 with its own `.skin` and draws at 4x scale.
+
+The cast kit plays SoundEntries 3338
 (`Sound\Item\Weapons\Whip\BullWhipHit1.wav`) instead of Shockwave's 12981, and
 no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.

@@ -295,12 +295,12 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0]
     },
-    // Fleshripper visual aura kit: played on each victim (TargetImpactKit on
-    // Fleshripper's visual and StateKit for the hidden 2 sec aura 91313). The
-    // ChestEffect slot attaches the backported BFA cone to the victim's torso;
-    // this is the same kit-slot mechanism stock target effects use, so it
-    // works on any unit model. The SpellVisualKitModelAttach row additionally
-    // puts a copy on the upper back (attachment 16, ChestBloodBack).
+    // Fleshripper visual aura kit: played on the primary victim through the
+    // StateKit of the hidden 2 sec aura 91313. The ChestEffect slot attaches
+    // the backported BFA cone to the victim's torso; this is the same kit-slot
+    // mechanism stock unit-attached spell models use, so it works on any unit
+    // model. The SpellVisualKitModelAttach row additionally puts a copy on the
+    // upper back (attachment 16, ChestBloodBack).
     .{
         6363, // 0 Id
         -1, // 1 StartAnimID
@@ -326,16 +326,17 @@
     },
     // Fleshripper (spell 91311) cast: Shockwave's kit 9854 skeleton with
     // Mutilate's AnimID 212, CharProc[0] 8, and the new whip sound 3338
-    // instead of Shockwave's 12981. The cone is NOT drawn on the caster any
-    // more: kit 6363 (TargetImpactKit / aura StateKit) renders it on each
-    // victim's body instead.
+    // instead of Shockwave's 12981. BaseEffect 6376 adds the downported
+    // BackStab_Cast_Base crescent slashes in front of the caster. The blood
+    // cone is NOT drawn on the caster: kit 6363 (TargetImpactKit / aura
+    // StateKit) renders it on each victim's body instead.
     .{
         6368, // 0 Id
         -1, // 1 StartAnimID
         212, // 2 AnimID (Mutilate)
         0, // 3 HeadEffect
         0, // 4 ChestEffect
-        0, // 5 BaseEffect
+        6376, // 5 BaseEffect -> backstab crescent slashes on the caster
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
         0, // 8 BreathEffect
