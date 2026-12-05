@@ -33,24 +33,26 @@ and Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon` replaces the
 Empowered Renew talent with Embraced by the Flame, three priest Holy talents
 with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian Spirit with
 Holy Ward, and repoints the Combat rogue talents (Killing Spree -> Fleshripper,
-Nerves of Steel -> Death Mark, Riposte/Weapon Expertise -> Smoke Bomb);
+Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke Bomb);
 `Item.zon` and `GlyphProperties.zon` carry the PTR custom glyph item "Glyph of
 Powershot", see [custom-items](custom-items.md)); all ten DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4407:
+`TextureFilename: string`) currently adds icon IDs 4400-4408:
 
 ```zig
 .{
     .{ 4400, "Interface\\Icons\\priest_spell_leapoffaith_a" },
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },
     .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
+    .{ 4403, "Interface\\Icons\\inv_misc_head_tuskarr" },
     .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
     .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
     .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
     .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
+    .{ 4408, "Interface\\Icons\\INV_Sword_35" },
 }
 ```
 
@@ -110,11 +112,12 @@ Both rank tooltips are rewritten; the server applies the same fix via
 `SpellInfoCorrections.cpp` (see [server_side_balance](server_side_balance.md)).
 
 The same file also rewrites the two Improved Sprint ranks (13743/13875, fields
-0-170) for the live rework: the Sprint movement speed bonus drops by 25%/50% and
-its duration by 3/6 sec, while its cooldown drops by 60/120 sec. The rank spells
-become three passive flat spellmods on Sprint (`SPELLMOD_COOLDOWN` +
-`SPELLMOD_EFFECT1` + `SPELLMOD_DURATION`, rogue family flag `0x40`), and the
-description spells it out. This overlay is the only definition of the rework;
+0-170) for the live rework and renames the talent to **Persistent Pursuit**: the
+Sprint movement speed bonus drops by 25%/50% and its duration by 3/6 sec, while
+its cooldown drops by 60/120 sec. The rank spells become three passive flat
+spellmods on Sprint (`SPELLMOD_COOLDOWN` + `SPELLMOD_EFFECT1` +
+`SPELLMOD_DURATION`, rogue family flag `0x40`), and the description spells it
+out. This overlay is the only definition of the rework;
 there is no `SpellInfoCorrections.cpp` fallback for these ranks (see
 [server_side_balance](server_side_balance.md)).
 
@@ -131,7 +134,7 @@ The same file adds Death Mark (91312), replacing Nerves of Steel in `Talent.zon`
 row 1707: a single-rank active Combat ability that is target-only, costs no
 energy and instantly grants 5 combo points through the stock
 `SPELL_EFFECT_ADD_COMBO_POINTS` effect. It uses the stock
-`inv_jewelry_talisman_01` icon (SpellIcon 315) and has no cooldown.
+`inv_misc_bone_skull_02` icon (SpellIcon 3841) and has a 1 min cooldown.
 `SkillLineAbility.zon` row 90006 puts it in the Combat spellbook tab;
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes the old Nerves of
 Steel talent rows (31130/31131) so the points are refunded.
@@ -343,7 +346,7 @@ and the Combat rogue Killing Spree replacement):
 | 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Affinity (91100) |
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
-| 301 | 2 / 1 | Riposte (14251) | Weapon Expertise (30919/30920) |
+| 301 | 2 / 1 | Riposte (14251) | Execution Mastery (30919/30920) |
 | 1703 | 5 / 1 | Weapon Expertise (30919/30920) | Smoke Bomb (91000) |
 | 1707 | 6 / 2 | Nerves of Steel (31130/31131) | Death Mark (91312) |
 | 2076 | 10 / 1 | Killing Spree (51690) | Fleshripper (91311) |
@@ -431,26 +434,38 @@ the placeholder `SpellIcon` 4407 (`ability_rogue_smearedinblood`, shipped in
 Death Mark (91312) replaces Nerves of Steel in row 1707. It is a single-rank
 active ability: target-only, no energy cost, and it instantly grants 5 combo
 points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It uses
-the stock `inv_jewelry_talisman_01` icon (SpellIcon 315), has a 1 min
+the stock `inv_misc_bone_skull_02` icon (SpellIcon 3841), has a 1 min
 cooldown, and is placed in the Combat spellbook tab by `SkillLineAbility.zon`
 row 90006. Its `Stances` mask (field 12) is 0, so the Premeditation clone does
 not inherit the stealth-form requirement.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
 talent rows.
 
-Riposte's Combat tier 2 row 301 is repointed at Weapon Expertise
-(30919/30920, passive) and keeps its Deflection rank-2 prerequisite. Weapon
-Expertise also gets a second passive effect that reduces Eviscerate's energy
-cost by 10 per rank (10/20): `Spell.zon` rows 30919/30920 add a flat
-`SPELLMOD_COST` modifier (aura 107, misc 14) scoped to the rogue Eviscerate
-flag `0x20000`, and set the spell family to rogue (8) so
-`Player::ApplySpellMod` matches. Fleshripper has no family flags, so it is
-unaffected. Weapon Expertise's old tier 5 row 1703 is
+Riposte's Combat tier 2 row 301 is repointed at Execution Mastery
+(30919/30920, passive; renamed from Weapon Expertise) and keeps its
+Armorbreaker (row 187, formerly Deflection) rank-2 prerequisite. Execution
+Mastery also gets a second passive effect that reduces Eviscerate's energy cost
+by 10 per rank (10/20): `Spell.zon` rows
+30919/30920 add a flat `SPELLMOD_COST` modifier (aura 107, misc 14) scoped to
+the rogue Eviscerate flag `0x20000`, and set the spell family to rogue (8) so
+`Player::ApplySpellMod` matches. Both ranks use the stock `INV_Sword_41` icon
+(`SpellIcon` `1572`). Fleshripper has no family flags, so it is unaffected. The
+old tier 5 Weapon Expertise row 1703 is
 repointed at the existing custom Smoke Bomb (91000, with 91001 as the triggered
 caster aura) and keeps its Blade Flurry prerequisite; that row also gets
 `addToSpellBook` because Smoke Bomb is active.
 Existing 14251 talent rows are removed by `2026_12_04_01.sql`, and the swapped
 talents are refunded by `2026_12_04_02.sql`.
+
+The Combat rogue Deflection talent (row 187, tier 1 column 1) is renamed
+**Armorbreaker**, and its three ranks (13713/13853/13854) replace the parry aura
+(47, `SPELL_AURA_MOD_PARRY_PERCENT`) with armor penetration (280,
+`SPELL_AURA_MOD_ARMOR_PENETRATION_PCT`). Base points stay 1/3/5, so the ranks
+grant 2/4/6% armor penetration (2% per point), stacking with the character's
+armor penetration rating. The server sums that aura in
+`Unit::CalcArmorReducedDamage`, so this is a DBC-only change. The rank tooltips
+are rewritten and all three ranks use the stock `INV_Sword_35` icon
+(`SpellIcon` `4408`); the talent slot and its prerequisites are unchanged.
 
 Check the patched row before shipping:
 

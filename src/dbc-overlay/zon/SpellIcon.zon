@@ -29,4 +29,8 @@
     // Smeared in Blood (spell 91314), Fleshripper's splash debuff. Placeholder
     // icon made for Arenacraft; the BLP ships in resources/Interface/Icons.
     .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
+    // Armorbreaker (spells 13713/13853/13854, formerly Deflection). This is a
+    // stock WotLK sword icon, so the BLP comes from the base client and is not
+    // shipped in resources/.
+    .{ 4408, "Interface\\Icons\\INV_Sword_35" },
 }
