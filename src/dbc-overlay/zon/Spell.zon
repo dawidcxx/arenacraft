@@ -7110,9 +7110,10 @@
     // doubled attack-power part (0.14 per combo point) is added in
     // Spell::EffectSchoolDMG via arenacraft::rogue::fleshripperApBonus.
     //
-    // SpellVisual 6368 uses Shockwave's cast sound + impact/area visuals with
-    // Mutilate's animation and the downported BFA blood cone on the caster's
-    // base; the icon is the stock inv_misc_head_tuskarr BLP.
+    // Effect 1 triggers hidden visual aura 91013 on every cone target; that
+    // aura's StateKit puts the backported BFA blood cone on the enemy's back.
+    // SpellVisual 6368 keeps Shockwave's cast sound + impact/area visuals with
+    // Mutilate's animation; the icon is the stock inv_misc_head_tuskarr BLP.
 
     .{
         91011, // 0
@@ -7187,7 +7188,7 @@
         173555, // 69
         0, // 70
         2, // 71
-        0, // 72 Effect[1]
+        64, // 72 Effect[1] (TRIGGER_SPELL - hidden visual aura on each cone target)
         0, // 73
         509, // 74 EffectDieSides[0] (Eviscerate 255 x2, -1)
         0, // 75 EffectDieSides[1]
@@ -7202,13 +7203,13 @@
         0, // 84 EffectMechanic[1]
         0, // 85
         104, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CONE_ENEMY_104)
-        0, // 87 EffectImplicitTargetA[1]
+        104, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CONE_ENEMY_104)
         0, // 88
         0, // 89
         0, // 90
         0, // 91
         13, // 92 EffectRadiusIndex[0] (SpellRadius 13 = 10 yd)
-        0, // 93 EffectRadiusIndex[1]
+        13, // 93 EffectRadiusIndex[1] (same 10 yd cone as effect 0)
         0, // 94
         0, // 95
         0, // 96 EffectApplyAuraName[1]
@@ -7232,7 +7233,7 @@
         0, // 114
         0, // 115
         0, // 116
-        0, // 117
+        91013, // 117 EffectTriggerSpell[1] (hidden Fleshripper visual aura)
         0, // 118
         740.0, // 119 EffectPointsPerComboPoint[0] (Eviscerate 370 x2)
         0, // 120
@@ -9179,5 +9180,188 @@
         "", // 168
         16712188, // 169
         "Your Sinister Strike critical strikes from behind grant an additional combo point.", // 170 Description[0]
+    },
+
+    // ---------------------------------------------------------------------------
+    // Fleshripper visual aura (91013) - Arenacraft
+    // ---------------------------------------------------------------------------
+    //
+    // Hidden 2 sec dummy aura triggered by Fleshripper on each cone target.
+    // SpellVisual 6369 uses StateKit 6363, whose SpellVisualKitModelAttach row
+    // puts the backported BFA blood cone on the target's back. DO_NOT_DISPLAY
+    // keeps the marker out of the target's buff bar.
+
+    .{
+        91013, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        2147483792, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28
+        0, // 29
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38 BaseLevel
+        0, // 39
+        39, // 40 DurationIndex (SpellDuration 39 = 2 sec)
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        6, // 71
+        0, // 72
+        0, // 73
+        0, // 74
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        -1, // 80
+        0, // 81
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        6, // 86
+        0, // 87
+        0, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        0, // 92
+        0, // 93
+        0, // 94
+        4, // 95
+        0, // 96
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        1, // 101
+        1, // 102
+        1, // 103
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        0, // 110
+        0, // 111
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        0, // 125
+        0, // 126
+        0, // 127
+        0, // 128
+        0, // 129
+        0, // 130
+        6369, // 131
+        0, // 132
+        0, // 133
+        0, // 134
+        0, // 135
+        "Fleshripper Visual", // 136
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        0, // 152
+        "", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        0, // 169
+        "", // 170
     },
 }
