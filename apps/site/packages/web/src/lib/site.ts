@@ -16,6 +16,7 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
 export const NAV_MORE_LINKS: readonly NavLinkItem[] = [
   { label: "Tournaments", to: "/tournaments" },
   { label: "Armory", to: "/armory" },
+  { label: "Patch notes", to: "/patch-notes" },
   { label: "Streamer zone", to: "/streamers" },
   { label: "Addons", to: "/addons" },
   { label: "Hall of fame", to: "/hall-of-fame" },

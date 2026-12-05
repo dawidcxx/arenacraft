@@ -8,6 +8,7 @@ import { HomePage } from "@/pages/HomePage";
 import { LadderPage } from "@/pages/LadderPage";
 import { LiveLadderPage } from "@/pages/LiveLadderPage";
 import { LiveLadderTourneyPage } from "@/pages/LiveLadderTourneyPage";
+import { PatchNotesPage } from "@/pages/PatchNotesPage";
 import { PlayerOverlayPage } from "@/pages/PlayerOverlayPage";
 import { StreamerZonePage } from "@/pages/StreamerZonePage";
 import { TourneyBannerPage } from "@/pages/TourneyBannerPage";
@@ -32,6 +33,7 @@ export function App() {
         <Route path="streamers" element={<StreamerZonePage />} />
         <Route path="armory" element={<ArmoryPage />} />
         <Route path="armory/:name" element={<ArmoryCharacterPage />} />
+        <Route path="patch-notes" element={<PatchNotesPage />} />
         <Route path="addons" element={<AddonsPage />} />
         <Route path="hall-of-fame" element={<HallOfFamePage />} />
         <Route path="*" element={<HomePage />} />
