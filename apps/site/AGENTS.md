@@ -41,10 +41,16 @@ Follow `docs/domain-modeling-playbook.md` first, then `docs/backend-feature-play
 ## Routing
 
 The frontend is one SPA served from `index.html`; client-side routes are `/`, `/tournaments`,
-`/ladder`, `/streamers`, `/armory`, `/armory/:name`, `/addons` and `/hall-of-fame` (React Router in `packages/web/src/App.tsx`). Unknown non-asset paths
+`/ladder`, `/streamers`, `/armory`, `/armory/:name`, `/patch-notes`, `/addons` and `/hall-of-fame`
+(React Router in `packages/web/src/App.tsx`). Unknown non-asset paths
 fall back to `index.html` in `packages/backend/src/lib/serveStaticAssets.ts`, so deep links work.
 Pages live in `packages/web/src/pages/`, shared UI in `packages/web/src/components/`, and design
 tokens (Archivo font, colors) in `packages/web/src/global.css`.
+
+`/patch-notes` is static data in `packages/web/src/lib/patchNotes.ts`, rendered by
+`pages/PatchNotesPage.tsx`. It is a hand-maintained copy of the core's spell/talent/glyph/item
+customizations: do not generate it from the core repo or add a build-time dependency on
+`src/dbc-overlay/`. Follow the core repo's `ai-doc/patch-notes.md` when updating it.
 
 `/live-ladder` is an unlisted OBS widget rendered outside `SiteLayout`. It talks to
 `/api/live-ladder/ws` (`packages/backend/src/features/liveLadder/`), is not linked from the site,

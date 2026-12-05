@@ -24,6 +24,7 @@ The frontend sorts nothing — the server returns the best rating first.
 | `/streamers`   | Twitch streamer zone: live channels first, affiliated offline channels below      |
 | `/armory`      | Every character, searchable and filterable by class; SoloQ players first          |
 | `/armory/:name`| One character: gear, talents and glyphs, SoloQ standing, recent matches           |
+| `/patch-notes` | Custom spells, talents, glyphs and items by change type                        |
 | `/addons`      | Downloadable Arenacraft addons, their commands and install steps                  |
 | `/hall-of-fame`| Past tournament champions                                                         |
 | `/live-ladder` | Unlisted OBS widget: live top 5 over WebSocket                                     |
@@ -43,6 +44,12 @@ received into `apps/site/addons/` (git-ignored), run `scripts/pack-addons` from 
 the result and list it in `lib/addons.ts`. The script strips `.git` and OS junk (which would publish
 the author's local history) and moves addon folders nested inside another addon to the top level,
 where WoW can load them.
+
+`/patch-notes` lists the core's spell, talent, glyph and item customizations. Its data is the
+hand-maintained copy in `lib/patchNotes.ts`; it is not generated from the core repository and the
+site has no build-time dependency on `src/dbc-overlay/`. Update it by reading the core's `.zon`
+overlays as described in the core repo's `ai-doc/patch-notes.md`, then edit the static entries and
+run `bun --filter @arenacraft/web typecheck` from `apps/site`.
 
 Routing is client-side (React Router). The backend serves `index.html` for unknown non-asset
 paths, so deep links and refreshes work in production.
