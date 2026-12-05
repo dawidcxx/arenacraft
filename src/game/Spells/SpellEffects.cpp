@@ -45,6 +45,7 @@
 #include "Player.h"
 #include "PriestTalents.hpp"
 #include "ReputationMgr.h"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "SkillExtraItems.h"
@@ -552,6 +553,14 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
               damage += combo * 40;
           }
         }
+      }
+      // Fleshripper: Eviscerate-style finisher with double the AP scaling. The
+      // flat and per-combo-point damage are already doubled in its DBC row.
+      else if (m_spellInfo->Id == arenacraft::rogue::FleshripperSpellId)
+      {
+        if (Player* player = m_caster->ToPlayer())
+          damage += arenacraft::rogue::fleshripperApBonus(player->GetComboPoints(),
+                                                          player->GetTotalAttackPowerValue(BASE_ATTACK));
       }
       // Eviscerate
       else if (m_spellInfo->SpellFamilyFlags[0] & 0x00020000)
@@ -1343,6 +1352,12 @@ void Spell::EffectApplyAura(SpellEffIndex effIndex)
   if (!m_spellAura || !unitTarget)
     return;
   ASSERT(unitTarget == m_spellAura->GetOwner());
+
+  // Arenacraft: Adrenaline Rush instantly refills the rogue's Energy on use, on
+  // top of its +30% regeneration buff.
+  if (m_spellInfo->Id == arenacraft::rogue::AdrenalineRushSpellId && unitTarget->IsPlayer())
+    unitTarget->SetPower(POWER_ENERGY, unitTarget->GetMaxPower(POWER_ENERGY));
+
   m_spellAura->_ApplyEffectForTargets(effIndex);
 }
 
@@ -3514,6 +3529,21 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
 
       if (found)
         AddPct(totalDamagePercentMod, 20.0f); // 120% if poisoned
+    }
+    // Arenacraft: Improved Sinister Strike. A behind hit gets 10% (rank 1) or
+    // 20% (rank 2) extra damage and Backstab's visual; every other direction
+    // keeps the stock Sinister Strike damage.
+    else if (arenacraft::rogue::isSinisterStrike(m_spellInfo))
+    {
+      int32_t bonusPct = arenacraft::rogue::improvedSinisterStrikeBehindBonusPct(
+          m_caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank1),
+          m_caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank2));
+
+      if (bonusPct > 0 && !unitTarget->HasInArc(static_cast<float>(M_PI), m_caster))
+      {
+        AddPct(totalDamagePercentMod, float(bonusPct));
+        arenacraft::rogue::playBackstabVisual(m_caster, unitTarget);
+      }
     }
     break;
   }

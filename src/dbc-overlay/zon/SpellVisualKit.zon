@@ -295,4 +295,60 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0]
     },
+    // Fleshripper target impact kit: an empty kit whose only job is to host the
+    // SpellVisualKitModelAttach row that puts the backported BFA cone on the
+    // enemy's back. SpellVisual 6368 uses it as ImpactKit (field 3), so the
+    // model is created on every target the finisher hits.
+    .{
+        6363, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        0, // 15 SoundID
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
+    // Fleshripper (spell 91311) cast: Shockwave's kit 9854 geometry (Shockwave
+    // Area world effect 4058) with Mutilate's AnimID 212, CharProc[0] 8, and
+    // the new whip sound 3338 instead of Shockwave's 12981. The downported BFA
+    // blood cone is not in this caster kit; it is attached to the target's back
+    // by kit 6363 (see SpellVisualKitModelAttach.zon). The Shockwave impact
+    // model stays in ImpactKit 9855.
+    .{
+        6368, // 0 Id
+        -1, // 1 StartAnimID
+        212, // 2 AnimID (Mutilate)
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        4058, // 14 WorldEffect -> Shockwave Area
+        3338, // 15 SoundID -> SoundEntries 3338 (Sound\Item\Weapons\Whip\BullWhipHit1.wav)
+        0, // 16 ShakeID
+        8, // 17 CharProc[0] (Mutilate)
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
 }

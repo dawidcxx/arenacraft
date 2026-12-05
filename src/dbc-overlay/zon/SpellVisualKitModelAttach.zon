@@ -27,4 +27,20 @@
         0.0, // 8 Pitch
         0.0, // 9 Roll
     },
+    // Fleshripper (spell 91311): target impact kit 6363 places the backported
+    // BFA blood cone on the enemy's back. SpellVisual 6368 references kit 6363
+    // as ImpactKit, so the model is created on each target's back bone when the
+    // finisher lands.
+    .{
+        6363, // 0 Id
+        6363, // 1 KitID -> SpellVisualKit 6363 (Fleshripper target impact)
+        6371, // 2 EffectNameID -> SpellVisualEffectName 6371 (blood cone)
+        12, // 3 AttachmentID - back
+        0.0, // 4 OffsetX
+        0.0, // 5 OffsetY
+        0.0, // 6 OffsetZ
+        0.0, // 7 Yaw
+        0.0, // 8 Pitch
+        0.0, // 9 Roll
+    },
 }

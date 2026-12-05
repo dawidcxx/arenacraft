@@ -100,4 +100,21 @@
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },
+    // Fleshripper (spell 91311): BFA's 8FX_Nazmir_BloodTroll_BasicKit_Cone,
+    // downported from MD21 v274 to MD20 v264 with the skin split out. The
+    // original BFA SpellVisualEffectName 32746 used the same model; 6371 is
+    // free in the 3.3.5 table. All of the BFA model's particle emitters are
+    // stripped (its air particles render as green artifacts in 3.3.5); only the
+    // cone mesh remains. The model is attached to the target's back by
+    // SpellVisualKitModelAttach 6363, and its scale is a quarter of the BFA
+    // source scale to fit on a character.
+    .{
+        6371, // 0 Id
+        "Fleshripper Blood Cone", // 1 Name
+        "spells\\8fx_nazmir_bloodtroll_basickit_cone.mdx", // 2 FileName
+        0.0, // 3 AreaEffectSize
+        0.25, // 4 Scale (4x smaller than the BFA source)
+        0.125, // 5 MinAllowedScale
+        0.375, // 6 MaxAllowedScale
+    },
 }

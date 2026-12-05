@@ -54,6 +54,7 @@
 #include "PriestTalents.hpp"
 #include "AncestralWinds.hpp"
 #include "ReputationMgr.h"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
 #include "Spell.h"
@@ -9980,6 +9981,19 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
   }
   // Finish movies that add combo
   case 14189: // Seal Fate (Netherblade set)
+  {
+    // Arenacraft: Glyph of Sinister Strike only grants its extra combo point
+    // when the critical Sinister Strike lands from behind. Seal Fate and the
+    // Netherblade set bonus still use 14189 normally.
+    if (auraSpellInfo->Id == arenacraft::rogue::GlyphOfSinisterStrikeSpellId &&
+        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(
+            procSpell, victim && victim->HasInArc(M_PI, this)))
+      return false;
+
+    victim = nullptr;
+    // Need add combopoint AFTER finish movie (or they dropped in finish phase)
+    break;
+  }
   case 14157: // Ruthlessness
   {
     victim = nullptr;

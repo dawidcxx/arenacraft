@@ -69,6 +69,7 @@
 #include "QuestDef.h"
 #include "Realm.h"
 #include "ReputationMgr.h"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SocialMgr.h"
 #include "Spell.h"
@@ -7492,6 +7493,12 @@ void Player::CastItemCombatSpell(Unit* target, WeaponAttackType attType, uint32 
       // Shiv has 100% chance to apply the poison
       if (FindCurrentSpellBySpellId(5938) && e_slot == TEMP_ENCHANTMENT_SLOT)
         chance = 100.0f;
+
+      // Arenacraft: Adrenaline Rush doubles poison proc chance while it is
+      // active. Only rogue poison combat spells are affected.
+      if (spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE && spellInfo->Dispel == DISPEL_POISON)
+        chance = arenacraft::rogue::adrenalineRushPoisonProcChance(
+            chance, HasAura(arenacraft::rogue::AdrenalineRushSpellId));
 
       if (roll_chance_f(chance))
       {
