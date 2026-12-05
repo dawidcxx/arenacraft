@@ -441,10 +441,11 @@ talent rows.
 Riposte's Combat tier 2 row 301 is repointed at Weapon Expertise
 (30919/30920, passive) and keeps its Deflection rank-2 prerequisite. Weapon
 Expertise also gets a second passive effect that reduces Eviscerate's energy
-cost by 15: `Spell.zon` rows 30919/30920 add a flat `SPELLMOD_COST` modifier
-(aura 107, misc 14) scoped to the rogue Eviscerate flag `0x20000`, and set the
-spell family to rogue (8) so `Player::ApplySpellMod` matches. Fleshripper has
-no family flags, so it is unaffected. Weapon Expertise's old tier 5 row 1703 is
+cost by 10 per rank (10/20): `Spell.zon` rows 30919/30920 add a flat
+`SPELLMOD_COST` modifier (aura 107, misc 14) scoped to the rogue Eviscerate
+flag `0x20000`, and set the spell family to rogue (8) so
+`Player::ApplySpellMod` matches. Fleshripper has no family flags, so it is
+unaffected. Weapon Expertise's old tier 5 row 1703 is
 repointed at the existing custom Smoke Bomb (91000, with 91001 as the triggered
 caster aura) and keeps its Blade Flurry prerequisite; that row also gets
 `addToSpellBook` because Smoke Bomb is active.

@@ -15934,7 +15934,7 @@
     // ---------------------------------------------------------------------------
     //
     // Stock is a pure expertise passive. The Combat talent now also reduces the
-    // energy cost of Eviscerate by 15: effect 1 is a passive flat spellmod
+    // energy cost of Eviscerate by 10 per rank (10/20): effect 1 is a passive flat spellmod
     // (SPELLMOD_COST) with the rogue family flag 0x20000 (Eviscerate). The
     // SpellFamilyName is changed from generic to rogue so Player::ApplySpellMod
     // matches the Eviscerate spells. Fleshripper has family flags 0, so it is
@@ -16022,7 +16022,7 @@
         0, // 78
         0, // 79
         4, // 80 EffectBasePoints[0] (expertise)
-        -16, // 81 EffectBasePoints[1] (-15 energy, value-1)
+        -11, // 81 EffectBasePoints[1] (-10 energy, value-1)
         0, // 82
         0, // 83
         0, // 84
@@ -16111,7 +16111,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 15.", // 170 Description[0]
+        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 10.", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
@@ -16233,7 +16233,7 @@
         0, // 78
         0, // 79
         9, // 80 EffectBasePoints[0] (expertise)
-        -16, // 81 EffectBasePoints[1] (-15 energy, value-1)
+        -21, // 81 EffectBasePoints[1] (-20 energy, value-1)
         0, // 82
         0, // 83
         0, // 84
@@ -16322,7 +16322,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 15.", // 170 Description[0]
+        "Increases your expertise by $s1 and reduces the energy cost of Eviscerate by 20.", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
