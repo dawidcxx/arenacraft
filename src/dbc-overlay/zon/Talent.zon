@@ -213,4 +213,41 @@
         0, // 21 CategoryMask[0]
         0, // 22 CategoryMask[1]
     },
+// ---------------------------------------------------------------------------
+// Paladin Holy talent: replace Sacred Cleansing with the custom Sacred Cleansing.
+// ---------------------------------------------------------------------------
+//
+// Row 2190 (tier 7, column 0) shipped Sacred Cleansing ranks 53551/53552/53553.
+// It becomes the custom Sacred Cleansing (91202) as a one-point passive
+// talent: the remaining rank slots are cleared and the old rank spells are no
+// longer granted by the tree. Flags stay 0 because the talent is passive and
+// must not be added to the spellbook; SkillLineAbility.zon row 90005 ties it
+// to the Holy (Paladin) skill line like the stock ranks. The old
+// 53551/53552/53553 rows are removed from character_talent by
+// data/sql/updates/db_characters/2026_12_05_01.sql so spent points are refunded.
+    .{
+        2190, // 0 ID - Sacred Cleansing slot
+        382, // 1 TabID - Holy (Paladin)
+        7, // 2 TierID
+        0, // 3 ColumnIndex
+        91202, // 4 SpellRank[0] - Sacred Cleansing (Arenacraft)
+        0, // 5 SpellRank[1]
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        0, // 19 Flags (passive talent, not in spellbook)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
 }

@@ -12323,6 +12323,680 @@
     },
 
 // ---------------------------------------------------------------------------
+// Divine Illumination (31842) - Holy paladin talent
+// ---------------------------------------------------------------------------
+//
+// Stock is a self-only 50% mana cost reduction for 15 sec. Make the aura
+// party-wide (effect 35) with a 40 yd radius (SpellRadius 23), so the paladin
+// and nearby party members share it, and lower the reduction to 30% power cost
+// (all schools, including physical) so rage, energy and runic power abilities
+// benefit too. The caster remains the aura caster on every member.
+// Aura::HandleAuraSpecificMods restricts the T10 2P healing bonus (71166) to
+// the paladin so it does not spread with the aura.
+    .{
+        31842, // 0 Id
+        0, // 1
+        1, // 2
+        0, // 3
+        134545408, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28 CastingTimeIndex - instant
+        180000, // 29 RecoveryTime - 3 min
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38
+        0, // 39
+        8, // 40 DurationIndex - 15 sec
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        35, // 71 Effect[0] - APPLY_AREA_AURA_PARTY
+        0, // 72
+        0, // 73
+        1, // 74
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        4294967265, // 80 EffectBasePoints[0] - -31 => -30% power cost
+        0, // 81
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        1, // 86
+        0, // 87
+        0, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        23, // 92 EffectRadiusIndex[0] - 40 yd
+        0, // 93
+        0, // 94
+        72, // 95 EffectApplyAuraName[0] - SPELL_AURA_MOD_POWER_COST_SCHOOL_PCT
+        0, // 96
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        0, // 101
+        0, // 102
+        0, // 103
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        127, // 110 EffectMiscValue[0] - all school masks (including physical)
+        0, // 111
+        0, // 112
+        1, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        2121728, // 122
+        0, // 123
+        0, // 124
+        0, // 125
+        0, // 126
+        0, // 127
+        0, // 128
+        0, // 129
+        0, // 130
+        7878, // 131
+        0, // 132
+        2138, // 133 SpellIconID - stock Divine Illumination
+        0, // 134
+        0, // 135
+        "Divine Illumination", // 136 SpellName[0]
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        16712190, // 152
+        "", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        16712172, // 169
+        "Reduces the power cost of all spells and abilities by $s1% for all party members within 40 yards. Lasts $d.", // 170 Description[0]
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        16712190, // 186
+        "Power cost of all spells and abilities reduced by $s1%.", // 187 ToolTip[0]
+    },
+
+    // Sacred Cleansing (91202) - custom paladin passive. Hidden, undispellable
+    // talent-style marker (SPELL_AURA_DUMMY) using the stock Sacred Cleansing
+    // icon (SpellIcon 3019). The behavior is in Spell::EffectDispel: whenever
+    // the paladin removes a poison, disease or magic effect, every removed
+    // effect adds one stack of 91203 to the dispelled target.
+    //
+    // Replaces the stock Holy paladin Sacred Cleansing talent (Talent.dbc row
+    // 2190) as a one-point passive talent.
+    .{
+        91202, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel - undispellable
+        0, // 3 Mechanic
+        464, // 4 Attributes - SPELL_ATTR0_PASSIVE | DO_NOT_DISPLAY | DO_NOT_LOG | IS_ABILITY
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance - stock default
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex - no aura duration
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0] - SPELL_AURA_DUMMY (talent marker)
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        3019, // 133 SpellIconID - Sacred Cleansing (stock paladin talent icon)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Sacred Cleansing", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "For every poison, disease or magic effect you dispel, the target gains Sacred Cleansing, reducing damage taken by 1% per stack. Holy Shock cleanses poison, disease and magic effects from the target, consuming only stacks that remove an effect.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "For every poison, disease or magic effect you dispel, the target gains Sacred Cleansing, reducing damage taken by 1% per stack. Holy Shock cleanses poison, disease and magic effects from the target, consuming only stacks that remove an effect.", // 187 ToolTip[0]
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        0, // 208 SpellFamilyName - SPELLFAMILY_GENERIC
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
+        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
+        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
+        0, // 219 MinFactionId (unused)
+        0, // 220 MinReputation (unused)
+        0, // 221 RequiredAuraVision (unused)
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask - holy
+    },
+
+    // Sacred Cleansing buff (91203) - granted by 91202. 30 sec, dispellable
+    // magic buff (also spellstealable), 1% damage reduction per stack (all
+    // schools), max 5 stacks. Each new poison/disease/magic dispel adds one
+    // stack and refreshes the duration.
+    // The aura tooltip uses $s1, which the client multiplies by the current
+    // stack count, so hovering the buff shows the current 1-5% total.
+    .{
+        91203, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel - magic (dispellable/spellstealable)
+        0, // 3 Mechanic
+        2147483648, // 4 Attributes - SPELL_ATTR0_NO_AURA_CANCEL
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex - instant
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance - stock default
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        9, // 40 DurationIndex - 30 sec
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        5, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0] - APPLY_AURA
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        4294967294, // 80 EffectBasePoints[0] - -2 => -1% damage taken
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        21, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_TARGET_ALLY
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        87, // 95 EffectApplyAuraName[0] - SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        127, // 110 EffectMiscValue[0] - all school masks
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        3019, // 133 SpellIconID - Sacred Cleansing (stock paladin talent icon)
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Sacred Cleansing", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "Damage taken reduced by 1% per stack.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        "Damage taken reduced by $s1%.", // 187 ToolTip[0] - $s1 is multiplied by the current stack count
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        0, // 205 StartRecoveryCategory
+        0, // 206 StartRecoveryTime
+        0, // 207 MaxTargetLevel
+        0, // 208 SpellFamilyName - SPELLFAMILY_GENERIC
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210 SpellFamilyFlags[1]
+        0, // 211 SpellFamilyFlags[2]
+        0, // 212 MaxAffectedTargets
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 StanceBarOrder
+        1065353216, // 216 EffectDamageMultiplier[0] - 1.0
+        1065353216, // 217 EffectDamageMultiplier[1] - 1.0
+        1065353216, // 218 EffectDamageMultiplier[2] - 1.0
+        0, // 219 MinFactionId (unused)
+        0, // 220 MinReputation (unused)
+        0, // 221 RequiredAuraVision (unused)
+        0, // 222 TotemCategory[0]
+        0, // 223 TotemCategory[1]
+        0, // 224 AreaGroupId
+        2, // 225 SchoolMask - holy
+    },
+
+// ---------------------------------------------------------------------------
 // Tidal Force (55198) - Restoration shaman talent
 // ---------------------------------------------------------------------------
 //

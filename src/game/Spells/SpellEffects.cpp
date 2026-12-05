@@ -45,6 +45,7 @@
 #include "Player.h"
 #include "PriestTalents.hpp"
 #include "ReputationMgr.h"
+#include "SacredCleansing.hpp"
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "SkillExtraItems.h"
@@ -2723,6 +2724,19 @@ void                                             Spell::EffectDispel(SpellEffInd
 
   if (success_list.empty())
     return;
+
+  // Arenacraft: Sacred Cleansing (91202) gives the dispelled target one stack
+  // of its damage-reduction buff (91203) for every poison, disease or magic
+  // effect this cast removed.
+  if (m_caster && unitTarget && unitTarget->IsFriendlyTo(m_caster) &&
+      arenacraft::sacredCleansing::isCleansingDispelType(dispel_type))
+  {
+    uint32 removed = 0;
+    for (DispelChargesList::const_iterator itr = success_list.begin(); itr != success_list.end(); ++itr)
+      removed += itr->second;
+
+    arenacraft::sacredCleansing::applyStacks(m_caster, unitTarget, removed);
+  }
 
   WorldPacket dataSuccess(SMSG_SPELLDISPELLOG, 8 + 8 + 4 + 1 + 4 + success_list.size() * 5);
   // Send packet header

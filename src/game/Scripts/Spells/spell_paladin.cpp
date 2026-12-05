@@ -17,6 +17,7 @@
 
 #include "Group.h"
 #include "Player.h"
+#include "SacredCleansing.hpp"
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -820,7 +821,12 @@ class spell_pal_holy_shock : public SpellScript
     {
       uint8 rank = GetSpellInfo()->GetRank();
       if (caster->IsFriendlyTo(unitTarget))
+      {
         caster->CastSpell(unitTarget, sSpellMgr->GetSpellWithRank(SPELL_PALADIN_HOLY_SHOCK_R1_HEALING, rank), true);
+        // Arenacraft: Holy Shock consumes the target's Sacred Cleansing stacks,
+        // replaying Cleanse once per stack.
+        arenacraft::sacredCleansing::consumeForHolyShock(caster, unitTarget);
+      }
       else
         caster->CastSpell(unitTarget, sSpellMgr->GetSpellWithRank(SPELL_PALADIN_HOLY_SHOCK_R1_DAMAGE, rank), true);
     }

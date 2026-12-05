@@ -281,6 +281,13 @@ placed in the Restoration tab by `SkillLineAbility.zon` row 90004; the old
 rank rows are removed from `character_talent` by
 `data/sql/updates/db_characters/2026_12_05_00.sql`.
 
+`Talent.zon` also replaces Paladin Holy Sacred Cleansing (row 2190, tier 7
+column 0, ranks 53551/53552/53553) with the one-point Sacred Cleansing passive
+(91202). The talent is passive, so flag 0 keeps it out of the spellbook;
+`SkillLineAbility.zon` row 90005 still ties it to Holy (Paladin). The old rank
+rows are removed from `character_talent` by
+`data/sql/updates/db_characters/2026_12_05_01.sql`.
+
 The same file rewrites Tidal Force (`55198` and its buff `55166`). The buff is
 still 20% crit per stack, but `StackAmount` goes 3 -> 4 so the cooldown starts
 at 80% instead of 60%, and its `EffectSpellClassMask` is widened to all bits.
@@ -294,6 +301,33 @@ stack count to 4, so the mechanic does not depend on the overlay being applied.
 `SpellMgr::LoadSpellProcEvents` widens `55198`'s proc to all shaman spell
 damage classes and periodic ticks, so any critical spell, heal or damage,
 consumes one 20% stack.
+
+The same file adds **Sacred Cleansing** (`91202`) and its stacking buff
+(`91203`). `91202` is a hidden paladin passive (`SPELL_AURA_DUMMY`) that reuses
+the stock Sacred Cleansing icon (`SpellIcon 3019`); `91203` is a 30 sec,
+dispellable magic buff (also spellstealable) with
+`SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN` over all schools worth 1% per stack
+(`EffectBasePoints` -2, `StackAmount` 5). The buff's aura tooltip uses `$s1`,
+so hovering it shows the current total (1/2/3/4/5%) rather than a static
+per-stack value. The trigger lives in
+`Spell::EffectDispel`: when the caster has `91202` and removes at least one
+magic, disease or poison effect, every removed effect adds one stack to the
+dispelled target and refreshes the buff. It replaces the Holy paladin Sacred
+Cleansing talent (row 2190) as a one-point passive; a friendly Holy Shock
+spends up to one Cleanse pass per stack (`spell_pal_holy_shock` ->
+`consumeForHolyShock`), but only consumes stacks for effects that actually come
+off, so leftover stacks stay on the target. The mechanic is in
+`src/game/Arenacraft/SacredCleansing.cpp`.
+
+The same file also makes **Divine Illumination** (`31842`) party-wide: effect 0
+changes from `APPLY_AURA` (6) to `APPLY_AREA_AURA_PARTY` (35) with
+`EffectRadiusIndex` 23 (40 yd). The cost reduction is lowered from 50% mana to
+**30% power cost** (`EffectBasePoints` -51 -> -31, `EffectMiscValue` 126 -> 127
+so physical schools, and therefore rage/energy/runic power abilities, are
+included). Duration (15 sec) and cooldown (3 min) are unchanged.
+`Aura::HandleAuraSpecificMods` now gates the T10 2P `71166` healing bonus on
+`target == caster`, so only the paladin gets that bonus instead of the whole
+party.
 
 Holy Affinity is a talent spell that learns two passive buffs because the
 effects do not fit in one spell: `91131` grants +7% Holy crit plus two dummy

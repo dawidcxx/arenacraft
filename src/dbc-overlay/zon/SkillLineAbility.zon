@@ -103,4 +103,24 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Sacred Cleansing (91202), same Holy shape as the stock Sacred Cleansing
+    // ranks: Holy (594), Paladin only (ClassMask 1 << 1 = 2). The talent is
+    // passive, so this only ties it to the Holy skill line; it is not added to
+    // the spellbook.
+    .{
+        90005, // 0 ID (unused by the client, must be unique)
+        594, // 1 SkillLine: Holy (Paladin)
+        91202, // 2 Spell: Sacred Cleansing (Arenacraft)
+        0, // 3 RaceMask: all races
+        2, // 4 ClassMask: Paladin (1 << 1)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }

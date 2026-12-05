@@ -741,8 +741,7 @@ void Aura::UpdateTargetMap(Unit* caster, bool apply)
       // Arenacraft: joining a Smoke Bomb cloud drags the unit out of stealth.
       // This is the moment a unit is added to the cloud - both at cast time and
       // when it later walks in. Only enemies are marked, so allies are untouched.
-      if (itr->first->_CreateAuraApplication(this, itr->second) &&
-          GetId() == arenacraft::smokeBomb::DebuffSpellId)
+      if (itr->first->_CreateAuraApplication(this, itr->second) && GetId() == arenacraft::smokeBomb::DebuffSpellId)
         arenacraft::smokeBomb::breakStealth(itr->first);
       ++itr;
     }
@@ -1997,7 +1996,9 @@ void Aura::HandleAuraSpecificMods(AuraApplication const* aurApp, Unit* caster, b
         target->RemoveAurasDueToSpell(64364, GetCasterGUID());
       break;
     case 31842:
-      if (caster && caster->HasAura(70755))
+      // Arenacraft: Divine Illumination is party-wide now; keep the T10 2P
+      // healing bonus on the paladin only instead of spreading it with the aura.
+      if (caster && target == caster && caster->HasAura(70755))
       {
         if (apply)
           target->CastSpell(target, 71166, true);
