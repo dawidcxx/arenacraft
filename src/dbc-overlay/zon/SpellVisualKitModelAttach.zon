@@ -27,10 +27,10 @@
         0.0, // 8 Pitch
         0.0, // 9 Roll
     },
-    // Fleshripper (spell 91311): target impact kit 6363 places the backported
-    // BFA blood cone on the enemy's back. SpellVisual 6368 references kit 6363
-    // as ImpactKit, so the model is created on each target's back bone when the
-    // finisher lands.
+    // Fleshripper (spell 91311): kit 6363 places the backported BFA blood cone
+    // on the enemy's back. SpellVisual 6369 references kit 6363 as StateKit for
+    // the hidden 2 sec aura 91313 that Fleshripper triggers on each cone
+    // target, so the model is created on each target's back bone.
     .{
         6363, // 0 Id
         6363, // 1 KitID -> SpellVisualKit 6363 (Fleshripper target impact)

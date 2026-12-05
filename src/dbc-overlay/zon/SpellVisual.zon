@@ -219,14 +219,15 @@
     // cast animation and SoundEntries 3338
     // (Sound\Item\Weapons\Whip\BullWhipHit1.wav). CastKit 6368 is a copy of
     // Shockwave's 9854 with AnimID 212 (Mutilate) instead of 181 and the new
-    // sound. The downported BFA blood cone is no longer a caster BaseEffect:
-    // ImpactKit 6363 uses a SpellVisualKitModelAttach row to place it on the
-    // enemy's back. InstantAreaKit is the stock Shockwave kit 9856 again.
+    // sound. The backported BFA blood cone is not on this visual directly: the
+    // hidden aura spell 91313 carries SpellVisual 6369, whose StateKit 6363
+    // attaches the cone to each target's back for 2 sec. This row keeps the
+    // stock Shockwave impact and area kits.
     .{
         6368, // 0 Id
         0, // 1 PrecastKit
         6368, // 2 CastKit -> Mutilate animation + sound 3338
-        6363, // 3 ImpactKit -> back-attached BFA blood cone on the target
+        9855, // 3 ImpactKit -> stock Shockwave impact
         0, // 4 StateKit
         0, // 5 StateDoneKit
         0, // 6 ChannelKit
@@ -247,5 +248,34 @@
         0, // 21 MissileMotion
         0, // 22 MissileTargetingKit
         9856, // 23 InstantAreaKit -> stock Shockwave area wave
+    },
+    // Fleshripper hidden visual aura (spell 91313): the StateKit is the only
+    // stage that matters. It attaches the backported BFA cone to the target's
+    // back for as long as the 2 sec marker aura is on the enemy.
+    .{
+        6369, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        6363, // 4 StateKit -> kit 6363 / attach row 6363 (attachment 12)
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
     },
 }

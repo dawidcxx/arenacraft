@@ -295,10 +295,10 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0]
     },
-    // Fleshripper target impact kit: an empty kit whose only job is to host the
+    // Fleshripper visual aura kit: an empty kit whose only job is to host the
     // SpellVisualKitModelAttach row that puts the backported BFA cone on the
-    // enemy's back. SpellVisual 6368 uses it as ImpactKit (field 3), so the
-    // model is created on every target the finisher hits.
+    // enemy's back. SpellVisual 6369 uses it as StateKit (field 4) for the
+    // hidden 2 sec aura that Fleshripper triggers on each cone target.
     .{
         6363, // 0 Id
         -1, // 1 StartAnimID

@@ -385,9 +385,10 @@ doubled (253 base / 509 die sides / 740 per combo point), and the attack-power
 coefficient is doubled from 0.07 to 0.14 per combo point in
 `Spell::EffectSchoolDMG` via `arenacraft::rogue::fleshripperApBonus`. It uses
 `SpellVisual` 6368 (Shockwave sound/impact/area, Mutilate animation) and the
-stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. Its ImpactKit 6363
-attaches the backported BFA Nazmir blood-troll cone
-(`SpellVisualEffectName` 6371 ->
+stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. Fleshripper's
+second effect triggers a hidden 2 sec marker aura (91313) on each cone target;
+that aura's `SpellVisual` 6369 uses `StateKit` 6363, which attaches the
+backported BFA Nazmir blood-troll cone (`SpellVisualEffectName` 6371 ->
 `spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) to the enemy's back at quarter
 scale. The model was converted from MD21 v274 to MD20 v264 with a separate
 3.3.5 skin; its particle emitters are stripped because the air particles render
