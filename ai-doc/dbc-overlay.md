@@ -37,7 +37,7 @@ are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4405:
+`TextureFilename: string`) currently adds icon IDs 4400-4402 and 4404-4406:
 
 ```zig
 .{
@@ -46,6 +46,7 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
     .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
     .{ 4404, "Interface\\Icons\\Ability_Priest_Archangel" },
     .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
+    .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
 }
 ```
 

@@ -19,4 +19,8 @@
     // Warding icon; the BLP is extracted from the Legion client and shipped in
     // resources/Interface/Icons.
     .{ 4405, "Interface\\Icons\\ability_priest_soulwarding" },
+    // Coalesced Wind. Retail spell 1258140 uses this icon; the BLP is
+    // extracted from the Legion client (the WoD Iron Maidens icon) and shipped
+    // in resources/Interface/Icons. Reserved for the custom spell that uses it.
+    .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
 }
