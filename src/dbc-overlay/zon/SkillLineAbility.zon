@@ -66,4 +66,42 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Fleshripper (91011), same shape as Killing Spree's row: Combat (38),
+    // Rogue only (ClassMask 1 << (4 - 1) = 8), so the talent spell lands in
+    // the Combat spellbook tab.
+    .{
+        90003, // 0 ID (unused by the client, must be unique)
+        38, // 1 SkillLine: Combat (Rogue)
+        91011, // 2 Spell: Fleshripper (Arenacraft)
+        0, // 3 RaceMask: all races
+        8, // 4 ClassMask: Rogue (1 << 3)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
+    // Death Mark (91012), same shape as Fleshripper: Combat (38), Rogue only
+    // (ClassMask 1 << 3 = 8), so the talent spell lands in the Combat
+    // spellbook tab.
+    .{
+        90004, // 0 ID (unused by the client, must be unique)
+        38, // 1 SkillLine: Combat (Rogue)
+        91012, // 2 Spell: Death Mark (Arenacraft)
+        0, // 3 RaceMask: all races
+        8, // 4 ClassMask: Rogue (1 << 3)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }

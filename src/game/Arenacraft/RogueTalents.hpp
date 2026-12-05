@@ -1,0 +1,71 @@
+#pragma once
+
+#include <cstdint>
+
+class SpellInfo;
+class Unit;
+
+// Arenacraft Combat rogue talent changes. The tooltips live in
+// `src/dbc-overlay/zon/Spell.zon`; the server-side behavior is in
+// `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`,
+// `Player::CastItemCombatSpell` and `spell_rog_tricks_of_the_trade::HandleProc`.
+namespace arenacraft::rogue
+{
+// Improved Sinister Strike (Combat, tier 1) rank spells.
+inline constexpr uint32_t ImprovedSinisterStrikeRank1 = 13732;
+inline constexpr uint32_t ImprovedSinisterStrikeRank2 = 13863;
+
+// Glyph of Sinister Strike (item 42972, aura 56821). Its stock trigger spell
+// is 14189 (one combo point); the behind requirement is enforced in
+// Unit::HandleProcTriggerSpell, and SpellInfoCorrections raises ProcChance to
+// 100 so a behind critical always awards the extra point.
+inline constexpr uint32_t GlyphOfSinisterStrikeSpellId = 56821;
+
+// Fleshripper (Combat 51-point, replaces Killing Spree in Talent.dbc row 2076).
+inline constexpr uint32_t FleshripperSpellId = 91011;
+
+// Fleshripper deals Eviscerate-style damage per combo point, but twice as
+// strong. The DBC row doubles the flat/per-point damage; this is the doubled
+// attack-power coefficient that Eviscerate adds in Spell::EffectSchoolDMG.
+inline constexpr float FleshripperApScalePerCombo = 0.14f;
+
+// Adrenaline Rush (Combat). Its spell row is overlaid for 10 sec / 1 min
+// cooldown / +30% Energy regeneration and it refills Energy on use; this id is
+// also used to detect the active window for the poison proc bonus.
+inline constexpr uint32_t AdrenalineRushSpellId = 13750;
+
+// Prey on the Weak (Combat, 5 ranks) rank spells; rank 1 is the chain head used
+// to look up the rogue's current rank aura.
+inline constexpr uint32_t PreyOnTheWeakRank1 = 51685;
+
+// Tricks of the Trade damage bonus added by Prey on the Weak: 3 percentage
+// points per rank (3/6/9/12/15% at ranks 1-5, 0 without the talent).
+[[nodiscard]] int32_t preyOnTheWeakTricksOfTheTradeBonusPct(uint8_t preyRank);
+
+// True for Sinister Strike and its trainer/NPC duplicates. The rogue family
+// flags are 0x800002 for Sinister Strike and 0x800004 for Backstab; checking
+// both bits keeps Backstab and unrelated rogue strikes out.
+[[nodiscard]] bool isSinisterStrike(SpellInfo const* spellInfo);
+
+// Glyph of Sinister Strike's extra combo point only applies when the critical
+// Sinister Strike hit from behind. `targetInFront` is the target's arc check
+// against the rogue.
+[[nodiscard]] bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell, bool targetInFront);
+
+// Damage bonus when the talent is learned and Sinister Strike hits from behind:
+// 10% at rank 1, 20% at rank 2, 0 without the talent. Other directions are
+// always unchanged.
+[[nodiscard]] int32_t improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2);
+
+// While Adrenaline Rush is active, rogue poison proc chances are doubled
+// (capped at 100%, so a poison that is already guaranteed stays guaranteed).
+[[nodiscard]] float adrenalineRushPoisonProcChance(float chance, bool hasAdrenalineRush);
+
+// Plays Backstab's cast/impact visual on a behind hit. Damage and combo points
+// stay those of Sinister Strike.
+void playBackstabVisual(Unit* caster, Unit* target);
+
+// Attack-power damage added by Fleshripper, exactly twice Eviscerate's
+// per-combo-point coefficient.
+[[nodiscard]] int32_t fleshripperApBonus(uint8_t comboPoints, float attackPower);
+} // namespace arenacraft::rogue

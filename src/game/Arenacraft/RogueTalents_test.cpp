@@ -1,0 +1,89 @@
+#include <doctest/doctest.h>
+
+#include "RogueTalents.hpp"
+#include "SharedDefines.h"
+#include "SpellInfo.h"
+
+#include <memory>
+
+namespace
+{
+std::unique_ptr<SpellInfo> makeSpell(uint32 familyName, uint32 familyFlags0)
+{
+  SpellEntry entry{};
+  entry.EquippedItemClass   = -1;
+  entry.SpellFamilyName     = familyName;
+  entry.SpellFamilyFlags[0] = familyFlags0;
+  return std::make_unique<SpellInfo>(&entry);
+}
+} // namespace
+
+TEST_CASE("improved sinister strike behind damage by rank")
+{
+  using arenacraft::rogue::improvedSinisterStrikeBehindBonusPct;
+
+  CHECK(improvedSinisterStrikeBehindBonusPct(false, false) == 0);
+  CHECK(improvedSinisterStrikeBehindBonusPct(true, false) == 10);
+  CHECK(improvedSinisterStrikeBehindBonusPct(false, true) == 20);
+  CHECK(improvedSinisterStrikeBehindBonusPct(true, true) == 20);
+}
+
+TEST_CASE("adrenaline rush doubles poison proc chance")
+{
+  using arenacraft::rogue::adrenalineRushPoisonProcChance;
+
+  CHECK(adrenalineRushPoisonProcChance(20.0f, false) == doctest::Approx(20.0f));
+  CHECK(adrenalineRushPoisonProcChance(20.0f, true) == doctest::Approx(40.0f));
+  CHECK(adrenalineRushPoisonProcChance(60.0f, true) == doctest::Approx(100.0f));
+  CHECK(adrenalineRushPoisonProcChance(100.0f, true) == doctest::Approx(100.0f));
+  CHECK(adrenalineRushPoisonProcChance(0.0f, true) == doctest::Approx(0.0f));
+}
+
+TEST_CASE("improved sinister strike only matches sinister strike")
+{
+  using arenacraft::rogue::isSinisterStrike;
+
+  auto sinisterStrike = makeSpell(SPELLFAMILY_ROGUE, 0x800002);
+  auto backstab       = makeSpell(SPELLFAMILY_ROGUE, 0x800004);
+  auto mutilate       = makeSpell(SPELLFAMILY_ROGUE, 0x00000000);
+  auto mageSpell      = makeSpell(SPELLFAMILY_MAGE, 0x800002);
+
+  CHECK(isSinisterStrike(sinisterStrike.get()));
+  CHECK_FALSE(isSinisterStrike(backstab.get()));
+  CHECK_FALSE(isSinisterStrike(mutilate.get()));
+  CHECK_FALSE(isSinisterStrike(mageSpell.get()));
+  CHECK_FALSE(isSinisterStrike(nullptr));
+}
+
+TEST_CASE("glyph of sinister strike only awards combo point from behind")
+{
+  using arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint;
+
+  auto sinisterStrike = makeSpell(SPELLFAMILY_ROGUE, 0x800002);
+  auto backstab       = makeSpell(SPELLFAMILY_ROGUE, 0x800004);
+
+  CHECK(glyphOfSinisterStrikeAwardsComboPoint(sinisterStrike.get(), false));
+  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(sinisterStrike.get(), true));
+  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(backstab.get(), false));
+  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(nullptr, false));
+}
+
+TEST_CASE("prey on the weak adds tricks of the trade damage per rank")
+{
+  using arenacraft::rogue::preyOnTheWeakTricksOfTheTradeBonusPct;
+
+  CHECK(preyOnTheWeakTricksOfTheTradeBonusPct(0) == 0);
+  CHECK(preyOnTheWeakTricksOfTheTradeBonusPct(1) == 3);
+  CHECK(preyOnTheWeakTricksOfTheTradeBonusPct(2) == 6);
+  CHECK(preyOnTheWeakTricksOfTheTradeBonusPct(5) == 15);
+}
+
+TEST_CASE("fleshripper attack power scaling is twice eviscerate")
+{
+  using arenacraft::rogue::fleshripperApBonus;
+
+  CHECK(fleshripperApBonus(0, 5000.0f) == 0);
+  CHECK(fleshripperApBonus(1, 5000.0f) == 700);
+  CHECK(fleshripperApBonus(5, 5000.0f) == 3500);
+  CHECK(fleshripperApBonus(5, 100.0f) == 70);
+}

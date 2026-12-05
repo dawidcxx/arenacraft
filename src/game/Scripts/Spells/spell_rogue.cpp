@@ -19,6 +19,7 @@
 #include "CreatureScript.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
+#include "RogueTalents.hpp"
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -31,7 +32,6 @@
 
 enum RogueSpells
 {
-  SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK     = 22482,
   SPELL_ROGUE_CHEAT_DEATH_COOLDOWN          = 31231,
   SPELL_ROGUE_CHEATING_DEATH                = 45182,
   SPELL_ROGUE_GLYPH_OF_PREPARATION          = 56819,
@@ -40,6 +40,7 @@ enum RogueSpells
   SPELL_ROGUE_KILLING_SPREE_WEAPON_DMG      = 57841,
   SPELL_ROGUE_KILLING_SPREE_DMG_BUFF        = 61851,
   SPELL_ROGUE_PREY_ON_THE_WEAK              = 58670,
+  SPELL_ROGUE_PREY_ON_THE_WEAK_RANK1        = 51685,
   SPELL_ROGUE_SHIV_TRIGGERED                = 5940,
   SPELL_ROGUE_TRICKS_OF_THE_TRADE_DMG_BOOST = 57933,
   SPELL_ROGUE_TRICKS_OF_THE_TRADE_PROC      = 59628,
@@ -82,62 +83,6 @@ class spell_rog_combat_potency : public AuraScript
   bool CheckProc(ProcEventInfo& eventInfo) { return eventInfo.GetTypeMask() & PROC_FLAG_DONE_MELEE_AUTO_ATTACK; }
 
   void Register() override { DoCheckProc += AuraCheckProcFn(spell_rog_combat_potency::CheckProc); }
-};
-
-// 13877, 33735, (check 51211, 65956) - Blade Flurry
-class spell_rog_blade_flurry : public AuraScript
-{
-  PrepareAuraScript(spell_rog_blade_flurry);
-
-  bool Validate(SpellInfo const* /*spellInfo*/) override
-  {
-    return ValidateSpellInfo({SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK});
-  }
-
-  bool Load() override
-  {
-    _procTargetGUID.Clear();
-    return true;
-  }
-
-  bool CheckProc(ProcEventInfo& eventInfo)
-  {
-    if (!eventInfo.GetActor())
-      return false;
-
-    Unit* _procTarget = eventInfo.GetActor()->SelectNearbyNoTotemTarget(eventInfo.GetProcTarget());
-    if (_procTarget)
-      _procTargetGUID = _procTarget->GetGUID();
-    return _procTarget;
-  }
-
-  void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
-  {
-    PreventDefaultAction();
-    // Xinef: no _procTarget but checkproc passed??
-    // Unit::CalculateAOEDamageReduction (this=0x0, damage=4118, schoolMask=1, caster=0x7ffdad089000)
-    Unit*       procTarget = ObjectAccessor::GetUnit(*GetTarget(), _procTargetGUID);
-    DamageInfo* damageInfo = eventInfo.GetDamageInfo();
-    if (procTarget && damageInfo)
-    {
-      int32 damage = damageInfo->GetUnmitigatedDamage();
-
-      CustomSpellValues values;
-      values.AddSpellMod(SPELLVALUE_BASE_POINT0, damage);
-      values.AddSpellMod(SPELLVALUE_FORCED_CRIT_RESULT, int32(eventInfo.GetHitMask() & PROC_EX_CRITICAL_HIT));
-      GetTarget()->CastCustomSpell(SPELL_ROGUE_BLADE_FLURRY_EXTRA_ATTACK, values, procTarget, TRIGGERED_FULL_MASK,
-                                   nullptr, aurEff);
-    }
-  }
-
-  void Register() override
-  {
-    DoCheckProc += AuraCheckProcFn(spell_rog_blade_flurry::CheckProc);
-    OnEffectProc += AuraEffectProcFn(spell_rog_blade_flurry::HandleProc, EFFECT_0, SPELL_AURA_MOD_MELEE_HASTE);
-  }
-
-private:
-  ObjectGuid _procTargetGUID;
 };
 
 // -31228 - Cheat Death
@@ -683,7 +628,18 @@ class spell_rog_tricks_of_the_trade : public AuraScript
     PreventDefaultAction();
 
     Unit* target = GetTarget();
-    target->CastSpell(_redirectTarget, SPELL_ROGUE_TRICKS_OF_THE_TRADE_DMG_BOOST, true);
+
+    // Arenacraft: Prey on the Weak adds 3 percentage points of damage to the
+    // Tricks of the Trade buff per rank. CastCustomSpell takes the effective
+    // value (the DBC row stores BasePoints 14 for 15%), not the raw base point.
+    int32 boostValue = sSpellMgr->AssertSpellInfo(SPELL_ROGUE_TRICKS_OF_THE_TRADE_DMG_BOOST)
+                           ->Effects[EFFECT_0]
+                           .CalcValue();
+    if (Aura* prey = target->GetAuraOfRankedSpell(SPELL_ROGUE_PREY_ON_THE_WEAK_RANK1))
+      boostValue += arenacraft::rogue::preyOnTheWeakTricksOfTheTradeBonusPct(sSpellMgr->GetSpellRank(prey->GetId()));
+
+    target->CastCustomSpell(_redirectTarget, SPELL_ROGUE_TRICKS_OF_THE_TRADE_DMG_BOOST, &boostValue, nullptr, nullptr,
+                            true);
     target->CastSpell(target, SPELL_ROGUE_TRICKS_OF_THE_TRADE_PROC, true);
     Remove(AURA_REMOVE_BY_DEFAULT); // maybe handle by proc charges
   }
@@ -808,7 +764,6 @@ void AddSC_rogue_spell_scripts()
 {
   RegisterSpellScript(spell_rog_savage_combat);
   RegisterSpellScript(spell_rog_combat_potency);
-  RegisterSpellScript(spell_rog_blade_flurry);
   RegisterSpellScript(spell_rog_cheat_death);
   RegisterSpellScript(spell_rog_deadly_poison);
   RegisterSpellAndAuraScriptPair(spell_rog_killing_spree, spell_rog_killing_spree_aura);

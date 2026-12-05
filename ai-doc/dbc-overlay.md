@@ -24,8 +24,9 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
 `SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon` and `Talent.zon` exist
 (the visual ones add the Smoke Bomb model chain, Stampeding Roar's roar
-burst/Sprint trail, Leap of Faith's downported wings and Archangel's
-back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
+burst/Sprint trail, Leap of Faith's downported wings, Archangel's
+back-attached wings and Fleshripper's downported BFA blood cone;
+`SkillLineAbility.zon` puts Stampeding Roar in the Druid
 Feral tab and Leap of Faith/Archangel in the Priest Discipline tab;
 `Talent.zon` replaces the Empowered Renew talent with Embraced by the Flame and
 three priest Holy talents with Holy Mastery / Leap of Faith / Archangel's
@@ -59,6 +60,71 @@ N"). Because the description is field 170, each row reproduces fields 0-170.
 The server-side conversion lives in
 `src/game/Arenacraft/SpiritualGuidance.cpp` and is gated on
 `AC_IS_DEV_REALM` (see [server_side_balance](server_side_balance.md)).
+
+The same file rewrites the two Improved Sinister Strike ranks
+(13732/13863, fields 0-170) so the Combat talent tooltip describes the live
+behind bonus: Sinister Strike deals 10%/20% more damage from behind and plays
+Backstab's visual. Only `Description[0]` changes; the Energy-cost effect cells
+stay stock. The behavior lives in `Spell::EffectWeaponDmg` via
+`src/game/Arenacraft/RogueTalents.cpp` (see
+[server_side_balance](server_side_balance.md)).
+
+The same file rewrites the Glyph of Sinister Strike rows 56821 (the aura) and
+57302 (the glyph item's tooltip spell, fields 0-170). The stock glyph is a 50%
+chance on any Sinister Strike critical; the overlay raises 56821's `ProcChance`
+to 100 and changes both descriptions to "critical strikes from behind grant an
+additional combo point." The behind check is in
+`Unit::HandleProcTriggerSpell`, so the server also works without the overlay via
+`SpellInfoCorrections.cpp` (see [server_side_balance](server_side_balance.md)).
+
+It also replaces Blade Flurry (13877) with a +20% damage-done buff: effect 0's
+aura changes from 138 (melee haste) to 79 (`SPELL_AURA_MOD_DAMAGE_PERCENT_DONE`)
+with `MiscValue` 127 (all schools), and both `Description[0]` and `ToolTip[0]`
+are rewritten. The stock extra-target cleave script is no longer registered, so
+the ability is damage-only; the NPC copies (33735/51211/65956) get the same
+aura server-side via `SpellInfoCorrections.cpp` (see
+[server_side_balance](server_side_balance.md)).
+
+Adrenaline Rush (13750) becomes a 10 sec / 1 min cooldown / +30% Energy-regen
+buff that also refills Energy on use: the row changes `RecoveryTime`
+(180000 -> 60000), `DurationIndex` (8 -> 1, 10 sec) and `EffectBasePoints[0]`
+(99 -> 29, i.e. 30%), plus both tooltip strings. `Player::CastItemCombatSpell`
+doubles rogue poison proc chance while the aura is active, and
+`Spell::EffectApplyAura` refills the caster's Energy (see
+[server_side_balance](server_side_balance.md)).
+
+Endurance (13742/13872) drops Sprint from its cooldown reduction (the spell
+class mask goes from `0x60` to Evasion's `0x20`, keeping -30/-60 sec) and raises
+Stamina from 2%/4% to 4%/8% by changing effect 1's base points from 1/3 to 3/7.
+Both rank tooltips are rewritten; the server applies the same fix via
+`SpellInfoCorrections.cpp` (see [server_side_balance](server_side_balance.md)).
+
+The same file also rewrites the two Improved Sprint ranks (13743/13875, fields
+0-170) for the live rework: the Sprint movement speed bonus drops by 25%/50% and
+its duration by 3/6 sec, while its cooldown drops by 60/120 sec. The rank spells
+become three passive flat spellmods on Sprint (`SPELLMOD_COOLDOWN` +
+`SPELLMOD_EFFECT1` + `SPELLMOD_DURATION`, rogue family flag `0x40`), and the
+description spells it out. This overlay is the only definition of the rework;
+there is no `SpellInfoCorrections.cpp` fallback for these ranks (see
+[server_side_balance](server_side_balance.md)).
+
+The same file extends the five Prey on the Weak ranks (51685-51689, fields
+0-170) so each tooltip also explains the Tricks of the Trade synergy:
++3/6/9/12/15% additional damage to the teammate. Only `Description[0]` changes;
+the talent's critical-damage effect cells stay stock. The cast lives in
+`spell_rog_tricks_of_the_trade::HandleProc`
+(`src/game/Scripts/Spells/spell_rogue.cpp`) via
+`arenacraft::rogue::preyOnTheWeakTricksOfTheTradeBonusPct`
+(`src/game/Arenacraft/RogueTalents.cpp`).
+
+The same file adds Death Mark (91012), replacing Nerves of Steel in `Talent.zon`
+row 1707: a single-rank active Combat ability that is target-only, costs no
+energy and instantly grants 5 combo points through the stock
+`SPELL_EFFECT_ADD_COMBO_POINTS` effect. It uses the stock
+`inv_jewelry_talisman_01` icon (SpellIcon 315) and has no cooldown.
+`SkillLineAbility.zon` row 90004 puts it in the Combat spellbook tab;
+`data/sql/updates/db_characters/2026_12_04_03.sql` removes the old Nerves of
+Steel talent rows (31130/31131) so the points are refunded.
 
 The PTR priest rework adds two passive marker spells to `Spell.zon`
 (`91100` Holy Mastery, `91110` Archangel's Prayer), adds a third dummy effect
@@ -135,13 +201,18 @@ debuff is applied by
 `spell_pri_embraced_by_the_flame` (bound to Holy Fire in
 `spell_script_names`).
 
-The same file also rewrites three Priest Holy rows for the PTR talent rework:
+The same file also rewrites the following talent rows (Priest Holy PTR rework
+and the Combat rogue Killing Spree replacement):
 
 | Row | Tier/Col | Stock talent | Replacement |
 |-----|----------|--------------|-------------|
 | 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Mastery (91100) |
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
+| 301 | 2 / 1 | Riposte (14251) | Weapon Expertise (30919/30920) |
+| 1703 | 5 / 1 | Weapon Expertise (30919/30920) | Smoke Bomb (91000) |
+| 1707 | 6 / 2 | Nerves of Steel (31130/31131) | Death Mark (91012) |
+| 2076 | 10 / 1 | Killing Spree (51690) | Fleshripper (91011) |
 
 Holy Mastery is a passive +20% Holy crit marker that also makes the priest's
 own Fear spells last 2 sec less (tooltip: "...but the duration of your Fear spells
@@ -151,6 +222,41 @@ ally it heals. The server-side behavior is in
 `src/game/Arenacraft/PriestTalents.cpp`; the new spell records are in
 `Spell.zon`. `data/sql/updates/db_characters/2026_11_29_01.sql` removes the old
 rank spells from `character_talent`.
+
+Fleshripper is a Combat rogue finisher with Shockwave's 10 yd frontal cone,
+30 sec cooldown and 35 energy cost. Its damage is Eviscerate rank 12 exactly
+doubled (253 base / 509 die sides / 740 per combo point), and the attack-power
+coefficient is doubled from 0.07 to 0.14 per combo point in
+`Spell::EffectSchoolDMG` via `arenacraft::rogue::fleshripperApBonus`. It uses
+`SpellVisual` 6368 (Shockwave sound/impact/area, Mutilate animation) and the
+stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403. Its ImpactKit 6363
+attaches the backported BFA Nazmir blood-troll cone
+(`SpellVisualEffectName` 6371 ->
+`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) to the enemy's back at quarter
+scale. The model was converted from MD21 v274 to MD20 v264 with a separate
+3.3.5 skin; its particle emitters are stripped because the air particles render
+as green artifacts in 3.3.5, leaving only the cone mesh. The cast kit plays
+SoundEntries 3338 (`Sound\Item\Weapons\Whip\BullWhipHit1.wav`) instead of
+Shockwave's 12981; the instant-area kit remains the stock Shockwave kit 9856.
+`data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
+
+Death Mark (91012) replaces Nerves of Steel in row 1707. It is a single-rank
+active ability: target-only, no energy cost, and it instantly grants 5 combo
+points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It uses
+the stock `inv_jewelry_talisman_01` icon (SpellIcon 315), has a 1 min
+cooldown, and is placed in the Combat spellbook tab by `SkillLineAbility.zon`
+row 90004. Its `Stances` mask (field 12) is 0, so the Premeditation clone does
+not inherit the stealth-form requirement.
+`data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
+talent rows.
+
+Riposte's Combat tier 2 row 301 is repointed at Weapon Expertise
+(30919/30920, passive) and keeps its Deflection rank-2 prerequisite. Weapon
+Expertise's old tier 5 row 1703 is repointed at the existing custom Smoke Bomb
+(91000, with 91001 as the triggered caster aura) and keeps its Blade Flurry
+prerequisite; that row also gets `addToSpellBook` because Smoke Bomb is active.
+Existing 14251 talent rows are removed by `2026_12_04_01.sql`, and the swapped
+talents are refunded by `2026_12_04_02.sql`.
 
 Check the patched row before shipping:
 
@@ -165,7 +271,8 @@ Replacing a talent leaves its old rank spell behind in `character_talent`.
 login. The loader now logs and deletes the stale row instead;
 `data/sql/updates/db_characters/2026_11_29_00.sql` also removes the Empowered
 Renew rows up front and `2026_11_29_01.sql` does the same for the three replaced
-priest talents. Add a matching cleanup when replacing another talent.
+priest talents; `2026_12_04_00.sql` removes the old Killing Spree rows. Add a
+matching cleanup when replacing another talent.
 
 ## Build integration
 
