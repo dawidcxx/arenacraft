@@ -1,0 +1,6 @@
+.{
+    // Custom glyph properties for Glyph of Powershot (item 57000). SpellId is
+    // the passive aura 91144; TypeFlags 0 = major glyph; icon 3125 is the
+    // stock "UI-Glyph-Rune-5" glyph frame.
+    .{ 1000, 91144, 0, 3125 },
+}

@@ -1,0 +1,15 @@
+.{
+    // Custom glyph item "Glyph of Powershot" (PTR). Item.dbc only carries the
+    // client-visible class/subclass and display; stats live in item_template.
+    // The display reuses the stock hunter major-glyph scroll icon.
+    .{
+        57000, // 0 ID
+        16, // 1 ClassID - Glyph
+        3, // 2 SubclassID - Hunter
+        0, // 3 SoundOverrideSubclassID
+        4, // 4 Material - cloth/scroll
+        58829, // 5 DisplayInfoID - INV_Glyph_MajorHunter scroll
+        0, // 6 InventoryType - non-equip
+        0, // 7 SheatheType
+    },
+}

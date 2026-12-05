@@ -15382,8 +15382,14 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
 
 void Unit::ModSpellCastTime(SpellInfo const* spellInfo, int32& castTime, Spell* spell)
 {
-  if (!spellInfo || castTime < 0)
+  if (!spellInfo)
     return;
+
+  // SpellCastTimes.dbc stores a negative sentinel (e.g. -1000000) for instant
+  // ranged abilities such as Aimed Shot and Arcane Shot. Treat it as a zero
+  // base so flat cast-time spellmods can still add time (Glyph of Powershot).
+  if (castTime < 0)
+    castTime = 0;
 
   if (spellInfo->IsChanneled() && spellInfo->HasAura(SPELL_AURA_MOUNTED))
     return;

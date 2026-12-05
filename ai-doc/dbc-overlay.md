@@ -22,14 +22,17 @@ mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
-`SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon` and `Talent.zon` exist
+`SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon`, `Talent.zon`,
+`Item.zon` and `GlyphProperties.zon` exist
 (the visual ones add Smoke Bomb's friendly/hostile cloud and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings and
 Archangel's back-attached wings; `SkillLineAbility.zon` puts Stampeding Roar in the Druid
 Feral tab, Leap of Faith/Archangel in the Priest Discipline tab, and Holy Ward
 in the Priest Holy tab; `Talent.zon` replaces the Empowered Renew talent with
 Embraced by the Flame, three priest Holy talents with Holy Affinity / Leap of
-Faith / Archangel's Prayer, and Guardian Spirit with Holy Ward); all eight DBCs
+Faith / Archangel's Prayer, and Guardian Spirit with Holy Ward; `Item.zon` and
+`GlyphProperties.zon` carry the PTR custom glyph item "Glyph of Powershot", see
+[custom-items](custom-items.md)); all ten DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
@@ -309,6 +312,29 @@ login. The loader now logs and deletes the stale row instead;
 `data/sql/updates/db_characters/2026_11_29_00.sql` also removes the Empowered
 Renew rows up front and `2026_11_29_01.sql` does the same for the three replaced
 priest talents. Add a matching cleanup when replacing another talent.
+
+## Custom items
+
+Custom items combine an `Item.dbc` row with an `item_template` migration:
+`ObjectMgr::LoadItemTemplates` skips any entry missing from `Item.dbc`, and the
+client uses that DBC for class/subclass and display. The PTR demo item is the
+hunter glyph **Glyph of Powershot** (item `57000`):
+
+- `Item.zon` row `57000` (class 16, subclass 3, display `58829`, inventory type
+  0) and the `item_template` row in
+  `data/sql/updates/db_world/2026_12_05_00.sql`.
+- `Spell.zon` rows `91143` (the item's `APPLY_GLYPH` spell) and `91144` (the
+  passive aura it inscribes).
+- `GlyphProperties.zon` row `1000` (`SpellId` `91144`, major glyph, icon
+  `3125`).
+
+`91144` carries two spellmods on the Aimed Shot family flag (`0x20000`):
+`SPELLMOD_DAMAGE` at +300% and `SPELLMOD_CASTING_TIME` at +5000 ms. Aimed Shot
+is instant through the negative `SpellCastTimes` sentinel, so
+`Unit::ModSpellCastTime` now treats a negative cast time as a zero base before
+applying flat cast-time spellmods. `Item.dbc` and `GlyphProperties.dbc` are in
+the `patch-D.mpq` whitelist. See [custom-items](custom-items.md) for the full
+workflow and id-allocation rules.
 
 ## Build integration
 

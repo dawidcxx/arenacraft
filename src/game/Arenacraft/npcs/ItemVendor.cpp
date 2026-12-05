@@ -1,5 +1,6 @@
 #include "ItemVendor.hpp"
 
+#include "DevRealm.hpp"
 #include "HunterPets.hpp"
 #include "World.h"
 #include "WorldSession.h"
@@ -35,6 +36,12 @@ std::unordered_map<uint8, std::vector<uint32>> const& GlyphsByClass()
     std::unordered_map<uint8, std::vector<uint32>> map;
     for (GlyphEntry const& entry : AllGlyphs())
       map[entry.ClassId].push_back(entry.ItemId);
+
+    // PTR-only custom glyph: Glyph of Powershot (item 57000). Its item and DBC
+    // rows only exist on the dev realm overlay.
+    if (isDevRealm())
+      map[CLASS_HUNTER].push_back(57000);
+
     return map;
   }();
   return byClass;
