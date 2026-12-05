@@ -11851,11 +11851,12 @@
         0, // 7 AttributesEx3
         402653184, // 8 AttributesEx4
     },
-    // Ancestral Winds (91200) - GM-test ability, not a talent or trainer spell.
-    // Instant, 90 sec cooldown, self-targeted SCRIPT_EFFECT. The core handler
-    // finds the shaman's live Windfury Totem and gives 91201 to party/raid
-    // members already carrying that totem's Windfury aura. No DBC target is
-    // needed for the buff: Totem::UnSummon removes it with the totem's GUID.
+    // Ancestral Winds (91200) - Restoration shaman talent, replacing Improved
+    // Chain Heal (Talent.dbc row 1697). Instant, 90 sec cooldown, self-targeted
+    // SCRIPT_EFFECT. The core handler finds the shaman's live Windfury Totem
+    // and gives 91201 to party/raid members already carrying that totem's
+    // Windfury aura. No DBC target is needed for the buff: Totem::UnSummon
+    // removes it with the totem's GUID.
     .{
         91200, // 0 Id
         0, // 1 Category

@@ -274,6 +274,13 @@ The same file also rewrites three Priest Holy rows for the PTR talent rework:
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
 
+`Talent.zon` also replaces Shaman Restoration Improved Chain Heal (row 1697,
+tier 7 column 1, ranks 30872/30873) with a one-point Ancestral Winds talent
+(91200). Its active ability is added to the spellbook by talent flag 1 and
+placed in the Restoration tab by `SkillLineAbility.zon` row 90004; the old
+rank rows are removed from `character_talent` by
+`data/sql/updates/db_characters/2026_12_05_00.sql`.
+
 Holy Affinity is a talent spell that learns two passive buffs because the
 effects do not fit in one spell: `91131` grants +7% Holy crit plus two dummy
 markers the core reads for the priest's own Fear spells (-2 sec duration,

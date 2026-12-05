@@ -84,4 +84,23 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Ancestral Winds (91200), same Restoration shape as Chain Heal (row 1064):
+    // Restoration (374), Shaman only (ClassMask 1 << 6 = 64), so the talent's
+    // active ability lands in the Restoration spellbook tab.
+    .{
+        90004, // 0 ID (unused by the client, must be unique)
+        374, // 1 SkillLine: Restoration (Shaman)
+        91200, // 2 Spell: Ancestral Winds (Arenacraft)
+        0, // 3 RaceMask: all races
+        64, // 4 ClassMask: Shaman (1 << 6)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }
