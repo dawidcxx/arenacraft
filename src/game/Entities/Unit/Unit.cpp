@@ -54,6 +54,7 @@
 #include "Player.h"
 #include "PriestTalents.hpp"
 #include "ReputationMgr.h"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
 #include "Spell.h"
@@ -9980,6 +9981,18 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
   }
   // Finish movies that add combo
   case 14189: // Seal Fate (Netherblade set)
+  {
+    // Arenacraft: Glyph of Sinister Strike only grants its extra combo point
+    // when the critical Sinister Strike lands from behind. Seal Fate and the
+    // Netherblade set bonus still use 14189 normally.
+    if (auraSpellInfo->Id == arenacraft::rogue::GlyphOfSinisterStrikeSpellId &&
+        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(procSpell, victim && victim->HasInArc(M_PI, this)))
+      return false;
+
+    victim = nullptr;
+    // Need add combopoint AFTER finish movie (or they dropped in finish phase)
+    break;
+  }
   case 14157: // Ruthlessness
   {
     victim = nullptr;
@@ -15394,6 +15407,15 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
       break;
     }
   }
+
+  uint32 mechanicMask = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
+
+  // Arenacraft Combat rogue Smeared in Blood: the rogue's Blind and any Fear
+  // effects on a smeared target last 1 sec longer per combo point spent on
+  // Fleshripper. Also applied after diminishing returns.
+  if (!positive && target && arenacraft::rogue::isBlindOrFearMechanicMask(spellProto, mechanicMask))
+    if (AuraEffect const* smeared = target->GetAuraEffect(arenacraft::rogue::SmearedInBloodSpellId, EFFECT_0))
+      duration += arenacraft::rogue::smearedInBloodDurationBonusMs(smeared->GetAmount());
 
   return std::max(duration, 0);
 }

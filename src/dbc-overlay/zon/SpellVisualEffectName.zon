@@ -100,4 +100,40 @@
         0.01, // 5 MinAllowedScale
         100.0, // 6 MaxAllowedScale
     },
+    // Fleshripper (spell 91311): BFA's 8FX_Nazmir_BloodTroll_BasicKit_Cone,
+    // downported from MD21 v274 to MD20 v264 with the skin split out. The
+    // original BFA SpellVisualEffectName 32746 used the same model; 6371 is
+    // free in the 3.3.5 table. All of the BFA model's particle emitters are
+    // stripped (its air particles render as green artifacts in 3.3.5); only the
+    // cone mesh remains. The model is attached to the target's back by
+    // SpellVisualKitModelAttach 6363. The raw mesh reaches ~53 yd out from its
+    // origin at ~80 degrees wide, so 0.2 makes its footprint match SpellRadius
+    // 13 (the 10 yd / 90 degree Fleshripper cone); the old 0.25 quarter-scale
+    // was ~33% too large for the actual area.
+    .{
+        6371, // 0 Id
+        "Fleshripper Blood Cone", // 1 Name
+        "spells\\8fx_nazmir_bloodtroll_basickit_cone.mdx", // 2 FileName
+        0.0, // 3 AreaEffectSize
+        0.2, // 4 Scale (fits the 10 yd / 90 degree cone, not a character)
+        0.1, // 5 MinAllowedScale
+        0.3, // 6 MaxAllowedScale
+    },
+    // Fleshripper (spell 91311): additional backstab slash on the caster. BFA
+    // SpellVisualEffectName 396 "BackStab_Cast_Base" (model
+    // spells\backstab_cast_base.m2, texture spells\gradientcrescent.blp).
+    // Downported from MD21 v272 to MD20 v264 with its own .skin. It is
+    // played from cast kit 6368's BaseEffect slot, so the two crescent slashes
+    // appear in front of the rogue during the Mutilate cast animation. 6376 is
+    // a gap in the stock 3.3.5 table. Scale is 4x the BFA source (and the
+    // allowed-scale clamps are scaled with it).
+    .{
+        6376, // 0 Id
+        "Backstab Cast Base", // 1 Name
+        "spells\\backstab_cast_base.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        4.0, // 4 Scale (4x the BFA source)
+        0.04, // 5 MinAllowedScale
+        400.0, // 6 MaxAllowedScale
+    },
 }

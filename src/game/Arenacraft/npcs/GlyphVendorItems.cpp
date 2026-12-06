@@ -139,7 +139,6 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_ROGUE, 45767}, // Glyph of Tricks of the Trade
       {CLASS_ROGUE, 42974}, // Glyph of Sprint
       {CLASS_ROGUE, 42968}, // Glyph of Preparation
-      {CLASS_ROGUE, 45762}, // Glyph of Killing Spree
       {CLASS_ROGUE, 42972}, // Glyph of Sinister Strike
       {CLASS_ROGUE, 45764}, // Glyph of Shadow Dance
       {CLASS_ROGUE, 45769}, // Glyph of Cloak of Shadows

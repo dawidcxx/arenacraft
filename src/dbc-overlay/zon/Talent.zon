@@ -250,4 +250,135 @@
         0, // 21 CategoryMask[0]
         0, // 22 CategoryMask[1]
     },
+// ---------------------------------------------------------------------------
+// Combat rogue Riposte / Execution Mastery talent swap.
+// ---------------------------------------------------------------------------
+//
+// Row 301 (tier 2, column 1) was Riposte (14251), then Smoke Bomb. It now
+// grants Execution Mastery (30919/30920, formerly Weapon Expertise, passive)
+// and keeps its Armorbreaker (row 187, formerly Deflection) rank-3 prerequisite.
+// Row 1703 (tier 5, column 1) shipped Weapon Expertise (now Execution
+// Mastery); it now grants the existing custom Smoke Bomb (91000; 91001 is the
+// triggered caster aura) and keeps its Blade Flurry (row 223) prerequisite.
+// Smoke Bomb needs the addToSpellBook flag because it is an active ability.
+// `data/sql/updates/db_characters/2026_12_04_01.sql` removes Riposte (14251)
+// and 2026_12_04_02.sql refunds the swapped talents.
+    .{
+        301, // 0 ID - Riposte slot
+        181, // 1 TabID - Combat (Rogue)
+        2, // 2 TierID
+        1, // 3 ColumnIndex
+        30919, // 4 SpellRank[0] - Execution Mastery rank 1
+        30920, // 5 SpellRank[1] - Execution Mastery rank 2
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        187, // 13 PrereqTalent[0] - Armorbreaker
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        2, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        0, // 19 Flags (passive)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
+    .{
+        1703, // 0 ID - Weapon Expertise slot (now Smoke Bomb)
+        181, // 1 TabID - Combat (Rogue)
+        5, // 2 TierID
+        1, // 3 ColumnIndex
+        91000, // 4 SpellRank[0] - Smoke Bomb
+        0, // 5 SpellRank[1]
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        223, // 13 PrereqTalent[0] - Blade Flurry
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        1, // 19 Flags (addToSpellBook)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
+// ---------------------------------------------------------------------------
+// Combat rogue Nerves of Steel -> Death Mark.
+// ---------------------------------------------------------------------------
+//
+// Row 1707 (tier 6, column 2) granted Nerves of Steel (31130/31131). It is
+// repointed at Death Mark (91312), an active ability that grants 5 combo
+// points for no energy. `data/sql/updates/db_characters/2026_12_04_03.sql`
+// removes existing 31130/31131 talent rows so the points are refunded.
+    .{
+        1707, // 0 ID - Nerves of Steel slot
+        181, // 1 TabID - Combat (Rogue)
+        6, // 2 TierID
+        2, // 3 ColumnIndex
+        91312, // 4 SpellRank[0] - Death Mark
+        0, // 5 SpellRank[1]
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        1, // 19 Flags (addToSpellBook)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
+// ---------------------------------------------------------------------------
+// Combat rogue 51-point talent: Killing Spree -> Fleshripper.
+// ---------------------------------------------------------------------------
+//
+// Row 2076 (tier 10, column 1) shipped Killing Spree (51690). It is repointed
+// at Fleshripper (91311), a combo-point finisher with Shockwave's frontal cone
+// damage shape and double Eviscerate damage scaling. The old Killing Spree
+// spell is left untouched; it simply stops being granted by the tree.
+// `data/sql/updates/db_characters/2026_12_04_00.sql` removes existing 51690
+// talent rows so the point is refunded on login.
+    .{
+        2076, // 0 ID - Killing Spree slot
+        181, // 1 TabID - Combat (Rogue)
+        10, // 2 TierID
+        1, // 3 ColumnIndex
+        91311, // 4 SpellRank[0] - Fleshripper
+        0, // 5 SpellRank[1]
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        1, // 19 Flags (addToSpellBook)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
 }

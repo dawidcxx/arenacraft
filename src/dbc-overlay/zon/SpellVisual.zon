@@ -216,4 +216,68 @@
         0, // 24 ImpactAreaKit
         17004, // 25 PersistentAreaKit -> SpellVisualKit 17004 (hostile range ring)
     },
+    // Fleshripper (spell 91311): Mutilate cast animation with SoundEntries 3338
+    // (Sound\Item\Weapons\Whip\BullWhipHit1.wav). Nothing is rendered on the
+    // caster and there is no TargetImpactKit: the backported BFA blood cone
+    // lives in kit 6363, used only as the StateKit of the hidden aura 91313,
+    // which the spell triggers on its primary target. Enemies merely caught in
+    // the cone do not get the aura, so the cone visual is not duplicated onto
+    // them. No Shockwave kit or model is referenced any more.
+    .{
+        6368, // 0 Id
+        0, // 1 PrecastKit
+        6368, // 2 CastKit -> Mutilate animation + sound 3338
+        0, // 3 ImpactKit -> none (no caster-side impact)
+        0, // 4 StateKit
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit -> none (would hit every cone target)
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit -> none (no caster/area cone)
+    },
+    // Fleshripper hidden visual aura (spell 91313): 91313 is triggered only on
+    // the primary victim, so both stages are safe. StateKit keeps the cone on
+    // that unit for the 2 sec aura, and TargetImpactKit plays it once on the
+    // same unit at trigger time (a hedge in case the client skips StateKit
+    // visuals for a DO_NOT_DISPLAY aura).
+    .{
+        6369, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        6363, // 4 StateKit -> cone on the primary victim
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        6363, // 15 TargetImpactKit -> same victim, once at trigger time
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
+    },
 }

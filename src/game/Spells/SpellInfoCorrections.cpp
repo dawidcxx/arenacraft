@@ -18,6 +18,7 @@
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "GameGraveyard.h"
+#include "RogueTalents.hpp"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 
@@ -4680,6 +4681,48 @@ void SpellMgr::LoadSpellInfoCorrections()
                   spellInfo->Effects[EFFECT_2].BasePoints    = -1; // 0%
                   spellInfo->Effects[EFFECT_2].MiscValue     = 1;  // armor
                 });
+  // Arenacraft: Blade Flurry is a +20% damage-done buff instead of 20% melee
+  // haste; it no longer strikes an additional nearby target. 13877 (the player
+  // talent rank) also ships a client-visible Spell.dbc row with its tooltip; the
+  // NPC copies only need the server-side aura swap.
+  ApplySpellFix({13877, 33735, 51211, 65956},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_0].ApplyAuraName = SPELL_AURA_MOD_DAMAGE_PERCENT_DONE;
+                  spellInfo->Effects[EFFECT_0].MiscValue     = SPELL_SCHOOL_MASK_ALL;
+                });
+  // Arenacraft: Adrenaline Rush is a 10 sec / 1 min cooldown / +30% Energy
+  // regeneration buff that also refills Energy on use. The client-visible row
+  // (values and tooltips) lives in Spell.zon; the poison proc doubling is in
+  // Player::CastItemCombatSpell and the Energy refill in Spell::EffectApplyAura.
+  ApplySpellFix({13750},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_0].BasePoints = 29;
+                  spellInfo->DurationEntry                = sSpellDurationStore.LookupEntry(1); // 10 sec
+                  spellInfo->RecoveryTime                 = 60000;
+                });
+  // Arenacraft: Endurance no longer reduces Sprint's cooldown (Improved Sprint
+  // owns that); Evasion keeps the stock -30/-60 sec. Stamina becomes 4%/8%
+  // (BasePoints 3/7 + DieSides 1). The client rows/tooltips are in Spell.zon.
+  ApplySpellFix({13742},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_0].SpellClassMask[0] = 0x20; // Evasion only
+                  spellInfo->Effects[EFFECT_1].BasePoints        = 3;    // +4% Stamina
+                });
+  ApplySpellFix({13872},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_0].SpellClassMask[0] = 0x20; // Evasion only
+                  spellInfo->Effects[EFFECT_1].BasePoints        = 7;    // +8% Stamina
+                });
+  // Arenacraft: Glyph of Sinister Strike guarantees its extra combo point on a
+  // critical strike from behind (the stock glyph is a 50% chance on any
+  // critical). The positional check is in Unit::HandleProcTriggerSpell; the
+  // client-visible tooltip/aura rows are in Spell.zon.
+  ApplySpellFix({arenacraft::rogue::GlyphOfSinisterStrikeSpellId},
+                [](SpellInfo* spellInfo) { spellInfo->ProcChance = 100; });
 
   LOG_INFO("server.loading", ">> Loading spell dbc data corrections  in {} ms", GetMSTimeDiffToNow(oldMSTime));
   LOG_INFO("server.loading", " ");
