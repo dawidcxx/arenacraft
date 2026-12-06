@@ -71,6 +71,36 @@ test "create MPQ and CASC from disk, then list a single merged tree" {
     try std.testing.expectError(error.PathAlreadyExists, archives.create(io, arena, .casc, casc, mpq_source));
 }
 
+test "extract named files from MPQ and CASC archives" {
+    var temp = std.testing.tmpDir(.{});
+    defer temp.cleanup();
+    var scratch = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer scratch.deinit();
+    const arena = scratch.allocator();
+
+    try temp.dir.createDirPath(io, "mpq/Shared");
+    try temp.dir.createDirPath(io, "casc/shared");
+    try temp.dir.writeFile(io, .{ .sub_path = "mpq/Shared/MPQ.txt", .data = "MPQ payload" });
+    try temp.dir.writeFile(io, .{ .sub_path = "casc/shared/CASC.txt", .data = "CASC payload" });
+
+    const base = try temp.dir.realPathFileAlloc(io, ".", arena);
+    const mpq_source = try arena.print("{s}/mpq", .{base});
+    const casc_source = try arena.print("{s}/casc", .{base});
+    const mpq = try arena.printSentinel("{s}/bundle.mpq", .{base}, 0);
+    const casc = try arena.printSentinel("{s}/storage", .{base}, 0);
+    try archives.create(io, arena, .mpq, mpq, mpq_source);
+    try archives.create(io, arena, .casc, casc, casc_source);
+
+    const mpq_out = try arena.printSentinel("{s}/mpq.txt", .{base}, 0);
+    try archives.extract(io, mpq, "Shared/MPQ.txt", mpq_out);
+    try std.testing.expectEqualStrings("MPQ payload", try temp.dir.readFileAlloc(io, "mpq.txt", arena, .limited(64)));
+    try std.testing.expectError(error.PathAlreadyExists, archives.extract(io, mpq, "Shared/MPQ.txt", mpq_out));
+
+    const casc_out = try arena.printSentinel("{s}/casc.txt", .{base}, 0);
+    try archives.extract(io, casc, "shared\\CASC.txt", casc_out);
+    try std.testing.expectEqualStrings("CASC payload", try temp.dir.readFileAlloc(io, "casc.txt", arena, .limited(64)));
+}
+
 test "create and list through the CLI with stdout reserved for results" {
     var temp = std.testing.tmpDir(.{});
     defer temp.cleanup();

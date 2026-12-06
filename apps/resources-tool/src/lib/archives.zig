@@ -7,6 +7,8 @@ pub const Format = enum { mpq, casc };
 const VisitName = *const fn (*Collector, [*:0]const u8) callconv(.c) bool;
 extern fn list_mpq([*:0]const u8, VisitName, *Collector) u32;
 extern fn list_casc([*:0]const u8, ?[*:0]const u8, VisitName, *Collector) u32;
+extern fn extract_mpq([*:0]const u8, [*:0]const u8, [*:0]const u8) u32;
+extern fn extract_casc([*:0]const u8, [*:0]const u8, [*:0]const u8) u32;
 extern fn create_mpq([*:0]const u8, [*]const [*:0]const u8, [*]const [*:0]const u8, usize) u32;
 
 const Collector = struct {
@@ -36,6 +38,34 @@ pub fn addToTree(io: std.Io, path: [:0]const u8, listfile: ?[:0]const u8, tree: 
     if (collector.failure) |err| return err;
     if (code != 0) {
         std.log.err("{s}: {s} error {d}", .{ path, if (casc) "CascLib" else "StormLib", code });
+        return error.ArchiveReadFailed;
+    }
+}
+
+pub fn extract(io: std.Io, path: [:0]const u8, internal_path: [:0]const u8, output: [:0]const u8) !void {
+    const stat = try std.Io.Dir.cwd().statFile(io, path, .{});
+    const name = std.fs.path.basename(path);
+    const casc = stat.kind == .directory or std.ascii.eqlIgnoreCase(name, ".build.info") or
+        std.ascii.eqlIgnoreCase(name, ".build.db");
+    if (!casc and stat.kind != .file) return error.ExpectedMpqFileOrCascDirectory;
+    if (std.Io.Dir.cwd().statFile(io, output, .{ .follow_symlinks = false })) |_| {
+        return error.PathAlreadyExists;
+    } else |err| switch (err) {
+        error.FileNotFound => {},
+        else => return err,
+    }
+    const code = if (casc)
+        extract_casc(path.ptr, internal_path.ptr, output.ptr)
+    else
+        extract_mpq(path.ptr, internal_path.ptr, output.ptr);
+    if (code != 0) {
+        std.Io.Dir.cwd().deleteFile(io, output) catch {};
+        std.log.err("{s}: {s} error {d} while extracting '{s}'", .{
+            path,
+            if (casc) "CascLib" else "StormLib",
+            code,
+            internal_path,
+        });
         return error.ArchiveReadFailed;
     }
 }

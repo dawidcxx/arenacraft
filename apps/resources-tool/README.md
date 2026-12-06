@@ -39,6 +39,20 @@ JSON is a sorted array of nodes. Files carry `"file":true`; directories carry
 and a directory in another carries both. Names are strings, or byte arrays for
 legacy names that aren't valid UTF-8.
 
+## Extracting files
+
+`extract` copies one named file out of an MPQ or a CASC local storage directory,
+which is enough to pull a client asset out before converting or shipping it:
+
+```sh
+resources-tool extract /games/World\ of\ Warcraft/Data/interface.MPQ \
+  'Interface\Icons\Achievement_BG_killingblow_berserker.blp' /tmp/icon.blp
+```
+
+The path inside the archive is resolved by name; forward slashes are also
+accepted as separators. `OUTPUT` must not exist. Use `list-files` to find the
+archive that contains a path.
+
 ## Creating archives
 
 `create --format=mpq|casc OUTPUT SOURCE_DIR` recursively archives regular files

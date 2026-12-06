@@ -40,7 +40,7 @@ are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
-`TextureFilename: string`) currently adds icon IDs 4400-4408:
+`TextureFilename: string`) currently adds icon IDs 4400-4409:
 
 ```zig
 .{
@@ -53,8 +53,13 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
     .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
     .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
     .{ 4408, "Interface\\Icons\\INV_Sword_35" },
+    .{ 4409, "Interface\\Icons\\Achievement_BG_killingblow_berserker" },
 }
 ```
+
+`4409` is a MoP 5.4.8 achievement icon extracted from `interface.MPQ` and
+shipped in `resources/Interface/Icons`. `Achievement.dbc`'s icon field indexes
+`SpellIcon.dbc`, so a custom achievement can point at this row.
 
 `src/dbc-overlay/zon/Spell.zon` overrides record 63848 ("Hunger For Blood"):
 `EffectBasePoints[0]` (field 80) changes from 4 to 9. Percent effects encode

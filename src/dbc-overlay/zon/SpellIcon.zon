@@ -33,4 +33,8 @@
     // stock WotLK sword icon, so the BLP comes from the base client and is not
     // shipped in resources/.
     .{ 4408, "Interface\\Icons\\INV_Sword_35" },
+    // Achievement icon from MoP 5.4.8, extracted from interface.MPQ. Achievement
+    // icons resolve through SpellIcon.dbc, so custom achievements can point
+    // their icon field at 4409. The BLP ships in resources/Interface/Icons.
+    .{ 4409, "Interface\\Icons\\Achievement_BG_killingblow_berserker" },
 }

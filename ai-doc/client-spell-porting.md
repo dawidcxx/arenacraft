@@ -104,9 +104,12 @@ at the matching archive path.
 For MoP 5.4.8, the locale MPQ's `Spell.dbc` holds localized strings, not
 effects. Extract just the needed `DBFilesClient` tables from `misc.MPQ` and
 its patches: `SpellMisc` (field `1` joins the spell ID), `SpellEffect_internal`,
-or `SpellIcon`. Icons live in `interface.MPQ`. Use MPQEditor or StormLib with
-the update chain; exact-path extraction can work without a listfile.
-`resources-tool dbc-dump` reads WDBC only; use a reader for the source format if it differs.
+or `SpellIcon`. Icons live in `interface.MPQ`. Extract a named file with the
+repository tool, e.g.
+`resources-tool extract .../Data/interface.MPQ 'Interface\Icons\Icon.blp' out.blp`;
+check the `wow-update-base-*.MPQ` patches when the base archive has an older
+copy. `resources-tool dbc-dump` reads WDBC only; use a reader for the source
+format if it differs.
 Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
 
 ## Custom spell models (backported visuals)

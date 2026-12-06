@@ -65,6 +65,17 @@ pub fn main(init: std.process.Init) !u8 {
             }
             try tree.render(out, listing.json);
         },
+        .extract => |extract| {
+            archives.extract(init.io, extract.archive, extract.internal_path, extract.output) catch |err| {
+                std.debug.print("resources-tool: {s}: {s} -> {s}: {t}\n", .{
+                    extract.archive,
+                    extract.internal_path,
+                    extract.output,
+                    err,
+                });
+                return 1;
+            };
+        },
         .create => |create| {
             archives.create(init.io, arena, create.format, create.output, create.source) catch |err| {
                 std.debug.print("resources-tool: {s} -> {s}: {t}\n", .{ create.source, create.output, err });
