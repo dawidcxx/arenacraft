@@ -18101,23 +18101,33 @@
         "Your Sinister Strike critical strikes from behind grant an additional combo point.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
-    // Fleshripper (91311) - Combat 51-point talent, replaces Killing Spree
+    // Fleshripper (91311) - Combat tier 5 talent, Blade Flurry slot (row 1703)
     // ---------------------------------------------------------------------------
     //
-    // Shockwave's shape: a 10 yd frontal cone that deals damage to every enemy,
-    // on a 30 sec cooldown for 35 energy. Effect 0 is the combo-point damage.
-    // The spell is marked as a finishing move in AttributesEx.
+    // Combat finisher: a physical Eviscerate-style hit on the primary target,
+    // on a 30 sec cooldown for 35 energy. Effect 0 is the combo-point damage
+    // and is marked as a finishing move in AttributesEx.
     //
     // Damage is Eviscerate rank 12 exactly doubled: 253 base points with 509
     // die sides and 740 per combo point (Eviscerate: 126 / 255 / 370). The
     // doubled attack-power part (0.14 per combo point) is added in
     // Spell::EffectSchoolDMG via arenacraft::rogue::fleshripperApBonus.
     //
+    // Like Gouge, the target must be facing the rogue as well as the rogue
+    // facing the target: field 19 sets the normal front-arc flag, and
+    // SpellMgr::LoadSpellInfoCustomAttributes adds
+    // SPELL_ATTR0_CU_REQ_TARGET_FACING_CASTER to 91311.
+    //
     // Effect 1 triggers hidden visual aura 91313 on the spell's primary target
-    // only (TARGET_UNIT_TARGET_ENEMY, not the cone), so the backported BFA
-    // blood cone shows up on the victim Fleshripper was used on and is not
-    // duplicated onto every other enemy caught in the cone. The core also
-    // applies Smeared in Blood (91314) to every other cone victim.
+    // only (TARGET_UNIT_TARGET_ENEMY, not a cone), so the backported BFA blood
+    // cone shows up on the victim Fleshripper was used on.
+    //
+    // Spell::EffectSchoolDMG casts the shadow-damage blood spray (91315) on
+    // the same primary victim. That spell rolls its own cone targets and is
+    // subject to normal spell resistance; it deals half of Fleshripper's damage
+    // (the main Eviscerate rank 12 values) as Shadow damage to every other
+    // enemy caught in an 8 yd / 80 degree cone and applies Smeared in Blood
+    // (91314) to each one that it lands on.
 
     .{
         91311, // 0
@@ -18139,7 +18149,7 @@
         0, // 16
         0, // 17
         0, // 18
-        1, // 19
+        1, // 19 FacingCasterFlags (SPELL_FACING_FLAG_INFRONT)
         0, // 20
         0, // 21
         0, // 22
@@ -18191,30 +18201,30 @@
         2, // 68
         173555, // 69
         0, // 70
-        2, // 71
+        2, // 71 Effect[0] (SCHOOL_DAMAGE - physical main hit)
         64, // 72 Effect[1] (TRIGGER_SPELL - hidden visual aura on the primary target)
-        0, // 73
+        0, // 73 Effect[2]
         509, // 74 EffectDieSides[0] (Eviscerate 255 x2, -1)
         0, // 75 EffectDieSides[1]
-        0, // 76
+        0, // 76 EffectDieSides[2]
         0, // 77
         0, // 78
         0, // 79
         253, // 80 EffectBasePoints[0] (Eviscerate base 126 doubled)
         0, // 81 EffectBasePoints[1]
-        0, // 82
+        0, // 82 EffectBasePoints[2]
         0, // 83
         0, // 84 EffectMechanic[1]
-        0, // 85
-        104, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CONE_ENEMY_104)
+        0, // 85 EffectMechanic[2]
+        6, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_TARGET_ENEMY - primary victim)
         6, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_TARGET_ENEMY - primary victim)
         0, // 88
         0, // 89
         0, // 90
         0, // 91
-        13, // 92 EffectRadiusIndex[0] (SpellRadius 13 = 10 yd)
+        0, // 92 EffectRadiusIndex[0] (single-target)
         0, // 93 EffectRadiusIndex[1] (unused - effect 1 is single-target)
-        0, // 94
+        0, // 94 EffectRadiusIndex[2]
         0, // 95
         0, // 96 EffectApplyAuraName[1]
         0, // 97
@@ -18238,7 +18248,7 @@
         0, // 115
         0, // 116
         91313, // 117 EffectTriggerSpell[1] (hidden Fleshripper visual aura)
-        0, // 118
+        0, // 118 EffectTriggerSpell[2]
         740.0, // 119 EffectPointsPerComboPoint[0] (Eviscerate 370 x2)
         0, // 120
         0, // 121
@@ -18290,7 +18300,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Finishing move that sends a wave of force in front of the rogue, causing damage per combo point to all enemies within 10 yards:\r\n   1 point  : ${$m1+($b1*1)+$AP*0.06}-${$M1+($b1*1)+$AP*0.14} damage\r\n   2 points: ${$m1+($b1*2)+$AP*0.12}-${$M1+($b1*2)+$AP*0.28} damage\r\n   3 points: ${$m1+($b1*3)+$AP*0.18}-${$M1+($b1*3)+$AP*0.42} damage\r\n   4 points: ${$m1+($b1*4)+$AP*0.24}-${$M1+($b1*4)+$AP*0.56} damage\r\n   5 points: ${$m1+($b1*5)+$AP*0.30}-${$M1+($b1*5)+$AP*0.70} damage\r\n\r\nEnemies caught in the spray are left Smeared in Blood, their fear and blindness lingering.", // 170 Description[0]
+        "Finishing move that rends the target for damage per combo point:\r\n   1 point  : ${$m1+($b1*1)+$AP*0.06}-${$M1+($b1*1)+$AP*0.14} damage\r\n   2 points: ${$m1+($b1*2)+$AP*0.12}-${$M1+($b1*2)+$AP*0.28} damage\r\n   3 points: ${$m1+($b1*3)+$AP*0.18}-${$M1+($b1*3)+$AP*0.42} damage\r\n   4 points: ${$m1+($b1*4)+$AP*0.24}-${$M1+($b1*4)+$AP*0.56} damage\r\n   5 points: ${$m1+($b1*5)+$AP*0.30}-${$M1+($b1*5)+$AP*0.70} damage\r\n\r\nThe victim's blood sprays outward, dealing half as much Shadow damage to all other enemies within 8 yards. Enemies caught in the spray are left Smeared in Blood, their fear and blindness lingering.", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
@@ -18780,13 +18790,15 @@
         0, // 169
         "", // 170
     },
-    // Smeared in Blood (91314) - Arenacraft, Fleshripper splash debuff
+    // Smeared in Blood (91314) - Arenacraft, Fleshripper shadow-spray debuff
     // ---------------------------------------------------------------------------
     //
-    // Fleshripper applies this 6 sec debuff to every cone victim except its
-    // primary target. The dummy aura amount is the combo points spent on
+    // Fleshripper's spawned shadow cone (91315) applies this 6 sec debuff to
+    // every enemy its magic effect lands on (the primary victim is excluded
+    // from its own spray). The dummy aura amount is the combo points spent on
     // Fleshripper; Unit::ModSpellDuration adds 1 sec per point to Blind and
-    // Fear effects applied to the target. The icon is a placeholder.
+    // Fear effects applied to the target. The icon is the stock WotLK
+    // spell_deathknight_bloodboil icon (SpellIcon 4407).
 
     .{
         91314, // 0
@@ -18795,7 +18807,7 @@
         0, // 3
         67108880, // 4 Attributes (IS_ABILITY | AURA_IS_DEBUFF)
         0, // 5 AttributesEx
-        0, // 6
+        4, // 6 AttributesEx2 (IGNORE_LINE_OF_SIGHT; applied from the shadow hit)
         0, // 7
         0, // 8
         0, // 9
@@ -18835,7 +18847,7 @@
         0, // 43
         0, // 44
         0, // 45
-        2, // 46 RangeIndex (melee)
+        1, // 46 RangeIndex (no range check; applied to cone targets up to 8 yd away)
         0, // 47
         0, // 48
         0, // 49 StackAmount
@@ -19015,6 +19027,255 @@
         0, // 223
         0, // 224
         1, // 225 SchoolMask (physical)
+        0, // 226
+        0, // 227
+        0, // 228
+        1065353216, // 229 EffectBonusMultiplier[0]
+        1065353216, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
+    },
+    // ---------------------------------------------------------------------------
+    // Fleshripper Blood Spray (91315) - Arenacraft, Fleshripper shadow cone
+    // ---------------------------------------------------------------------------
+    //
+    // Triggered by Fleshripper (91311) on its primary victim. Effect 0 is a
+    // shadow-damage cone; the server calculates its targets with the 8 yd /
+    // 80 degree footprint that matches the 0.15-scale blood-cone model, and
+    // removes the primary victim from the target list (the spray starts from
+    // their body, it does not hit them a second time). Damage is Eviscerate
+    // rank 12, exactly half of Fleshripper (126 base / 255 die sides / 370 per
+    // combo point); the 0.07 per-combo-point attack-power part is added in
+    // Spell::EffectSchoolDMG. Because DmgClass is magic and SchoolMask is
+    // Shadow, the hit is resisted like any other spell. Every target the cone
+    // lands on gets Smeared in Blood (91314).
+
+    .{
+        91315, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        16, // 4 Attributes (IS_ABILITY)
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28 CastingTimeIndex (instant)
+        0, // 29 RecoveryTime
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        79, // 38 BaseLevel
+        79, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46 RangeIndex (no range check; triggered from a successful melee hit)
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        -1, // 68 EquippedItemClass (no weapon requirement; triggered)
+        0, // 69
+        0, // 70
+        2, // 71 Effect[0] (SCHOOL_DAMAGE)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        255, // 74 EffectDieSides[0] (Eviscerate 255)
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        126, // 80 EffectBasePoints[0] (Eviscerate base 126, half of Fleshripper)
+        0, // 81
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        104, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_CONE_ENEMY_104)
+        0, // 87
+        0, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        14, // 92 EffectRadiusIndex[0] (SpellRadius 14 = 8 yd)
+        0, // 93
+        0, // 94
+        0, // 95
+        0, // 96
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        0, // 101
+        0, // 102
+        0, // 103
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        0, // 110
+        0, // 111
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        370.0, // 119 EffectPointsPerComboPoint[0] (Eviscerate 370)
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        0, // 125
+        0, // 126
+        0, // 127
+        0, // 128
+        0, // 129
+        0, // 130
+        0, // 131 SpellVisual[0] (none; Fleshripper owns the visual)
+        0, // 132
+        0, // 133 SpellIconID
+        0, // 134
+        0, // 135
+        "Fleshripper Blood Spray", // 136 SpellName[0]
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        16712190, // 152
+        "", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        16712190, // 169
+        "", // 170 Description[0] (hidden trigger; no tooltip)
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        16712190, // 186
+        "", // 187 ToolTip[0]
+        "", // 188
+        "", // 189
+        "", // 190
+        "", // 191
+        "", // 192
+        "", // 193
+        "", // 194
+        "", // 195
+        "", // 196
+        "", // 197
+        "", // 198
+        "", // 199
+        "", // 200
+        "", // 201
+        "", // 202
+        0, // 203 unused
+        0, // 204 unused
+        0, // 205 unused
+        0, // 206 unused
+        0, // 207 unused
+        8, // 208 SpellFamilyName (rogue)
+        0, // 209 SpellFamilyFlags[0]
+        0, // 210
+        0, // 211
+        0, // 212
+        1, // 213 DmgClass (magic - uses spell hit/resist)
+        0, // 214 PreventionType (none)
+        0, // 215 unused
+        1065353216, // 216 EffectDamageMultiplier[0]
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219
+        0, // 220
+        0, // 221
+        0, // 222
+        0, // 223
+        0, // 224
+        32, // 225 SchoolMask (shadow)
         0, // 226
         0, // 227
         0, // 228

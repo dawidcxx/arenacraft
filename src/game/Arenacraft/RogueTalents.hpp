@@ -21,7 +21,7 @@ inline constexpr uint32 ImprovedSinisterStrikeRank2 = 13863;
 // 100 so a behind critical always awards the extra point.
 inline constexpr uint32 GlyphOfSinisterStrikeSpellId = 56821;
 
-// Fleshripper (Combat 51-point, replaces Killing Spree in Talent.dbc row 2076).
+// Fleshripper (Combat tier 5, Talent.dbc row 1703; formerly Smoke Bomb's slot).
 inline constexpr uint32 FleshripperSpellId = 91311;
 
 // Fleshripper deals Eviscerate-style damage per combo point, but twice as
@@ -29,9 +29,26 @@ inline constexpr uint32 FleshripperSpellId = 91311;
 // attack-power coefficient that Eviscerate adds in Spell::EffectSchoolDMG.
 inline constexpr float FleshripperApScalePerCombo = 0.14f;
 
+// The blood spray Fleshripper spawns from its primary victim: a separate
+// shadow-damage cone (Spell.zon 91315) that hits every other enemy in front of
+// the rogue. Its baseline is exactly half of Fleshripper's damage (Eviscerate
+// rank 12 values: 126 base / 255 die sides / 370 per combo point).
+inline constexpr uint32 FleshripperConeSpellId = 91315;
+
+// Half of the main attack-power coefficient, added to the shadow cone in
+// Spell::EffectSchoolDMG.
+inline constexpr float FleshripperConeApScalePerCombo = 0.07f;
+
+// The spawned blood-cone model is drawn at 0.15 scale (SpellVisualEffectName
+// 6371). Its raw mesh reaches ~53 yd at ~80 degrees, so 0.15 covers ~8 yd at
+// 80 degrees; these values keep the server-side cone identical to the visual.
+inline constexpr float FleshripperConeAngle  = 1.3962634f; // 80 degrees
+inline constexpr float FleshripperConeRadius = 8.0f;
+
 // Smeared in Blood (Fleshripper splash debuff, 6 sec). Its dummy aura carries
 // the combo points spent on Fleshripper and makes the rogue's Blind and any
-// Fear effects on the target last 1 sec longer per point.
+// Fear effects on the target last 1 sec longer per point. It is applied to
+// every enemy the shadow cone actually lands on.
 inline constexpr uint32 SmearedInBloodSpellId = 91314;
 
 // Adrenaline Rush (Combat). Its spell row is overlaid for 10 sec / 1 min
@@ -74,6 +91,10 @@ void playBackstabVisual(Unit* caster, Unit* target);
 // per-combo-point coefficient.
 [[nodiscard]] int32 fleshripperApBonus(uint8 comboPoints, float attackPower);
 
+// Attack-power damage added by the Fleshripper shadow cone, exactly half of
+// the main hit's coefficient (Eviscerate's own 0.07 per combo point).
+[[nodiscard]] int32 fleshripperConeApBonus(uint8 comboPoints, float attackPower);
+
 // Extra duration (milliseconds) Smeared in Blood grants to a Blind or Fear
 // effect. `comboPoints` is the dummy aura's amount.
 [[nodiscard]] int32 smearedInBloodDurationBonusMs(int32 comboPoints);
@@ -84,7 +105,8 @@ void playBackstabVisual(Unit* caster, Unit* target);
 // Dragon's Breath, ...) are not extended.
 [[nodiscard]] bool isBlindOrFearMechanicMask(SpellInfo const* spellInfo, uint32 mechanicMask);
 
-// Puts Smeared in Blood on a Fleshripper splash target. The spell's dummy aura
-// amount is the combo points spent, so the duration bonus scales per point.
+// Puts Smeared in Blood on a Fleshripper shadow-cone victim. The spell's dummy
+// aura amount is the combo points spent, so the duration bonus scales per
+// point.
 void applySmearedInBlood(Unit* caster, Unit* target, uint8 comboPoints);
 } // namespace arenacraft::rogue

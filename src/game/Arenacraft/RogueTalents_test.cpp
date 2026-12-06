@@ -88,6 +88,16 @@ TEST_CASE("fleshripper attack power scaling is twice eviscerate")
   CHECK(fleshripperApBonus(5, 100.0f) == 70);
 }
 
+TEST_CASE("fleshripper shadow cone attack power scaling is half the main hit")
+{
+  using arenacraft::rogue::fleshripperConeApBonus;
+
+  CHECK(fleshripperConeApBonus(0, 5000.0f) == 0);
+  CHECK(fleshripperConeApBonus(1, 5000.0f) == 350);
+  CHECK(fleshripperConeApBonus(5, 5000.0f) == 1750);
+  CHECK(fleshripperConeApBonus(5, 100.0f) == 35);
+}
+
 TEST_CASE("smeared in blood extends blind and fear duration per combo point")
 {
   using arenacraft::rogue::isBlindOrFearMechanicMask;

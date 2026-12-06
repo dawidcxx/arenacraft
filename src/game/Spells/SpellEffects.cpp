@@ -564,10 +564,22 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
           uint8 comboPoints = player->GetComboPoints();
           damage += arenacraft::rogue::fleshripperApBonus(comboPoints, player->GetTotalAttackPowerValue(BASE_ATTACK));
 
-          // Every cone victim except the spell's primary target is smeared in
-          // blood for 6 sec (Blind/Fear duration scales with the points spent).
-          if (m_targets.GetUnitTarget() && unitTarget != m_targets.GetUnitTarget())
-            arenacraft::rogue::applySmearedInBlood(player, unitTarget, comboPoints);
+          // Spawn the shadow blood spray from the primary victim. It hits every
+          // other enemy in the cone calculated by SelectImplicitConeTargets.
+          m_caster->CastSpell(unitTarget, arenacraft::rogue::FleshripperConeSpellId, true);
+        }
+      }
+      // Fleshripper's spawned shadow cone. It uses Eviscerate rank 12 values
+      // (exactly half of the main hit) and half the attack-power coefficient.
+      // Every enemy the cone lands on is left Smeared in Blood.
+      else if (m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId)
+      {
+        if (Player* player = m_caster->ToPlayer())
+        {
+          uint8 comboPoints = player->GetComboPoints();
+          damage +=
+              arenacraft::rogue::fleshripperConeApBonus(comboPoints, player->GetTotalAttackPowerValue(BASE_ATTACK));
+          arenacraft::rogue::applySmearedInBlood(player, unitTarget, comboPoints);
         }
       }
       // Eviscerate

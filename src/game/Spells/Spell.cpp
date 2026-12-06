@@ -41,6 +41,7 @@
 #include "Pet.h"
 #include "Player.h"
 #include "PriestTalents.hpp"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SharedDefines.h"
 #include "SpellAuraEffects.h"
@@ -1233,6 +1234,17 @@ void Spell::SelectImplicitConeTargets(SpellEffIndex effIndex, SpellImplicitTarge
   float                   coneAngle     = M_PI / 2;
   float                   radius        = m_spellInfo->Effects[effIndex].CalcRadius(m_caster) * m_spellValue->RadiusMod;
 
+  // Fleshripper's spawned blood cone is drawn at 0.15 scale, which covers
+  // ~8 yd at 80 degrees. Keep the server-side cone identical to the model
+  // instead of using the generic 90 degree / DBC-radius cone. The cone is
+  // cast on the primary victim, which is its source, so it is not hit by its
+  // own spray.
+  if (m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId)
+  {
+    coneAngle = arenacraft::rogue::FleshripperConeAngle;
+    radius    = arenacraft::rogue::FleshripperConeRadius;
+  }
+
   if (uint32 containerTypeMask = GetSearcherTypeMask(objectType, condList))
   {
     Acore::WorldObjectSpellConeTargetCheck check(coneAngle, radius, m_caster, m_spellInfo, selectionType, condList);
@@ -1240,6 +1252,10 @@ void Spell::SelectImplicitConeTargets(SpellEffIndex effIndex, SpellImplicitTarge
                                                                                     containerTypeMask);
     SearchTargets<Acore::WorldObjectListSearcher<Acore::WorldObjectSpellConeTargetCheck>>(searcher, containerTypeMask,
                                                                                           m_caster, m_caster, radius);
+
+    if (m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId)
+      if (Unit* primary = m_targets.GetUnitTarget())
+        targets.remove(primary);
 
     CallScriptObjectAreaTargetSelectHandlers(targets, effIndex, targetType);
 

@@ -257,12 +257,13 @@
 // Row 301 (tier 2, column 1) was Riposte (14251), then Smoke Bomb. It now
 // grants Execution Mastery (30919/30920, formerly Weapon Expertise, passive)
 // and keeps its Armorbreaker (row 187, formerly Deflection) rank-3 prerequisite.
-// Row 1703 (tier 5, column 1) shipped Weapon Expertise (now Execution
-// Mastery); it now grants the existing custom Smoke Bomb (91000; 91001 is the
-// triggered caster aura) and keeps its Blade Flurry (row 223) prerequisite.
-// Smoke Bomb needs the addToSpellBook flag because it is an active ability.
+// Row 1703 (tier 5, column 1) shipped Weapon Expertise (now Execution Mastery);
+// it now grants Fleshripper (91311), which moved down from the 51-point slot
+// (row 2076), and keeps its Blade Flurry (row 223) prerequisite. Fleshripper
+// needs the addToSpellBook flag because it is an active ability.
 // `data/sql/updates/db_characters/2026_12_04_01.sql` removes Riposte (14251)
-// and 2026_12_04_02.sql refunds the swapped talents.
+// and 2026_12_04_02.sql refunds the swapped talents; 2026_12_06_00.sql refunds
+// both sides of the Fleshripper/Smoke Bomb slot swap.
     .{
         301, // 0 ID - Riposte slot
         181, // 1 TabID - Combat (Rogue)
@@ -289,11 +290,11 @@
         0, // 22 CategoryMask[1]
     },
     .{
-        1703, // 0 ID - Weapon Expertise slot (now Smoke Bomb)
+        1703, // 0 ID - Weapon Expertise slot (now Fleshripper)
         181, // 1 TabID - Combat (Rogue)
         5, // 2 TierID
         1, // 3 ColumnIndex
-        91000, // 4 SpellRank[0] - Smoke Bomb
+        91311, // 4 SpellRank[0] - Fleshripper
         0, // 5 SpellRank[1]
         0, // 6 SpellRank[2]
         0, // 7 SpellRank[3]
@@ -347,21 +348,21 @@
         0, // 22 CategoryMask[1]
     },
 // ---------------------------------------------------------------------------
-// Combat rogue 51-point talent: Killing Spree -> Fleshripper.
+// Combat rogue 51-point talent: Killing Spree -> Smoke Bomb.
 // ---------------------------------------------------------------------------
 //
-// Row 2076 (tier 10, column 1) shipped Killing Spree (51690). It is repointed
-// at Fleshripper (91311), a combo-point finisher with Shockwave's frontal cone
-// damage shape and double Eviscerate damage scaling. The old Killing Spree
-// spell is left untouched; it simply stops being granted by the tree.
-// `data/sql/updates/db_characters/2026_12_04_00.sql` removes existing 51690
-// talent rows so the point is refunded on login.
+// Row 2076 (tier 10, column 1) shipped Killing Spree (51690). It became
+// Fleshripper (91311) and now grants Smoke Bomb (91000), which moved up from the
+// Blade Flurry slot (row 1703) in the Fleshripper/Smoke Bomb swap. The old
+// Killing Spree spell is left untouched; it simply stops being granted by the
+// tree. `data/sql/updates/db_characters/2026_12_04_00.sql` removes existing
+// 51690 talent rows, and 2026_12_06_00.sql refunds both sides of the swap.
     .{
-        2076, // 0 ID - Killing Spree slot
+        2076, // 0 ID - Killing Spree slot (now Smoke Bomb)
         181, // 1 TabID - Combat (Rogue)
         10, // 2 TierID
         1, // 3 ColumnIndex
-        91311, // 4 SpellRank[0] - Fleshripper
+        91000, // 4 SpellRank[0] - Smoke Bomb
         0, // 5 SpellRank[1]
         0, // 6 SpellRank[2]
         0, // 7 SpellRank[3]

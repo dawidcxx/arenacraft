@@ -45,18 +45,25 @@ bool separates(Unit const* a, Unit const* b)
   if (membershipScans)
     return false;
 
+  // The cloud only splits enemies. Friendly units are never separated, so a
+  // teammate standing in a cloud stays targetable from outside it and can target
+  // units outside it.
+  if (a && b && a->IsFriendlyTo(b))
+    return false;
+
   ObjectGuid const cloudA = cloudOf(a);
   ObjectGuid const cloudB = cloudOf(b);
   if (sameSide(cloudA, cloudB))
     return false;
 
-  // Different clouds: at least one side is outside the other's. That only cuts
-  // them off when the cloud belongs to an enemy - the caster's team sees through
-  // his own smoke.
-  ObjectGuid const cloud      = cloudA.IsEmpty() ? cloudB : cloudA;
-  Unit const*      outsider   = cloudA.IsEmpty() ? a : b;
-  Unit*            cloudOwner = outsider ? ObjectAccessor::GetUnit(*outsider, cloud) : nullptr;
-  return !cloudOwner || !outsider->IsFriendlyTo(cloudOwner);
+  // Directional: a cloud only blocks targeting *into* it. Targeting out is never
+  // blocked, so units caught inside somebody else's smoke (and the caster's own
+  // team) can still cast outside it.
+  if (cloudB.IsEmpty())
+    return false;
+
+  Unit* cloudOwner = ObjectAccessor::GetUnit(*b, cloudB);
+  return !cloudOwner || !a->IsFriendlyTo(cloudOwner);
 }
 
 MembershipScan::MembershipScan(bool active) : _active(active)

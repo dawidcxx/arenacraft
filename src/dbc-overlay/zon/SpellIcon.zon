@@ -26,9 +26,10 @@
     // extracted from the Legion client (the WoD Iron Maidens icon) and shipped
     // in resources/Interface/Icons. Reserved for the custom spell that uses it.
     .{ 4406, "Interface\\Icons\\ability_ironmaidens_swirlingvortex" },
-    // Smeared in Blood (spell 91314), Fleshripper's splash debuff. Placeholder
-    // icon made for Arenacraft; the BLP ships in resources/Interface/Icons.
-    .{ 4407, "Interface\\Icons\\ability_rogue_smearedinblood" },
+    // Smeared in Blood (spell 91314), Fleshripper's shadow-spray debuff. This
+    // is the stock WotLK Death Knight Blood Boil icon, so the BLP comes from
+    // the base client and is not shipped in resources/.
+    .{ 4407, "Interface\\Icons\\spell_deathknight_bloodboil" },
     // Armorbreaker (spells 13713/13853/13854, formerly Deflection). This is a
     // stock WotLK sword icon, so the BLP comes from the base client and is not
     // shipped in resources/.

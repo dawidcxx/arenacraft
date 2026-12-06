@@ -60,6 +60,11 @@ int32 fleshripperApBonus(uint8 comboPoints, float attackPower)
   return int32(attackPower * comboPoints * FleshripperApScalePerCombo);
 }
 
+int32 fleshripperConeApBonus(uint8 comboPoints, float attackPower)
+{
+  return int32(attackPower * comboPoints * FleshripperConeApScalePerCombo);
+}
+
 int32 smearedInBloodDurationBonusMs(int32 comboPoints)
 {
   return comboPoints > 0 ? comboPoints * int32(IN_MILLISECONDS) : 0;

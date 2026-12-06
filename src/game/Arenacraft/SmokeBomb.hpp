@@ -10,9 +10,10 @@ class Unit;
 // ground effect: the cast creates a DynamicObject at the caster's feet, and the
 // cloud stays there (it does not follow him). Enemies inside get a dummy debuff
 // (the marker); the caster is inside while he is within his own DynamicObject's
-// radius. The only thing the core adds is the targeting rule: a unit inside a
-// cloud cannot target units outside it, and outsiders cannot target it. The
-// caster's own team sees through the smoke.
+// radius. The only thing the core adds is the targeting rule: units hostile to
+// the cloud's caster cannot target units inside it. Targeting out of the cloud is
+// never blocked, and friendly units are never separated, so a teammate caught in
+// a cloud stays targetable from outside it and can target units outside it.
 namespace arenacraft::smokeBomb
 {
 // Debuff applied to enemies standing in the cloud. Its aura is the marker.
@@ -27,11 +28,12 @@ inline constexpr uint32_t HostileVisualSpellId = 91001;
 inline constexpr uint32_t RingSpellId         = 91011;
 inline constexpr uint32_t HostileRingSpellId  = 91012;
 
-// Units interact only when they share a cloud (two empty ids mean both are
-// outside). `cloudOf` in the implementation supplies the ids.
+// True when both ids name the same cloud (two empty ids mean both are outside).
+// `cloudOf` in the implementation supplies the ids.
 [[nodiscard]] bool sameSide(ObjectGuid cloudA, ObjectGuid cloudB);
 
-// True when `a` and `b` must not target each other (see the rule above).
+// True when `a` must not target `b` (see the rule above). Directional: `b` may
+// still target `a`.
 [[nodiscard]] bool separates(Unit const* a, Unit const* b);
 
 // The cloud's own target scan is what hands the marker out, so the rule has to

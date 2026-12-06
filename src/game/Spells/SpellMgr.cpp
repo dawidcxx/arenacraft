@@ -3322,6 +3322,7 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
     case 36862:
     case 38764:
     case 38863:
+    case 91311: // Fleshripper (Arenacraft) - same facing rule as Gouge
     case 52743: // Head Smack
       spellInfo->AttributesCu |= SPELL_ATTR0_CU_REQ_TARGET_FACING_CASTER;
       break;

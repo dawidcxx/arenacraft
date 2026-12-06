@@ -107,15 +107,15 @@
     // stripped (its air particles render as green artifacts in 3.3.5); only the
     // cone mesh remains. The model is attached to the target's back by
     // SpellVisualKitModelAttach 6363. The raw mesh reaches ~53 yd out from its
-    // origin at ~80 degrees wide, so 0.2 makes its footprint match SpellRadius
-    // 13 (the 10 yd / 90 degree Fleshripper cone); the old 0.25 quarter-scale
-    // was ~33% too large for the actual area.
+    // origin at ~80 degrees wide, so 0.15 makes its footprint match the 8 yd /
+    // 80 degree shadow cone the server calculates (SpellRadius 14, the
+    // FleshripperConeAngle/Radius constants in RogueTalents.hpp).
     .{
         6371, // 0 Id
         "Fleshripper Blood Cone", // 1 Name
         "spells\\8fx_nazmir_bloodtroll_basickit_cone.mdx", // 2 FileName
         0.0, // 3 AreaEffectSize
-        0.2, // 4 Scale (fits the 10 yd / 90 degree cone, not a character)
+        0.15, // 4 Scale (fits the 8 yd / 80 degree cone, not a character)
         0.1, // 5 MinAllowedScale
         0.3, // 6 MaxAllowedScale
     },
