@@ -17,9 +17,8 @@ inline constexpr uint32 ImprovedSinisterStrikeRank1 = 13732;
 inline constexpr uint32 ImprovedSinisterStrikeRank2 = 13863;
 
 // Glyph of Sinister Strike (item 42972, aura 56821). Its stock trigger spell
-// is 14189 (one combo point); the behind requirement is enforced in
-// Unit::HandleProcTriggerSpell, and SpellInfoCorrections raises ProcChance to
-// 100 so a behind critical always awards the extra point.
+// is 14189 (one combo point); SpellInfoCorrections raises ProcChance to 100 so
+// every Sinister Strike critical awards the extra point.
 inline constexpr uint32 GlyphOfSinisterStrikeSpellId = 56821;
 
 // Fleshripper (Combat tier 5, Talent.dbc row 1703; formerly Smoke Bomb's slot).
@@ -91,14 +90,13 @@ inline constexpr uint32 PreyOnTheWeakRank1 = 51685;
 // both bits keeps Backstab and unrelated rogue strikes out.
 [[nodiscard]] bool isSinisterStrike(SpellInfo const* spellInfo);
 
-// Glyph of Sinister Strike's extra combo point only applies when the critical
-// Sinister Strike hit from behind. `targetInFront` is the target's arc check
-// against the rogue.
-[[nodiscard]] bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell, bool targetInFront);
+// True when the proc is a Sinister Strike critical, which is the only case
+// Glyph of Sinister Strike awards its extra combo point.
+[[nodiscard]] bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell);
 
-// Damage and critical-strike-chance bonus when the talent is learned and
-// Sinister Strike hits from behind: 10% at rank 1, 20% at rank 2, 0 without
-// the talent. Other directions are always unchanged.
+// Critical-strike-chance bonus when the talent is learned and Sinister Strike
+// hits from behind: 15% at rank 1, 30% at rank 2, 0 without the talent. Other
+// directions are always unchanged.
 [[nodiscard]] int32 improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2);
 
 // While Adrenaline Rush is active, rogue poison proc chances are doubled

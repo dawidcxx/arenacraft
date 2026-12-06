@@ -1,0 +1,51 @@
+// SoundEntries.dbc fields (3.3.5):
+//   0: ID
+//   1: SoundType
+//   2: Name
+//   3-12: FileName[0..9]
+//  13-22: Freq[0..9]
+//  23: FilePath
+//  24: Volume
+//   25: Flags
+//  26: MinDistance
+//  27: DistanceCutoff
+//  28: EAXDef
+//  29: SoundEntriesAdvancedID
+//
+// Smoke Bomb launch: the six MoP impact takes (SPELL_RO_Smokebomb_Persistant_01
+// through _06) shipped under resources/Sound/Spells for patch-R. One SoundEntries
+// row points at all six so the client picks a random take per cast.
+.{
+    .{
+        19000, // 0 ID
+        1, // 1 SoundType (Spells)
+        "Smoke Bomb Impact", // 2 Name
+        "SPELL_RO_Smokebomb_Persistant_01.mp3", // 3 FileName[0]
+        "SPELL_RO_Smokebomb_Persistant_02.mp3", // 4 FileName[1]
+        "SPELL_RO_Smokebomb_Persistant_03.mp3", // 5 FileName[2]
+        "SPELL_RO_Smokebomb_Persistant_04.mp3", // 6 FileName[3]
+        "SPELL_RO_Smokebomb_Persistant_05.mp3", // 7 FileName[4]
+        "SPELL_RO_Smokebomb_Persistant_06.mp3", // 8 FileName[5]
+        "", // 9 FileName[6]
+        "", // 10 FileName[7]
+        "", // 11 FileName[8]
+        "", // 12 FileName[9]
+        1, // 13 Freq[0]
+        1, // 14 Freq[1]
+        1, // 15 Freq[2]
+        1, // 16 Freq[3]
+        1, // 17 Freq[4]
+        1, // 18 Freq[5]
+        0, // 19 Freq[6]
+        0, // 20 Freq[7]
+        0, // 21 Freq[8]
+        0, // 22 Freq[9]
+        "Sound\\Spells", // 23 FilePath
+        1.0, // 24 Volume
+        0, // 25 Flags
+        10.0, // 26 MinDistance
+        50.0, // 27 DistanceCutoff
+        0, // 28 EAXDef
+        0, // 29 SoundEntriesAdvancedID
+    },
+}

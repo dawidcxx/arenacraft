@@ -3569,10 +3569,10 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
       if (found)
         AddPct(totalDamagePercentMod, 20.0f); // 120% if poisoned
     }
-    // Arenacraft: Improved Sinister Strike. A behind hit gets 10% (rank 1) or
-    // 20% (rank 2) extra damage and Backstab's visual; every other direction
-    // keeps the stock Sinister Strike damage. The same bonus is added to the
-    // crit chance in Spell::DoAllEffectOnTarget.
+    // Arenacraft: Improved Sinister Strike plays Backstab's visual when a
+    // behind hit comes from a rogue with the talent. The talent itself only
+    // raises the crit chance (see Spell::DoAllEffectOnLaunchTarget); damage and
+    // every other direction stay stock.
     else if (arenacraft::rogue::isSinisterStrike(m_spellInfo))
     {
       int32_t bonusPct = arenacraft::rogue::improvedSinisterStrikeBehindBonusPct(
@@ -3580,10 +3580,7 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
           m_caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank2));
 
       if (bonusPct > 0 && !unitTarget->HasInArc(static_cast<float>(M_PI), m_caster))
-      {
-        AddPct(totalDamagePercentMod, float(bonusPct));
         arenacraft::rogue::playBackstabVisual(m_caster, unitTarget);
-      }
     }
     break;
   }

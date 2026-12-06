@@ -93,7 +93,7 @@
     //
     // 91000 is what a GM learns: an instant, self-centred persistent area aura
     // (SPELL_EFFECT_PERSISTENT_AREA_AURA at TARGET_DEST_CASTER, 8 yd radius,
-    // 5 sec). The DynamicObject is the cloud: it spawns at the caster's feet and
+    // 6 sec). The DynamicObject is the cloud: it spawns at the caster's feet and
     // stays there - it does not follow him. It carries the world model through
     // SpellVisual.PersistentAreaKit and marks enemies inside with
     // SPELL_AURA_DUMMY. The marker is the whole mechanic - see SmokeBomb.cpp.
@@ -121,8 +121,8 @@
     //
     // Fields 131-133 (SpellVisual, SpellIconID) reference the rows added by
     // SpellVisual.zon, SpellVisualEffectName.zon, SpellVisualKit.zon and
-    // SpellIcon.zon. SpellVisual 6360's CastKit 17006 plays Saronite Grenade's
-    // impact sound (SoundEntries 1507) on launch; the cloud itself is unchanged.
+    // SpellIcon.zon. SpellVisual 6360's CastKit 17006 plays the MoP Smoke Bomb
+    // impact takes (SoundEntries 19000) on launch; the cloud itself is unchanged.
     .{
         91000, // 0 Id
         0, // 1 Category
@@ -164,7 +164,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        32, // 40 DurationIndex (SpellDuration 32 = 6 s)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -294,7 +294,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Creates a cloud of thick smoke at your location for 5 sec. The cloud stays where it was created. Units inside cannot target units outside it, and units outside cannot target them. Stealth is broken.", // 170 Description[0]
+        "Creates a cloud of thick smoke at your location for 6 sec. The cloud stays where it was created. Units inside cannot target units outside it, and units outside cannot target them. Stealth is broken.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -373,7 +373,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        32, // 40 DurationIndex (SpellDuration 32 = 6 s)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -585,7 +585,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        32, // 40 DurationIndex (SpellDuration 32 = 6 s)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -727,7 +727,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        28, // 40 DurationIndex (SpellDuration 28 = 5 s)
+        32, // 40 DurationIndex (SpellDuration 32 = 6 s)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel
@@ -15417,11 +15417,11 @@
     // Improved Sinister Strike (13732/13863) - Arenacraft
     // ---------------------------------------------------------------------------
     //
-    // Stock only reduces Sinister Strike's Energy cost. A behind hit now gets
-    // 10% (rank 1) / 20% (rank 2) more damage and the same additional critical
-    // strike chance, and plays Backstab's visual; hits from every other
-    // direction keep the stock damage. The behavior is in Spell::EffectWeaponDmg
-    // and Spell::DoAllEffectOnTarget via src/game/Arenacraft/RogueTalents.cpp.
+    // Stock only reduces Sinister Strike's Energy cost. A behind hit now has
+    // 15% (rank 1) / 30% (rank 2) additional critical strike chance and plays
+    // Backstab's visual; hits from every other direction keep the stock crit
+    // chance. The behavior is in Spell::EffectWeaponDmg and
+    // Spell::DoAllEffectOnLaunchTarget via src/game/Arenacraft/RogueTalents.cpp.
     .{
         13732, // 0
         0, // 1
@@ -15593,7 +15593,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 10% more damage and has an additional 10% critical strike chance.", // 170 Description[0]
+        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it has an additional 15% critical strike chance.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Endurance (13742/13872) - Arenacraft
@@ -16328,7 +16328,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 20% more damage and has an additional 20% critical strike chance.", // 170 Description[0]
+        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it has an additional 30% critical strike chance.", // 170 Description[0]
     },
     .{
         13872, // 0
@@ -17752,8 +17752,8 @@
     // ---------------------------------------------------------------------------
     //
     // Stock 56821 is a 50% chance on any Sinister Strike critical. Arenacraft
-    // makes it a guaranteed extra combo point when the critical lands from
-    // behind. 57302 is the glyph item's tooltip spell.
+    // makes it a guaranteed extra combo point on every Sinister Strike
+    // critical. 57302 is the glyph item's tooltip spell.
     .{
         56821, // 0
         0, // 1
@@ -17925,7 +17925,7 @@
         "", // 167
         "", // 168
         16712188, // 169
-        "Your Sinister Strike critical strikes from behind grant an additional combo point.", // 170 Description[0]
+        "Your Sinister Strike critical strikes grant an additional combo point.", // 170 Description[0]
     },
     .{
         57302, // 0
@@ -18098,7 +18098,7 @@
         "", // 167
         "", // 168
         16712188, // 169
-        "Your Sinister Strike critical strikes from behind grant an additional combo point.", // 170 Description[0]
+        "Your Sinister Strike critical strikes grant an additional combo point.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Fleshripper (91311) - Combat tier 5 talent, Blade Flurry slot (row 1703)

@@ -390,10 +390,11 @@ and the tool `scripts/m2_downport`. Everything below is verified, not inferred:
    17003/17004, kits 17003/17004, `WorldEffect=17001/17002` at `Scale=0.36`
    ~= 8 yd radius). `Spell::EffectPersistentAA` creates that ring dynobj at the
    same position and for the same duration as the cloud, with no aura, so the
-   client keeps the ring for the whole 5 sec; the cloud kit itself has no ring.
-   The cast kit is sound-only (kit 17006, SoundEntries 1507 — the sound
-   Saronite Grenade's impact uses via `SpellVisual` 11958 -> TargetImpactKit
-   286); the cloud stays on kit 6360. Keep the models native and tune those
+   client keeps the ring for the whole 6 sec; the cloud kit itself has no ring.
+   The cast kit is sound-only (kit 17006, SoundEntries 19000 — the six MoP
+   `SPELL_RO_Smokebomb_Persistant_*` impact takes, shipped under
+   `resources/Sound/Spells`); the cloud stays on kit 6360. Keep the models native
+   and tune those
    fields — do not bake scale into the M2. The earlier "DBC scale does not work" conclusion was a stale `patch-D`
    during the test plus an unscaled 44-unit quad; that quad, not the cloud,
    was what covered the screen.

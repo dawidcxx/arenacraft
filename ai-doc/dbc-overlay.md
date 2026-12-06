@@ -20,13 +20,14 @@ that does not exist in the target directory fails with an error (a case-only
 mismatch reports the real name, e.g. "target is `SpellIcon.dbc`, not
 `spellicon.dbc`; rename the overlay to `SpellIcon.zon`"). Only the `.dbc` files
 named by a non-empty overlay are touched; other files in the target directory
-are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
-`SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
+are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SoundEntries.zon`,
+`SpellVisual.zon`, `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
 `SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon`, `Talent.zon`,
 `Item.zon` and `GlyphProperties.zon` exist
 (the visual ones add Smoke Bomb's friendly/hostile cloud, its launch sound and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
 Archangel's back-attached wings, and Fleshripper's downported BFA blood cone;
+`SoundEntries.zon` adds the MoP Smoke Bomb impact sound;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral
 tab, Leap of Faith and Holy Ward in the Priest Holy tab, Archangel in the Priest
 Discipline tab, and Smoke Bomb/Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
@@ -35,7 +36,7 @@ Holy talents with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian
 Spirit with Holy Ward, and repoints the Combat rogue talents (Killing Spree ->
 Fleshripper, Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke
 Bomb); `Item.zon` and `GlyphProperties.zon` carry the PTR custom glyph item
-"Glyph of Powershot", see [custom-items](custom-items.md)); all ten DBCs
+"Glyph of Powershot", see [custom-items](custom-items.md)); all eleven DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
@@ -81,21 +82,20 @@ The server-side conversion lives in
 
 The same file rewrites the two Improved Sinister Strike ranks
 (13732/13863, fields 0-170) so the Combat talent tooltip describes the live
-behind bonus: Sinister Strike deals 10%/20% more damage and has the same
-additional critical strike chance from behind. Only `Description[0]` changes;
-the Energy-cost effect cells stay stock. The visual still plays but is no
-longer mentioned in the tooltip. The behavior lives in
-`Spell::EffectWeaponDmg` and `Spell::DoAllEffectOnTarget` via
-`src/game/Arenacraft/RogueTalents.cpp` (see
+behind bonus: Sinister Strike has 15%/30% additional critical strike chance
+from behind. Only `Description[0]` changes; the Energy-cost effect cells stay
+stock. The visual still plays but is not mentioned in the tooltip. The behavior
+lives in `Spell::DoAllEffectOnLaunchTarget` and the visual in
+`Spell::EffectWeaponDmg` via `src/game/Arenacraft/RogueTalents.cpp` (see
 [server_side_balance](server_side_balance.md)).
 
 The same file rewrites the Glyph of Sinister Strike rows 56821 (the aura) and
 57302 (the glyph item's tooltip spell, fields 0-170). The stock glyph is a 50%
 chance on any Sinister Strike critical; the overlay raises 56821's `ProcChance`
-to 100 and changes both descriptions to "critical strikes from behind grant an
-additional combo point." The behind check is in
-`Unit::HandleProcTriggerSpell`, so the server also works without the overlay via
-`SpellInfoCorrections.cpp` (see [server_side_balance](server_side_balance.md)).
+to 100 and changes both descriptions to "critical strikes grant an additional
+combo point." The Sinister Strike check is in `Unit::HandleProcTriggerSpell`, so
+the server also works without the overlay via `SpellInfoCorrections.cpp` (see
+[server_side_balance](server_side_balance.md)).
 
 It also replaces Blade Flurry (13877) with a +20% damage-done buff: effect 0's
 aura changes from 138 (melee haste) to 79 (`SPELL_AURA_MOD_DAMAGE_PERCENT_DONE`)
@@ -545,6 +545,19 @@ not inherit the stealth-form requirement. SpellVisual 17005 plays Cold Blood's
 on-use sound through SpellVisualKit 17005.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
 talent rows.
+
+Smoke Bomb (`Spell.zon` 91000/91001, rings 91011/91012) lasts 6 sec: the
+`DurationIndex` (field 40) moves from 28 (5 sec) to 32 (6 sec) on all four
+rows, and the 91000 description says 6 sec. Its launch sound is the MoP Smoke
+Bomb impact: `SoundEntries.zon` adds row 19000 carrying the six
+`SPELL_RO_Smokebomb_Persistant_*` takes (shipped as mp3 files under
+`resources/Sound/Spells`, packed by `patch-R`), and SpellVisualKit 17006's
+`SoundID` points at 19000. `SoundEntries.dbc` is in the `patch-D` whitelist so
+the client receives the new row. The mp3 files are local resource assets
+(`resources/` is gitignored): extract the six
+`Sound\Spells\SPELL_RO_Smokebomb_Persistant_0*.ogg` files from the 5.4.8
+`sound.MPQ` with `resources-tool extract`, transcode them with `ffmpeg`, and
+run `./scripts/sync_resources` to publish the tree to the PTR host.
 
 Subterfuge (91316/91317) replaces Improved Kick in Combat row 206 (tier 3,
 column 0). The two rank spells are passive markers; when the Stealth aura is

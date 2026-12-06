@@ -15,7 +15,7 @@
 // every unit carrying the aura, which is what made the old version follow the
 // rogue. There is no missile: the bomb spawns at the caster's feet. The range
 // ring is the persistent kit's BaseEffect; the smoke cloud is its WorldEffect.
-// CastKit 17006 is sound-only: Saronite Grenade's impact sound on launch.
+// CastKit 17006 is sound-only: the MoP Smoke Bomb impact takes on launch.
 .{
     .{
         6360, // 0 Id

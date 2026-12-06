@@ -18,14 +18,14 @@ std::unique_ptr<SpellInfo> makeSpell(uint32 familyName, uint32 familyFlags0)
 }
 } // namespace
 
-TEST_CASE("improved sinister strike behind damage and crit chance by rank")
+TEST_CASE("improved sinister strike behind crit chance by rank")
 {
   using arenacraft::rogue::improvedSinisterStrikeBehindBonusPct;
 
   CHECK(improvedSinisterStrikeBehindBonusPct(false, false) == 0);
-  CHECK(improvedSinisterStrikeBehindBonusPct(true, false) == 10);
-  CHECK(improvedSinisterStrikeBehindBonusPct(false, true) == 20);
-  CHECK(improvedSinisterStrikeBehindBonusPct(true, true) == 20);
+  CHECK(improvedSinisterStrikeBehindBonusPct(true, false) == 15);
+  CHECK(improvedSinisterStrikeBehindBonusPct(false, true) == 30);
+  CHECK(improvedSinisterStrikeBehindBonusPct(true, true) == 30);
 }
 
 TEST_CASE("adrenaline rush doubles poison proc chance")
@@ -55,17 +55,16 @@ TEST_CASE("improved sinister strike only matches sinister strike")
   CHECK_FALSE(isSinisterStrike(nullptr));
 }
 
-TEST_CASE("glyph of sinister strike only awards combo point from behind")
+TEST_CASE("glyph of sinister strike only awards combo point on sinister strike criticals")
 {
   using arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint;
 
   auto sinisterStrike = makeSpell(SPELLFAMILY_ROGUE, 0x800002);
   auto backstab       = makeSpell(SPELLFAMILY_ROGUE, 0x800004);
 
-  CHECK(glyphOfSinisterStrikeAwardsComboPoint(sinisterStrike.get(), false));
-  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(sinisterStrike.get(), true));
-  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(backstab.get(), false));
-  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(nullptr, false));
+  CHECK(glyphOfSinisterStrikeAwardsComboPoint(sinisterStrike.get()));
+  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(backstab.get()));
+  CHECK_FALSE(glyphOfSinisterStrikeAwardsComboPoint(nullptr));
 }
 
 TEST_CASE("prey on the weak adds tricks of the trade damage per rank")

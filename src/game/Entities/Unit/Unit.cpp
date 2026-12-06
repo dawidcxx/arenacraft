@@ -9990,11 +9990,11 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
   // Finish movies that add combo
   case 14189: // Seal Fate (Netherblade set)
   {
-    // Arenacraft: Glyph of Sinister Strike only grants its extra combo point
-    // when the critical Sinister Strike lands from behind. Seal Fate and the
-    // Netherblade set bonus still use 14189 normally.
+    // Arenacraft: Glyph of Sinister Strike only grants its extra combo point on
+    // a Sinister Strike critical. Seal Fate and the Netherblade set bonus still
+    // use 14189 normally.
     if (auraSpellInfo->Id == arenacraft::rogue::GlyphOfSinisterStrikeSpellId &&
-        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(procSpell, victim && victim->HasInArc(M_PI, this)))
+        !arenacraft::rogue::glyphOfSinisterStrikeAwardsComboPoint(procSpell))
       return false;
 
     victim = nullptr;

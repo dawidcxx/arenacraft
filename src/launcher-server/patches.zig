@@ -26,6 +26,7 @@ pub const dbc_files = [_][]const u8{
     "GlyphProperties.dbc",
     "Item.dbc",
     "SkillLineAbility.dbc",
+    "SoundEntries.dbc",
     "Spell.dbc",
     "SpellIcon.dbc",
     "SpellVisual.dbc",

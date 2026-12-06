@@ -8866,7 +8866,7 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
 
   float critChance = caster->SpellDoneCritChance(unit, m_spellInfo, m_spellSchoolMask, m_attackType, false);
 
-  // Arenacraft: Improved Sinister Strike also adds 10/20% critical strike
+  // Arenacraft: Improved Sinister Strike also adds 15/30% critical strike
   // chance when Sinister Strike hits from behind.
   if (arenacraft::rogue::isSinisterStrike(m_spellInfo) && unit)
   {

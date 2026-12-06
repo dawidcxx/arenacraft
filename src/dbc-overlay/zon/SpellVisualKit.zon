@@ -23,7 +23,7 @@
 // (kit 6489 -> effect 3021) uses for Flare_State_Base. BaseEffect is the model
 // rendered at the area's base. Smoke Bomb's cloud kit uses WorldEffect only; the
 // range ring is its own visual-only DynamicObject (kits 17003/17004) so it gets
-// the full 5 sec lifetime independently of the cloud particles.
+// the full 6 sec lifetime independently of the cloud particles.
 .{
     .{
         6360, // 0 Id
@@ -246,7 +246,7 @@
     },
     // Smoke Bomb range indicator. This kit is used by the separate visual-only
     // DynamicObject (spell 91011/91012), so the flat ring is the world model and
-    // stays for the full 5 sec. It has no cloud; the cloud lives on 91000.
+    // stays for the full 6 sec. It has no cloud; the cloud lives on 91000.
     .{
         17003, // 0 Id
         -1, // 1 StartAnimID
@@ -378,9 +378,9 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
-    // Smoke Bomb (spell 91000) launch: only Saronite Grenade's impact sound
-    // (SpellVisual 11958 -> TargetImpactKit 286 uses SoundEntries 1507,
-    // MoltenBlastImpact.wav). The ground cloud stays on SpellVisualKit 6360.
+    // Smoke Bomb (spell 91000) launch: the MoP Smoke Bomb impact takes
+    // (SoundEntries 19000, six SPELL_RO_Smokebomb_Persistant variations shipped
+    // through patch-R). The ground cloud stays on SpellVisualKit 6360.
     .{
         17006, // 0 Id
         -1, // 1 StartAnimID
@@ -397,7 +397,7 @@
         0, // 12 SpecialEffect[1]
         0, // 13 SpecialEffect[2]
         0, // 14 WorldEffect
-        1507, // 15 SoundID -> Saronite Grenade impact
+        19000, // 15 SoundID -> MoP Smoke Bomb impact
         0, // 16 ShakeID
         -1, // 17 CharProc[0]
         -1, // 18 CharProc[1]

@@ -3717,7 +3717,8 @@ void SpellMgr::LoadSpellInfoCorrections()
                   spellInfo->AttributesEx3 |= SPELL_ATTR3_ONLY_ON_PLAYER;
 
                   // arenacraft: give Shadowmeld the Vanish component - a self sanctuary effect, which interrupts
-                  // casts aimed at the night elf and drops projectiles already in flight (see Spell::DoAllEffectOnTarget)
+                  // casts aimed at the night elf and drops projectiles already in flight (see
+                  // Spell::DoAllEffectOnTarget)
                   for (SpellEffectInfo const& effect : spellInfo->Effects)
                     if (effect.Effect == SPELL_EFFECT_SANCTUARY)
                       return;
@@ -4718,9 +4719,9 @@ void SpellMgr::LoadSpellInfoCorrections()
                   spellInfo->Effects[EFFECT_1].BasePoints        = 7;    // +8% Stamina
                 });
   // Arenacraft: Glyph of Sinister Strike guarantees its extra combo point on a
-  // critical strike from behind (the stock glyph is a 50% chance on any
-  // critical). The positional check is in Unit::HandleProcTriggerSpell; the
-  // client-visible tooltip/aura rows are in Spell.zon.
+  // Sinister Strike critical (the stock glyph is a 50% chance). The trigger
+  // spell check is in Unit::HandleProcTriggerSpell; the client-visible
+  // tooltip/aura rows are in Spell.zon.
   ApplySpellFix({arenacraft::rogue::GlyphOfSinisterStrikeSpellId},
                 [](SpellInfo* spellInfo) { spellInfo->ProcChance = 100; });
 

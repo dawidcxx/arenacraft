@@ -25,17 +25,14 @@ bool isSinisterStrike(SpellInfo const* spellInfo)
   return (spellInfo->SpellFamilyFlags[0] & 0x800002) == 0x800002;
 }
 
-bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell, bool targetInFront)
-{
-  return !targetInFront && isSinisterStrike(procSpell);
-}
+bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell) { return isSinisterStrike(procSpell); }
 
 int32 improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2)
 {
   if (hasRank2)
-    return 20;
+    return 30;
 
-  return hasRank1 ? 10 : 0;
+  return hasRank1 ? 15 : 0;
 }
 
 float adrenalineRushPoisonProcChance(float chance, bool hasAdrenalineRush)
