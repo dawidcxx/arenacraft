@@ -3571,7 +3571,8 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
     }
     // Arenacraft: Improved Sinister Strike. A behind hit gets 10% (rank 1) or
     // 20% (rank 2) extra damage and Backstab's visual; every other direction
-    // keeps the stock Sinister Strike damage.
+    // keeps the stock Sinister Strike damage. The same bonus is added to the
+    // crit chance in Spell::DoAllEffectOnTarget.
     else if (arenacraft::rogue::isSinisterStrike(m_spellInfo))
     {
       int32_t bonusPct = arenacraft::rogue::improvedSinisterStrikeBehindBonusPct(

@@ -18,7 +18,7 @@ std::unique_ptr<SpellInfo> makeSpell(uint32 familyName, uint32 familyFlags0)
 }
 } // namespace
 
-TEST_CASE("improved sinister strike behind damage by rank")
+TEST_CASE("improved sinister strike behind damage and crit chance by rank")
 {
   using arenacraft::rogue::improvedSinisterStrikeBehindBonusPct;
 

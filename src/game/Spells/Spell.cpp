@@ -8865,6 +8865,19 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
     caster = m_originalCaster;
 
   float critChance = caster->SpellDoneCritChance(unit, m_spellInfo, m_spellSchoolMask, m_attackType, false);
+
+  // Arenacraft: Improved Sinister Strike also adds 10/20% critical strike
+  // chance when Sinister Strike hits from behind.
+  if (arenacraft::rogue::isSinisterStrike(m_spellInfo) && unit)
+  {
+    int32 bonusPct = arenacraft::rogue::improvedSinisterStrikeBehindBonusPct(
+        caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank1),
+        caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank2));
+
+    if (bonusPct > 0 && !unit->HasInArc(static_cast<float>(M_PI), caster))
+      critChance += float(bonusPct);
+  }
+
   critChance      = unit->SpellTakenCritChance(caster, m_spellInfo, m_spellSchoolMask, critChance, m_attackType, false);
   targetInfo.crit = roll_chance_f(std::max(0.0f, critChance));
 }

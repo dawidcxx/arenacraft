@@ -15418,9 +15418,10 @@
     // ---------------------------------------------------------------------------
     //
     // Stock only reduces Sinister Strike's Energy cost. A behind hit now gets
-    // 10% (rank 1) / 20% (rank 2) more damage and plays Backstab's visual;
-    // hits from every other direction keep the stock damage. The behavior is in
-    // Spell::EffectWeaponDmg via src/game/Arenacraft/RogueTalents.cpp.
+    // 10% (rank 1) / 20% (rank 2) more damage and the same additional critical
+    // strike chance, and plays Backstab's visual; hits from every other
+    // direction keep the stock damage. The behavior is in Spell::EffectWeaponDmg
+    // and Spell::DoAllEffectOnTarget via src/game/Arenacraft/RogueTalents.cpp.
     .{
         13732, // 0
         0, // 1
@@ -15592,7 +15593,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 10% more damage and displays the Backstab visual effect.", // 170 Description[0]
+        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 10% more damage and has an additional 10% critical strike chance.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Endurance (13742/13872) - Arenacraft
@@ -16327,7 +16328,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 20% more damage and displays the Backstab visual effect.", // 170 Description[0]
+        "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it deals 20% more damage and has an additional 20% critical strike chance.", // 170 Description[0]
     },
     .{
         13872, // 0

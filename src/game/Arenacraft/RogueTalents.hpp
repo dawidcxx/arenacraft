@@ -96,9 +96,9 @@ inline constexpr uint32 PreyOnTheWeakRank1 = 51685;
 // against the rogue.
 [[nodiscard]] bool glyphOfSinisterStrikeAwardsComboPoint(SpellInfo const* procSpell, bool targetInFront);
 
-// Damage bonus when the talent is learned and Sinister Strike hits from behind:
-// 10% at rank 1, 20% at rank 2, 0 without the talent. Other directions are
-// always unchanged.
+// Damage and critical-strike-chance bonus when the talent is learned and
+// Sinister Strike hits from behind: 10% at rank 1, 20% at rank 2, 0 without
+// the talent. Other directions are always unchanged.
 [[nodiscard]] int32 improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2);
 
 // While Adrenaline Rush is active, rogue poison proc chances are doubled

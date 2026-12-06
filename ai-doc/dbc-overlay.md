@@ -81,9 +81,11 @@ The server-side conversion lives in
 
 The same file rewrites the two Improved Sinister Strike ranks
 (13732/13863, fields 0-170) so the Combat talent tooltip describes the live
-behind bonus: Sinister Strike deals 10%/20% more damage from behind and plays
-Backstab's visual. Only `Description[0]` changes; the Energy-cost effect cells
-stay stock. The behavior lives in `Spell::EffectWeaponDmg` via
+behind bonus: Sinister Strike deals 10%/20% more damage and has the same
+additional critical strike chance from behind. Only `Description[0]` changes;
+the Energy-cost effect cells stay stock. The visual still plays but is no
+longer mentioned in the tooltip. The behavior lives in
+`Spell::EffectWeaponDmg` and `Spell::DoAllEffectOnTarget` via
 `src/game/Arenacraft/RogueTalents.cpp` (see
 [server_side_balance](server_side_balance.md)).
 
