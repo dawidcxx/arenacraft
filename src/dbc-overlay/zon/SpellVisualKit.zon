@@ -325,7 +325,7 @@
         -1, // 20 CharProc[3]
     },
     // Fleshripper (spell 91311) cast: Shockwave's kit 9854 skeleton with
-    // Mutilate's AnimID 212, CharProc[0] 8, and the new whip sound 3338
+    // Mutilate's AnimID 212, CharProc[0] 8, and RendTarget's sound 3134
     // instead of Shockwave's 12981. BaseEffect 6376 adds the downported
     // BackStab_Cast_Base crescent slashes in front of the caster. The blood
     // cone is NOT drawn on the caster: kit 6363 (TargetImpactKit / aura
@@ -346,7 +346,7 @@
         0, // 12 SpecialEffect[1]
         0, // 13 SpecialEffect[2]
         0, // 14 WorldEffect (nothing on the caster)
-        3338, // 15 SoundID -> SoundEntries 3338 (Sound\Item\Weapons\Whip\BullWhipHit1.wav)
+        3134, // 15 SoundID -> SoundEntries 3134 (RendTarget.wav)
         0, // 16 ShakeID
         8, // 17 CharProc[0] (Mutilate)
         -1, // 18 CharProc[1]

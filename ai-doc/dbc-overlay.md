@@ -470,7 +470,7 @@ Surprise Attacks (`32601`) also prevents Fleshripper from being dodged:
 `Unit::MeleeSpellHitResult` matches Fleshripper to the Surprise Attacks
 dodge-ignore aura explicitly, since the spell deliberately has no rogue family
 flags. It uses
-`SpellVisual` 6368 (Mutilate animation, whip sound, blood cone) and the
+`SpellVisual` 6368 (Mutilate animation, RendTarget sound, blood cone) and the
 stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403.
 
 Fleshripper's damage handler casts a spawned shadow cone (`Spell.zon` 91315)
@@ -508,8 +508,8 @@ cast kit 6368's `BaseEffect`, so two white arcs appear in front of the rogue
 during the Mutilate animation. That model was converted from MD21 v272 to MD20
 v264 with its own `.skin` and draws at 4x scale.
 
-The cast kit plays SoundEntries 3338
-(`Sound\Item\Weapons\Whip\BullWhipHit1.wav`) instead of Shockwave's 12981, and
+The cast kit plays SoundEntries 3134 (`RendTarget.wav`) instead of
+Shockwave's 12981, and
 no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
 
