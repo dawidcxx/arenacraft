@@ -18362,7 +18362,7 @@
     // SPELL_EFFECT_ADD_COMBO_POINTS (effect 80) that gives the rogue 5 combo
     // points and costs no energy. It has a 1 min cooldown and no stealth
     // requirement (field 12 Stances is 0, unlike Premeditation's stealth form).
-    // The icon is the stock inv_misc_bone_skull_02 (SpellIcon 3841).
+    // The icon is the MoP achievement_bg_killingblow_berserker (SpellIcon 4409).
     .{
         91312, // 0 ID - Death Mark
         0, // 1
@@ -18497,7 +18497,7 @@
         0, // 130
         0, // 131 SpellVisual[0]
         0, // 132
-        3841, // 133 SpellIconID (inv_misc_bone_skull_02)
+        4409, // 133 SpellIconID (achievement_bg_killingblow_berserker)
         0, // 134
         0, // 135
         "Death Mark", // 136 SpellName[0]

@@ -57,9 +57,10 @@ For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
 }
 ```
 
-`4409` is a MoP 5.4.8 achievement icon extracted from `interface.MPQ` and
-shipped in `resources/Interface/Icons`. `Achievement.dbc`'s icon field indexes
-`SpellIcon.dbc`, so a custom achievement can point at this row.
+`4409` is the MoP 5.4.8 `achievement_bg_killingblow_berserker` icon extracted
+from `interface.MPQ` and shipped in `resources/Interface/Icons`. It is used by
+Death Mark (91312); `Achievement.dbc`'s icon field also indexes `SpellIcon.dbc`,
+so custom achievements could point at this row too.
 
 `src/dbc-overlay/zon/Spell.zon` overrides record 63848 ("Hunger For Blood"):
 `EffectBasePoints[0]` (field 80) changes from 4 to 9. Percent effects encode
@@ -501,8 +502,9 @@ the placeholder `SpellIcon` 4407 (`ability_rogue_smearedinblood`, shipped in
 Death Mark (91312) replaces Nerves of Steel in row 1707. It is a single-rank
 active ability: target-only, no energy cost, and it instantly grants 5 combo
 points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It uses
-the stock `inv_misc_bone_skull_02` icon (SpellIcon 3841), has a 1 min
-cooldown, and is placed in the Combat spellbook tab by `SkillLineAbility.zon`
+the MoP `achievement_bg_killingblow_berserker` icon (SpellIcon 4409, shipped in
+`resources/Interface/Icons`), has a 1 min cooldown, and is placed in the Combat
+spellbook tab by `SkillLineAbility.zon`
 row 90008. Its `Stances` mask (field 12) is 0, so the Premeditation clone does
 not inherit the stealth-form requirement.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
