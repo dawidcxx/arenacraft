@@ -59,6 +59,11 @@ inline constexpr uint32 ImprovedSapRank2     = 91317;
 inline constexpr uint32 ImprovedSapBuffRank1 = 91318;
 inline constexpr uint32 ImprovedSapBuffRank2 = 91319;
 
+// Surprise Attacks (Combat). Its IGNORE_COMBAT_RESULT dodge aura uses a
+// SpellClassMask for finishing moves, but Fleshripper deliberately has no
+// rogue family flags, so Unit::MeleeSpellHitResult matches it explicitly.
+inline constexpr uint32 SurpriseAttacksSpellId = 32601;
+
 // Adrenaline Rush (Combat). Its spell row is overlaid for 10 sec / 1 min
 // cooldown / +30% Energy regeneration and it refills Energy on use; this id is
 // also used to detect the active window for the poison proc bonus.

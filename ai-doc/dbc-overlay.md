@@ -460,7 +460,11 @@ coefficient is doubled from 0.07 to 0.14 per combo point in
 `Spell::EffectSchoolDMG` via `arenacraft::rogue::fleshripperApBonus`. Like
 Gouge, it also requires the target to be facing the rogue
 (`SPELL_ATTR0_CU_REQ_TARGET_FACING_CASTER` is added for spell 91311 in
-`SpellMgr::LoadSpellInfoCustomAttributes`). It uses
+`SpellMgr::LoadSpellInfoCustomAttributes`). Because it is a finishing move,
+Surprise Attacks (`32601`) also prevents Fleshripper from being dodged:
+`Unit::MeleeSpellHitResult` matches Fleshripper to the Surprise Attacks
+dodge-ignore aura explicitly, since the spell deliberately has no rogue family
+flags. It uses
 `SpellVisual` 6368 (Mutilate animation, whip sound, blood cone) and the
 stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403.
 

@@ -3390,7 +3390,15 @@ SpellMissInfo Unit::MeleeSpellHitResult(Unit* victim, SpellInfo const* spellInfo
   AuraEffectList const& ignore = GetAuraEffectsByType(SPELL_AURA_IGNORE_COMBAT_RESULT);
   for (AuraEffectList::const_iterator i = ignore.begin(); i != ignore.end(); ++i)
   {
-    if (!(*i)->IsAffectedOnSpell(spellInfo))
+    bool affectsSpell = (*i)->IsAffectedOnSpell(spellInfo);
+    // Arenacraft: Fleshripper is a finisher but deliberately has no rogue
+    // family flags (to avoid Eviscerate talent/glyph synergy), so Surprise
+    // Attacks' SpellClassMask cannot match it. Treat it as covered explicitly.
+    if (!affectsSpell && spellInfo->Id == arenacraft::rogue::FleshripperSpellId &&
+        (*i)->GetId() == arenacraft::rogue::SurpriseAttacksSpellId)
+      affectsSpell = true;
+
+    if (!affectsSpell)
       continue;
     switch ((*i)->GetMiscValue())
     {
