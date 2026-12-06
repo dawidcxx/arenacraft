@@ -51,6 +51,14 @@ inline constexpr float FleshripperConeRadius = 8.0f;
 // every enemy the shadow cone actually lands on.
 inline constexpr uint32 SmearedInBloodSpellId = 91314;
 
+// Improved Sap (Combat tier 3; replaces Improved Kick in Talent.dbc row 206).
+// The rank spells are passive markers; when Stealth is removed, the matching
+// buff grants Sap's stealth requirement bypass for 2/4 sec.
+inline constexpr uint32 ImprovedSapRank1     = 91316;
+inline constexpr uint32 ImprovedSapRank2     = 91317;
+inline constexpr uint32 ImprovedSapBuffRank1 = 91318;
+inline constexpr uint32 ImprovedSapBuffRank2 = 91319;
+
 // Adrenaline Rush (Combat). Its spell row is overlaid for 10 sec / 1 min
 // cooldown / +30% Energy regeneration and it refills Energy on use; this id is
 // also used to detect the active window for the poison proc bonus.

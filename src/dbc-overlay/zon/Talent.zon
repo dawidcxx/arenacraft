@@ -382,4 +382,40 @@
         0, // 21 CategoryMask[0]
         0, // 22 CategoryMask[1]
     },
+// ---------------------------------------------------------------------------
+// Combat rogue talent: Improved Kick -> Improved Sap.
+// ---------------------------------------------------------------------------
+//
+// Row 206 (tier 3, column 0) shipped Improved Kick (13754/13867). It now
+// grants Improved Sap (91316/91317), a passive two-rank talent: after Stealth
+// breaks, Sap stays usable for 2 sec (rank 1) or 4 sec (rank 2). The rank
+// spells are passive markers; Aura::HandleAuraSpecificMods applies the
+// matching 91318/91319 buff when the Stealth aura is removed. Existing
+// Improved Kick ranks are refunded by
+// `data/sql/updates/db_characters/2026_12_06_01.sql`.
+    .{
+        206, // 0 ID - Improved Kick slot (now Improved Sap)
+        181, // 1 TabID - Combat (Rogue)
+        3, // 2 TierID
+        0, // 3 ColumnIndex
+        91316, // 4 SpellRank[0] - Improved Sap, rank 1
+        91317, // 5 SpellRank[1] - Improved Sap, rank 2
+        0, // 6 SpellRank[2]
+        0, // 7 SpellRank[3]
+        0, // 8 SpellRank[4]
+        0, // 9 SpellRank[5]
+        0, // 10 SpellRank[6]
+        0, // 11 SpellRank[7]
+        0, // 12 SpellRank[8]
+        0, // 13 PrereqTalent[0]
+        0, // 14 PrereqTalent[1]
+        0, // 15 PrereqTalent[2]
+        0, // 16 PrereqRank[0]
+        0, // 17 PrereqRank[1]
+        0, // 18 PrereqRank[2]
+        0, // 19 Flags (passive)
+        0, // 20 RequiredSpellID
+        0, // 21 CategoryMask[0]
+        0, // 22 CategoryMask[1]
+    },
 }

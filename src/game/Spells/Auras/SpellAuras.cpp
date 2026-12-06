@@ -27,6 +27,7 @@
 #include "Opcodes.h"
 #include "Player.h"
 #include "PriestTalents.hpp"
+#include "RogueTalents.hpp"
 #include "ScriptMgr.h"
 #include "SmokeBomb.hpp"
 #include "Spell.h"
@@ -1886,6 +1887,12 @@ void Aura::HandleAuraSpecificMods(AuraApplication const* aurApp, Unit* caster, b
 
         if (caster->GetAuraEffectDummy(58426))
           caster->CastSpell(caster, 58428, true);
+
+        // Improved Sap: after Stealth breaks, Sap stays usable for 2/4 sec.
+        if (caster->HasAura(arenacraft::rogue::ImprovedSapRank2))
+          caster->CastSpell(caster, arenacraft::rogue::ImprovedSapBuffRank2, true);
+        else if (caster->HasAura(arenacraft::rogue::ImprovedSapRank1))
+          caster->CastSpell(caster, arenacraft::rogue::ImprovedSapBuffRank1, true);
       }
       // Remove Vanish on stealth remove
       if (GetId() == 1784)
