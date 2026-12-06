@@ -599,6 +599,17 @@ void Aura::_UnapplyForTarget(Unit* target, Unit* caster, AuraApplication* auraAp
 void Aura::_Remove(AuraRemoveMode removeMode)
 {
   ASSERT(!m_isRemoved);
+
+  // Arenacraft: a Death Mark victim dying while still marked refreshes the
+  // rogue's Death Mark cooldown. Every removal path, including
+  // RemoveAllAurasOnDeath(), funnels through here.
+  if (removeMode == AURA_REMOVE_BY_DEATH && GetSpellInfo()->Id == arenacraft::rogue::DeathMarkDebuffSpellId)
+  {
+    if (Unit* caster = GetCaster())
+      if (Player* player = caster->ToPlayer())
+        player->RemoveSpellCooldown(arenacraft::rogue::DeathMarkSpellId, true);
+  }
+
   m_isRemoved                     = true;
   ApplicationMap::iterator appItr = m_applications.begin();
   for (appItr = m_applications.begin(); appItr != m_applications.end();)

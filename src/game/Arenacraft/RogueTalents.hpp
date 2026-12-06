@@ -7,8 +7,9 @@ class Unit;
 
 // Arenacraft Combat rogue talent changes. The tooltips live in
 // `src/dbc-overlay/zon/Spell.zon`; the server-side behavior is in
-// `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`, `Unit::ModSpellDuration`,
-// `Player::CastItemCombatSpell` and `spell_rog_tricks_of_the_trade::HandleProc`.
+// `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`, `Spell::EffectAddComboPoints`,
+// `Aura::_Remove`, `Unit::ModSpellDuration`, `Player::CastItemCombatSpell` and
+// `spell_rog_tricks_of_the_trade::HandleProc`.
 namespace arenacraft::rogue
 {
 // Improved Sinister Strike (Combat, tier 1) rank spells.
@@ -23,6 +24,14 @@ inline constexpr uint32 GlyphOfSinisterStrikeSpellId = 56821;
 
 // Fleshripper (Combat tier 5, Talent.dbc row 1703; formerly Smoke Bomb's slot).
 inline constexpr uint32 FleshripperSpellId = 91311;
+
+// Death Mark (Combat tier 6, Talent.dbc row 1707; replaces Nerves of Steel).
+inline constexpr uint32 DeathMarkSpellId = 91312;
+
+// The 8 sec vulnerability Death Mark leaves on its victim (Spell.zon 91320):
+// aura 87, ALL school mask, +3% damage taken. If the victim dies while it is
+// still active, Aura::_Remove clears Death Mark's cooldown.
+inline constexpr uint32 DeathMarkDebuffSpellId = 91320;
 
 // Fleshripper deals Eviscerate-style damage per combo point, but twice as
 // strong. The DBC row doubles the flat/per-point damage; this is the doubled

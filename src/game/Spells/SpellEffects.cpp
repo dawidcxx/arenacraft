@@ -4326,6 +4326,10 @@ void Spell::EffectAddComboPoints(SpellEffIndex /*effIndex*/)
   }
 
   AddComboPointGain(unitTarget, damage);
+
+  // Arenacraft: Death Mark also leaves an 8 sec vulnerability on the victim.
+  if (m_spellInfo->Id == arenacraft::rogue::DeathMarkSpellId)
+    m_caster->CastSpell(unitTarget, arenacraft::rogue::DeathMarkDebuffSpellId, true);
 }
 
 void Spell::EffectDuel(SpellEffIndex effIndex)

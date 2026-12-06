@@ -1092,8 +1092,6 @@ public:
   void RemoveComboPointHolder(Unit* unit) { m_ComboPointHolders.erase(unit); }
   void ClearComboPointHolders();
 
-  void SetMarkedToDeathBy(Unit* unit) { m_markedToDeathBy = unit; }
-
   // PvP
   void               SetContestedPvP(Player* attackedPlayer = nullptr, bool lookForNearContestedGuards = true);
   [[nodiscard]] bool IsContestedGuard() const
@@ -2501,7 +2499,6 @@ private:
   Unit*                     m_comboTarget;
   int8                      m_comboPoints;
   std::unordered_set<Unit*> m_ComboPointHolders;
-  Unit*                     m_markedToDeathBy;
 
   RedirectThreatInfo _redirectThreatInfo;
 

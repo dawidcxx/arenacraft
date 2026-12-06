@@ -139,8 +139,11 @@ the talent's critical-damage effect cells stay stock. The cast lives in
 The same file adds Death Mark (91312), replacing Nerves of Steel in `Talent.zon`
 row 1707: a single-rank active Combat ability that is target-only, costs no
 energy and instantly grants 5 combo points through the stock
-`SPELL_EFFECT_ADD_COMBO_POINTS` effect. It uses the stock
-`inv_misc_bone_skull_02` icon (SpellIcon 3841) and has a 1 min cooldown.
+`SPELL_EFFECT_ADD_COMBO_POINTS` effect. It also applies the 8 sec Death Mark
+debuff (91320, aura 87 with the all-school mask, +3% damage taken), and the
+rogue's cooldown is cleared if the victim dies while it is active. It uses the
+MoP `achievement_bg_killingblow_berserker` icon (SpellIcon 4409) and has a 1 min
+cooldown; SpellVisual 17005 plays Cold Blood's on-use sound.
 `SkillLineAbility.zon` row 90008 puts it in the Combat spellbook tab;
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes the old Nerves of
 Steel talent rows (31130/31131) so the points are refunded.
@@ -528,12 +531,16 @@ the stock WotLK Death Knight `spell_deathknight_bloodboil` icon through
 
 Death Mark (91312) replaces Nerves of Steel in row 1707. It is a single-rank
 active ability: target-only, no energy cost, and it instantly grants 5 combo
-points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It uses
-the MoP `achievement_bg_killingblow_berserker` icon (SpellIcon 4409, shipped in
+points through the stock `SPELL_EFFECT_ADD_COMBO_POINTS` effect (80). It also
+casts the 8 sec Death Mark debuff (91320, aura 87, all-school mask, +3% damage
+taken); if the victim dies while the debuff is still active, the rogue's Death
+Mark cooldown is cleared. It uses the MoP
+`achievement_bg_killingblow_berserker` icon (SpellIcon 4409, shipped in
 `resources/Interface/Icons`), has a 1 min cooldown, and is placed in the Combat
 spellbook tab by `SkillLineAbility.zon`
 row 90008. Its `Stances` mask (field 12) is 0, so the Premeditation clone does
-not inherit the stealth-form requirement.
+not inherit the stealth-form requirement. SpellVisual 17005 plays Cold Blood's
+on-use sound through SpellVisualKit 17005.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
 talent rows.
 

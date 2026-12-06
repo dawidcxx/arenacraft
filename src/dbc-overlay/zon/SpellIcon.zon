@@ -34,7 +34,8 @@
     // stock WotLK sword icon, so the BLP comes from the base client and is not
     // shipped in resources/.
     .{ 4408, "Interface\\Icons\\INV_Sword_35" },
-    // Death Mark (spell 91312), the Combat rogue Nerves of Steel replacement.
+    // Death Mark (spells 91312/91320), the Combat rogue Nerves of Steel
+    // replacement and its 8 sec vulnerability debuff.
     // This is the MoP 5.4.8 achievement_bg_killingblow_berserker icon, extracted
     // from interface.MPQ; the BLP ships in resources/Interface/Icons.
     .{ 4409, "Interface\\Icons\\Achievement_BG_killingblow_berserker" },

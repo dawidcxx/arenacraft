@@ -280,4 +280,32 @@
         0, // 22 MissileTargetingKit
         0, // 23 InstantAreaKit
     },
+    // Death Mark (spell 91312): only the cast kit, which plays Cold Blood's
+    // on-use sound (SoundEntries 6774) with no model or hand glow.
+    .{
+        17005, // 0 Id
+        0, // 1 PrecastKit
+        17005, // 2 CastKit -> Death Mark on-use sound
+        0, // 3 ImpactKit
+        0, // 4 StateKit
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        0, // 10 MissileDestinationAttachment
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+        0, // 17 MissileFollowGroundHeight
+        0, // 18 MissileFollowGroundDropSpeed
+        0, // 19 MissileFollowGroundApproach
+        0, // 20 MissileFollowGroundFlags
+        0, // 21 MissileMotion
+        0, // 22 MissileTargetingKit
+        0, // 23 InstantAreaKit
+    },
 }

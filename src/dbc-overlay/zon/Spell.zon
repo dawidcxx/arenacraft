@@ -18368,9 +18368,12 @@
     // Combat talent row 1707 previously granted the two Nerves of Steel ranks
     // (31130/31131). It now grants this single active ability: a target-only
     // SPELL_EFFECT_ADD_COMBO_POINTS (effect 80) that gives the rogue 5 combo
-    // points and costs no energy. It has a 1 min cooldown and no stealth
-    // requirement (field 12 Stances is 0, unlike Premeditation's stealth form).
-    // The icon is the MoP achievement_bg_killingblow_berserker (SpellIcon 4409).
+    // points and costs no energy. Spell::EffectAddComboPoints also casts the
+    // 8 sec Death Mark debuff (91320) on the victim. It has a 1 min cooldown
+    // and no stealth requirement (field 12 Stances is 0, unlike Premeditation's
+    // stealth form). The icon is the MoP
+    // achievement_bg_killingblow_berserker (SpellIcon 4409); SpellVisual 17005
+    // borrows Cold Blood's on-use sound but no hand glow.
     .{
         91312, // 0 ID - Death Mark
         0, // 1
@@ -18503,7 +18506,7 @@
         0, // 128
         0, // 129
         0, // 130
-        0, // 131 SpellVisual[0]
+        17005, // 131 SpellVisual[0] (Cold Blood's on-use sound)
         0, // 132
         4409, // 133 SpellIconID (achievement_bg_killingblow_berserker)
         0, // 134
@@ -18542,7 +18545,7 @@
         "", // 167
         "", // 168
         16712188, // 169
-        "Marks the target for death, instantly granting you 5 combo points. This ability costs no energy.", // 170 Description[0]
+        "Death follows your mark. Grants 5 combo points and leaves the victim exposed for 8 sec, taking 3% more damage; if they fall, Death Mark resets.", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
@@ -18606,6 +18609,249 @@
         0, // 231
         0, // 232
         0, // 233
+    },
+    // Death Mark debuff (91320) - Arenacraft
+    // ---------------------------------------------------------------------------
+    //
+    // Cast by Spell::EffectAddComboPoints when Death Mark (91312) lands. The
+    // 8 sec aura is MOD_DAMAGE_PERCENT_TAKEN (87) with the all-school mask, so
+    // every melee, spell and pet hit against the victim is increased by 3%.
+    // Aura::_Remove clears the rogue's Death Mark cooldown when the victim
+    // dies while this aura is still active.
+
+    .{
+        91320, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        67108880, // 4 Attributes (IS_ABILITY | AURA_IS_DEBUFF)
+        0, // 5 AttributesEx
+        4, // 6 AttributesEx2 (IGNORE_LINE_OF_SIGHT; applied by the Death Mark cast)
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28 CastingTimeIndex (instant)
+        0, // 29 RecoveryTime
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        0, // 34
+        101, // 35
+        0, // 36
+        0, // 37
+        0, // 38 BaseLevel
+        0, // 39
+        31, // 40 DurationIndex (SpellDuration 31 = 8 sec)
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46 RangeIndex (no range check; applied by the Death Mark cast)
+        0, // 47
+        0, // 48
+        0, // 49 StackAmount
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        -1, // 68 EquippedItemClass
+        0, // 69
+        0, // 70
+        6, // 71 Effect[0] (APPLY_AURA)
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        2, // 80 EffectBasePoints[0] (2 + 1 die side = 3% damage taken)
+        0, // 81
+        0, // 82
+        0, // 83
+        0, // 84
+        0, // 85
+        6, // 86 EffectImplicitTargetA[0] (TARGET_UNIT_TARGET_ENEMY)
+        0, // 87
+        0, // 88
+        0, // 89
+        0, // 90
+        0, // 91
+        0, // 92
+        0, // 93
+        0, // 94
+        87, // 95 EffectApplyAuraName[0] (SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN)
+        0, // 96
+        0, // 97
+        0, // 98
+        0, // 99
+        0, // 100
+        1, // 101 EffectValueMultiplier[0]
+        1, // 102 EffectValueMultiplier[1]
+        1, // 103 EffectValueMultiplier[2]
+        0, // 104
+        0, // 105
+        0, // 106
+        0, // 107
+        0, // 108
+        0, // 109
+        127, // 110 EffectMiscValue[0] (all schools)
+        0, // 111
+        0, // 112
+        0, // 113
+        0, // 114
+        0, // 115
+        0, // 116
+        0, // 117
+        0, // 118
+        0, // 119
+        0, // 120
+        0, // 121
+        0, // 122
+        0, // 123
+        0, // 124
+        0, // 125
+        0, // 126
+        0, // 127
+        0, // 128
+        0, // 129
+        0, // 130
+        0, // 131 SpellVisual[0] (none)
+        0, // 132
+        4409, // 133 SpellIconID (SpellIcon 4409)
+        0, // 134
+        0, // 135
+        "Death Mark", // 136 SpellName[0]
+        "", // 137
+        "", // 138
+        "", // 139
+        "", // 140
+        "", // 141
+        "", // 142
+        "", // 143
+        "", // 144
+        "", // 145
+        "", // 146
+        "", // 147
+        "", // 148
+        "", // 149
+        "", // 150
+        "", // 151
+        16712190, // 152
+        "", // 153
+        "", // 154
+        "", // 155
+        "", // 156
+        "", // 157
+        "", // 158
+        "", // 159
+        "", // 160
+        "", // 161
+        "", // 162
+        "", // 163
+        "", // 164
+        "", // 165
+        "", // 166
+        "", // 167
+        "", // 168
+        16712190, // 169
+        "Damage taken increased by 3%.", // 170 Description[0]
+        "", // 171
+        "", // 172
+        "", // 173
+        "", // 174
+        "", // 175
+        "", // 176
+        "", // 177
+        "", // 178
+        "", // 179
+        "", // 180
+        "", // 181
+        "", // 182
+        "", // 183
+        "", // 184
+        "", // 185
+        16712190, // 186
+        "Damage taken increased by 3%.", // 187 ToolTip[0]
+        "", // 188
+        "", // 189
+        "", // 190
+        "", // 191
+        "", // 192
+        "", // 193
+        "", // 194
+        "", // 195
+        "", // 196
+        "", // 197
+        "", // 198
+        "", // 199
+        "", // 200
+        "", // 201
+        "", // 202
+        16712190, // 203
+        0, // 204 unused
+        0, // 205 unused
+        0, // 206 unused
+        0, // 207 unused
+        0, // 208 SpellFamilyName (generic)
+        0, // 209 SpellFamilyFlags[0] (no Eviscerate talent/glyph synergy)
+        0, // 210
+        0, // 211
+        0, // 212
+        0, // 213 DmgClass
+        0, // 214 PreventionType
+        0, // 215 unused
+        1065353216, // 216 EffectDamageMultiplier[0]
+        1065353216, // 217 EffectDamageMultiplier[1]
+        1065353216, // 218 EffectDamageMultiplier[2]
+        0, // 219
+        0, // 220
+        0, // 221
+        0, // 222
+        0, // 223
+        0, // 224
+        1, // 225 SchoolMask (physical)
+        0, // 226
+        0, // 227
+        0, // 228
+        1065353216, // 229 EffectBonusMultiplier[0]
+        1065353216, // 230 EffectBonusMultiplier[1]
+        1065353216, // 231 EffectBonusMultiplier[2]
     },
     // Fleshripper visual aura (91313) - Arenacraft
     // ---------------------------------------------------------------------------
