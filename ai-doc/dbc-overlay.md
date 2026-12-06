@@ -24,7 +24,7 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SpellVisual.zon`,
 `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
 `SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon`, `Talent.zon`,
 `Item.zon` and `GlyphProperties.zon` exist
-(the visual ones add Smoke Bomb's friendly/hostile cloud and projectile models,
+(the visual ones add Smoke Bomb's friendly/hostile cloud, its launch sound and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
 Archangel's back-attached wings, and Fleshripper's downported BFA blood cone;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral

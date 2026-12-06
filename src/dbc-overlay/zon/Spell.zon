@@ -121,7 +121,8 @@
     //
     // Fields 131-133 (SpellVisual, SpellIconID) reference the rows added by
     // SpellVisual.zon, SpellVisualEffectName.zon, SpellVisualKit.zon and
-    // SpellIcon.zon.
+    // SpellIcon.zon. SpellVisual 6360's CastKit 17006 plays Saronite Grenade's
+    // impact sound (SoundEntries 1507) on launch; the cloud itself is unchanged.
     .{
         91000, // 0 Id
         0, // 1 Category
