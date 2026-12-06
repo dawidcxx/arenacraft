@@ -18261,7 +18261,7 @@
         0, // 128
         0, // 129
         0, // 130
-        6368, // 131 SpellVisual[0] - Shockwave sound/effect + Mutilate animation + blood cone
+        6368, // 131 SpellVisual[0] - Mutilate animation + impact sound + blood cone
         0, // 132
         4403, // 133 SpellIconID - inv_misc_head_tuskarr
         0, // 134

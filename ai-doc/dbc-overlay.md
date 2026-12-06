@@ -27,7 +27,8 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SoundEntries.zon`,
 (the visual ones add Smoke Bomb's friendly/hostile cloud, its launch sound and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
 Archangel's back-attached wings, and Fleshripper's downported BFA blood cone;
-`SoundEntries.zon` adds the MoP Smoke Bomb impact sound;
+`SoundEntries.zon` adds the MoP Smoke Bomb impact sound and the Fleshripper
+impact take;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral
 tab, Leap of Faith and Holy Ward in the Priest Holy tab, Archangel in the Priest
 Discipline tab, and Smoke Bomb/Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
@@ -478,8 +479,9 @@ Surprise Attacks (`32601`) also prevents Fleshripper from being dodged:
 `Unit::MeleeSpellHitResult` matches Fleshripper to the Surprise Attacks
 dodge-ignore aura explicitly, since the spell deliberately has no rogue family
 flags. It uses
-`SpellVisual` 6368 (Mutilate animation, RendTarget sound, blood cone) and the
-stock `inv_misc_head_tuskarr` icon through `SpellIcon` 4403.
+`SpellVisual` 6368 (Mutilate animation, RendTarget cast sound, Fleshripper
+impact sound, blood cone) and the stock `inv_misc_head_tuskarr` icon through
+`SpellIcon` 4403.
 
 Fleshripper's damage handler casts a spawned shadow cone (`Spell.zon` 91315)
 on the primary victim. That spell deals half of Fleshripper's damage
@@ -501,8 +503,8 @@ models use) and a `SpellVisualKitModelAttach` row also puts a copy on attachment
 effect triggers that aura with `TARGET_UNIT_TARGET_ENEMY` rather than a cone
 target, so only the unit the finisher was used on gets it. `SpellVisual` 6368
 has no `TargetImpactKit` (which would replay on every cone target), no
-`ImpactKit` and no `InstantAreaKit`, and the cast kit has no `WorldEffect`, so
-the cone never renders on the player or on incidental cone targets. The model
+`InstantAreaKit`, and the cast kit has no `WorldEffect`, so the cone never
+renders on the player or on incidental cone targets. The model
 reaches ~53 yd from its origin at ~80 degrees wide, so it is drawn at 0.15 scale
 to cover the same 8 yd / 80 degree footprint the server uses for the shadow
 cone. It was converted from MD21 v274 to MD20 v264 with a separate 3.3.5 skin;
@@ -520,6 +522,18 @@ The cast kit plays SoundEntries 3134 (`RendTarget.wav`) instead of
 Shockwave's 12981, and
 no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
+
+The finisher's hit sound is the downported `RunThrough` cast take
+`SPELL_RO_Fleshripper_Impact_01.mp3` (shipped under
+`resources/Sound/Spells`, packed by `patch-R`, so `resources/` stays
+gitignored). `SoundEntries.zon` adds row 19001 and the new sound-only kit 6377
+carries it as `SoundID`; `SpellVisual` 6368 uses that kit as its `ImpactKit`.
+`TargetImpactKit` stays empty, so the impact plays once on the rogue when the
+finisher lands instead of on every shadow-cone target, and kit 6363 (the
+victim's cone) stays silent so the shared `StateKit`/`TargetImpactKit` cannot
+double it. The mp3 was transcoded from `Spell_RO_RunThrough_Cast_04.ogg` with
+`ffmpeg` (`-codec:a libmp3lame -b:a 128k -ac 1 -ar 44100`), the same
+single-take layout as the Smoke Bomb takes.
 
 Smeared in Blood (91314) is Fleshripper's shadow-spray debuff: a 6 sec debuff
 applied to every enemy the spawned shadow cone actually lands on. The primary

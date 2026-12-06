@@ -324,6 +324,34 @@
         -1, // 19 CharProc[2]
         -1, // 20 CharProc[3]
     },
+    // Fleshripper impact (spell 91311): sound only. SoundEntries 19001 is the
+    // downported RunThrough take shipped through patch-R. SpellVisual 6368
+    // uses this kit as its ImpactKit, so the sound plays once on the rogue
+    // when the finisher lands; the blood cone's own kit (6363) stays silent so
+    // a shared StateKit/TargetImpactKit cannot double the impact audio.
+    .{
+        6377, // 0 Id
+        -1, // 1 StartAnimID
+        -1, // 2 AnimID
+        0, // 3 HeadEffect
+        0, // 4 ChestEffect
+        0, // 5 BaseEffect
+        0, // 6 LeftHandEffect
+        0, // 7 RightHandEffect
+        0, // 8 BreathEffect
+        0, // 9 LeftWeaponEffect
+        0, // 10 RightWeaponEffect
+        0, // 11 SpecialEffect[0]
+        0, // 12 SpecialEffect[1]
+        0, // 13 SpecialEffect[2]
+        0, // 14 WorldEffect
+        19001, // 15 SoundID -> SoundEntries 19001 (Fleshripper impact)
+        0, // 16 ShakeID
+        -1, // 17 CharProc[0]
+        -1, // 18 CharProc[1]
+        -1, // 19 CharProc[2]
+        -1, // 20 CharProc[3]
+    },
     // Fleshripper (spell 91311) cast: Shockwave's kit 9854 skeleton with
     // Mutilate's AnimID 212, CharProc[0] 8, and RendTarget's sound 3134
     // instead of Shockwave's 12981. BaseEffect 6376 adds the downported

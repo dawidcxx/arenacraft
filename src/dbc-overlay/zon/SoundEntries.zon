@@ -48,4 +48,40 @@
         0, // 28 EAXDef
         0, // 29 SoundEntriesAdvancedID
     },
+    // Fleshripper impact: the downported RunThrough cast take shipped under
+    // resources/Sound/Spells as SPELL_RO_Fleshripper_Impact_01.mp3. Played by
+    // the sound-only kit 6377 through SpellVisual 6368's ImpactKit, i.e. once
+    // on the rogue when the finisher lands (not on every shadow-cone target).
+    .{
+        19001, // 0 ID
+        1, // 1 SoundType (Spells)
+        "Fleshripper Impact", // 2 Name
+        "SPELL_RO_Fleshripper_Impact_01.mp3", // 3 FileName[0]
+        "", // 4 FileName[1]
+        "", // 5 FileName[2]
+        "", // 6 FileName[3]
+        "", // 7 FileName[4]
+        "", // 8 FileName[5]
+        "", // 9 FileName[6]
+        "", // 10 FileName[7]
+        "", // 11 FileName[8]
+        "", // 12 FileName[9]
+        1, // 13 Freq[0]
+        0, // 14 Freq[1]
+        0, // 15 Freq[2]
+        0, // 16 Freq[3]
+        0, // 17 Freq[4]
+        0, // 18 Freq[5]
+        0, // 19 Freq[6]
+        0, // 20 Freq[7]
+        0, // 21 Freq[8]
+        0, // 22 Freq[9]
+        "Sound\\Spells", // 23 FilePath
+        1.0, // 24 Volume
+        0, // 25 Flags
+        10.0, // 26 MinDistance
+        50.0, // 27 DistanceCutoff
+        0, // 28 EAXDef
+        0, // 29 SoundEntriesAdvancedID
+    },
 }

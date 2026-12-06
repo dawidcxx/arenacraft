@@ -218,17 +218,18 @@
         17004, // 25 PersistentAreaKit -> SpellVisualKit 17004 (hostile range ring)
     },
     // Fleshripper (spell 91311): Mutilate cast animation with SoundEntries 3134
-    // (RendTarget.wav). Nothing is rendered on the
-    // caster and there is no TargetImpactKit: the backported BFA blood cone
-    // lives in kit 6363, used only as the StateKit of the hidden aura 91313,
-    // which the spell triggers on its primary target. Enemies merely caught in
-    // the cone do not get the aura, so the cone visual is not duplicated onto
-    // them. No Shockwave kit or model is referenced any more.
+    // (RendTarget.wav) and a sound-only ImpactKit (6377 -> SoundEntries 19001)
+    // for the finisher's hit. Nothing is rendered on the caster and there is
+    // no TargetImpactKit: the backported BFA blood cone lives in kit 6363,
+    // used only as the StateKit of the hidden aura 91313, which the spell
+    // triggers on its primary target. Enemies merely caught in the cone do not
+    // get the aura, so the cone visual is not duplicated onto them. No
+    // Shockwave kit or model is referenced any more.
     .{
         6368, // 0 Id
         0, // 1 PrecastKit
         6368, // 2 CastKit -> Mutilate animation + sound 3134
-        0, // 3 ImpactKit -> none (no caster-side impact)
+        6377, // 3 ImpactKit -> Fleshripper impact sound (play once on the rogue)
         0, // 4 StateKit
         0, // 5 StateDoneKit
         0, // 6 ChannelKit
