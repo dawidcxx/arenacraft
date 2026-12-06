@@ -16,6 +16,14 @@ namespace arenacraft::rogue
 inline constexpr uint32 ImprovedSinisterStrikeRank1 = 13732;
 inline constexpr uint32 ImprovedSinisterStrikeRank2 = 13863;
 
+// Lightning Reflexes (Combat, tier 1) rank spells.
+inline constexpr uint32 LightningReflexesRank1 = 13712;
+inline constexpr uint32 LightningReflexesRank2 = 13788;
+inline constexpr uint32 LightningReflexesRank3 = 13789;
+
+// Feint rank 8: the rank whose self-buff carries the AoE-damage-avoidance aura.
+inline constexpr uint32 FeintSpellId = 48659;
+
 // Glyph of Sinister Strike (item 42972, aura 56821). Its stock trigger spell
 // is 14189 (one combo point); SpellInfoCorrections raises ProcChance to 100 so
 // every Sinister Strike critical awards the extra point.
@@ -98,6 +106,10 @@ inline constexpr uint32 PreyOnTheWeakRank1 = 51685;
 // hits from behind: 15% at rank 1, 30% at rank 2, 0 without the talent. Other
 // directions are always unchanged.
 [[nodiscard]] int32 improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2);
+
+// General damage reduction granted while the Feint aura is active: 3% at rank
+// 1, 6% at rank 2, 10% at rank 3, 0 without the talent.
+[[nodiscard]] int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, bool hasRank3);
 
 // While Adrenaline Rush is active, rogue poison proc chances are doubled
 // (capped at 100%, so a poison that is already guaranteed stays guaranteed).

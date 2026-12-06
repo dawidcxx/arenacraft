@@ -28,6 +28,17 @@ TEST_CASE("improved sinister strike behind crit chance by rank")
   CHECK(improvedSinisterStrikeBehindBonusPct(true, true) == 30);
 }
 
+TEST_CASE("lightning reflexes feint damage reduction by rank")
+{
+  using arenacraft::rogue::lightningReflexesFeintDamageReductionPct;
+
+  CHECK(lightningReflexesFeintDamageReductionPct(false, false, false) == 0);
+  CHECK(lightningReflexesFeintDamageReductionPct(true, false, false) == 3);
+  CHECK(lightningReflexesFeintDamageReductionPct(false, true, false) == 6);
+  CHECK(lightningReflexesFeintDamageReductionPct(false, false, true) == 10);
+  CHECK(lightningReflexesFeintDamageReductionPct(true, true, true) == 10);
+}
+
 TEST_CASE("adrenaline rush doubles poison proc chance")
 {
   using arenacraft::rogue::adrenalineRushPoisonProcChance;

@@ -4725,6 +4725,20 @@ void SpellMgr::LoadSpellInfoCorrections()
   ApplySpellFix({arenacraft::rogue::GlyphOfSinisterStrikeSpellId},
                 [](SpellInfo* spellInfo) { spellInfo->ProcChance = 100; });
 
+  // Arenacraft: Lightning Reflexes adds a general damage reduction to Feint's
+  // AoE-avoidance aura. The amount is set per cast from the rogue's talent rank
+  // in Spell::DoAllEffectOnTarget; without the talent the extra effect stays 0.
+  ApplySpellFix({arenacraft::rogue::FeintSpellId},
+                [](SpellInfo* spellInfo)
+                {
+                  spellInfo->Effects[EFFECT_2].Effect        = SPELL_EFFECT_APPLY_AURA;
+                  spellInfo->Effects[EFFECT_2].ApplyAuraName = SPELL_AURA_MOD_DAMAGE_PERCENT_TAKEN;
+                  spellInfo->Effects[EFFECT_2].TargetA       = SpellImplicitTargetInfo(TARGET_UNIT_CASTER);
+                  spellInfo->Effects[EFFECT_2].BasePoints    = 0;
+                  spellInfo->Effects[EFFECT_2].DieSides      = 0;
+                  spellInfo->Effects[EFFECT_2].MiscValue     = 127; // all schools
+                });
+
   LOG_INFO("server.loading", ">> Loading spell dbc data corrections  in {} ms", GetMSTimeDiffToNow(oldMSTime));
   LOG_INFO("server.loading", " ");
 }

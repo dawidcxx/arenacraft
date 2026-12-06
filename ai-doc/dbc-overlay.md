@@ -97,6 +97,14 @@ combo point." The Sinister Strike check is in `Unit::HandleProcTriggerSpell`, so
 the server also works without the overlay via `SpellInfoCorrections.cpp` (see
 [server_side_balance](server_side_balance.md)).
 
+The same file rewrites the three Lightning Reflexes ranks (13712/13788/13789,
+fields 0-170) so the tooltips state the Feint synergy. While Feint's aura is
+active the talent also reduces all damage taken by 3%/6%/10%. The extra aura
+effect is added server-side to Feint rank 8 (`48659`) in
+`SpellInfoCorrections.cpp`, and its amount is set per cast in
+`Spell::DoAllEffectOnTarget` from the rogue's Lightning Reflexes rank (see
+[server_side_balance](server_side_balance.md)).
+
 It also replaces Blade Flurry (13877) with a +20% damage-done buff: effect 0's
 aura changes from 138 (melee haste) to 79 (`SPELL_AURA_MOD_DAMAGE_PERCENT_DONE`)
 with `MiscValue` 127 (all schools), and both `Description[0]` and `ToolTip[0]`

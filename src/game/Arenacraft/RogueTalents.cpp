@@ -35,6 +35,17 @@ int32 improvedSinisterStrikeBehindBonusPct(bool hasRank1, bool hasRank2)
   return hasRank1 ? 15 : 0;
 }
 
+int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, bool hasRank3)
+{
+  if (hasRank3)
+    return 10;
+
+  if (hasRank2)
+    return 6;
+
+  return hasRank1 ? 3 : 0;
+}
+
 float adrenalineRushPoisonProcChance(float chance, bool hasAdrenalineRush)
 {
   if (!hasAdrenalineRush || chance <= 0.0f)

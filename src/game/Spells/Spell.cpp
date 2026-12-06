@@ -3477,6 +3477,18 @@ SpellMissInfo Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask, bool scaleA
     unit->RemoveAurasByType(SPELL_AURA_MOD_STEALTH);
   }
 
+  // Arenacraft: Lightning Reflexes extends Feint's aura with a general damage
+  // reduction. The extra aura effect is added in SpellInfoCorrections; here the
+  // amount is set from the rogue's talent rank (0 without the talent).
+  if (m_spellInfo->Id == arenacraft::rogue::FeintSpellId && m_caster)
+  {
+    int32 pct = arenacraft::rogue::lightningReflexesFeintDamageReductionPct(
+        m_caster->HasAura(arenacraft::rogue::LightningReflexesRank1),
+        m_caster->HasAura(arenacraft::rogue::LightningReflexesRank2),
+        m_caster->HasAura(arenacraft::rogue::LightningReflexesRank3));
+    m_spellValue->EffectBasePoints[EFFECT_2] = -pct;
+  }
+
   if (aura_effmask)
   {
     // Select rank for aura with level requirements only in specific cases
