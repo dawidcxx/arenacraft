@@ -74,8 +74,10 @@ to Empowered Healing (`33158-33162`) carrying the 10/20/30/40/50% mana refund,
 and mirrors effect 2 to effect 1 so Greater Heal, Flash Heal and Binding Heal
 all gain the same bonus healing percentage from a single tooltip value. It also
 rewrites the seven player Prayer of Healing ranks (`596`, `996`, `10960`,
-`10961`, `25316`, `25308`, `48072`) to a 1.5 sec cast (`CastingTimeIndex` 16)
-and a 1 min cooldown (`RecoveryTime` 60000). Archangel (`91010`) is now 12 sec.
+`10961`, `25316`, `25308`, `48072`) to a 1.5 sec cast (`CastingTimeIndex` 16),
+a 1 min cooldown (`RecoveryTime` 60000) and one third of the stock mana cost
+(`ManaCostPercentage` 48 -> 16; that field is 204, so those rows reproduce
+fields 0-204). Archangel (`91010`) is now 12 sec.
 The server-side behavior lives in `src/game/Arenacraft/PriestTalents.cpp` plus
 the heal hit path in `Spell::DoAllEffectOnTarget`.
 
