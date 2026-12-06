@@ -177,4 +177,23 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Smoke Bomb (91000), same shape as Fleshripper/Death Mark: Combat (38),
+    // Rogue only (ClassMask 1 << 3 = 8), so the active talent ability lands in
+    // the Combat spellbook tab instead of General.
+    .{
+        90009, // 0 ID (unused by the client, must be unique)
+        38, // 1 SkillLine: Combat (Rogue)
+        91000, // 2 Spell: Smoke Bomb (Arenacraft)
+        0, // 3 RaceMask: all races
+        8, // 4 ClassMask: Rogue (1 << 3)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod: not learned with the skill line
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
 }

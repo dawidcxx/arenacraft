@@ -29,7 +29,7 @@ Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
 Archangel's back-attached wings, and Fleshripper's downported BFA blood cone;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral
 tab, Leap of Faith and Holy Ward in the Priest Holy tab, Archangel in the Priest
-Discipline tab, and Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
+Discipline tab, and Smoke Bomb/Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
 replaces the Empowered Renew talent with Embraced by the Flame, three priest
 Holy talents with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian
 Spirit with Holy Ward, and repoints the Combat rogue talents (Killing Spree ->
@@ -522,7 +522,8 @@ the rogue Eviscerate flag `0x20000`, and set the spell family to rogue (8) so
 old tier 5 Weapon Expertise row 1703 is
 repointed at the existing custom Smoke Bomb (91000, with 91001 as the triggered
 caster aura) and keeps its Blade Flurry prerequisite; that row also gets
-`addToSpellBook` because Smoke Bomb is active.
+`addToSpellBook` because Smoke Bomb is active, and `SkillLineAbility.zon` row
+90009 puts the spell in the Rogue Combat spellbook tab.
 Existing 14251 talent rows are removed by `2026_12_04_01.sql`, and the swapped
 talents are refunded by `2026_12_04_02.sql`.
 

@@ -152,7 +152,7 @@
         0, // 26 ExcludeCasterAuraSpell
         0, // 27 ExcludeTargetAuraSpell
         1, // 28 CastingTimeIndex (instant)
-        60000, // 29 RecoveryTime (60 s cooldown)
+        180000, // 29 RecoveryTime (3 min cooldown)
         0, // 30 CategoryRecoveryTime
         0, // 31 InterruptFlags
         0, // 32 AuraInterruptFlags
