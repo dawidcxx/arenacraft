@@ -366,7 +366,7 @@ and the Combat rogue talent rework):
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
 | 301 | 2 / 1 | Riposte (14251) | Execution Mastery (30919/30920) |
-| 206 | 3 / 0 | Improved Kick (13754/13867) | Improved Sap (91316/91317) |
+| 206 | 3 / 0 | Improved Kick (13754/13867) | Subterfuge (91316/91317) |
 | 1703 | 5 / 1 | Weapon Expertise (30919/30920) | Fleshripper (91311) |
 | 1707 | 6 / 2 | Nerves of Steel (31130/31131) | Death Mark (91312) |
 | 2076 | 10 / 1 | Killing Spree (51690) | Smoke Bomb (91000) |
@@ -546,7 +546,7 @@ on-use sound through SpellVisualKit 17005.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
 talent rows.
 
-Improved Sap (91316/91317) replaces Improved Kick in Combat row 206 (tier 3,
+Subterfuge (91316/91317) replaces Improved Kick in Combat row 206 (tier 3,
 column 0). The two rank spells are passive markers; when the Stealth aura is
 removed, `Aura::HandleAuraSpecificMods` casts the matching buff
 (91318/91319). The buff applies `SPELL_AURA_MOD_IGNORE_SHAPESHIFT` (275) with

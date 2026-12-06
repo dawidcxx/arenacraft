@@ -19530,7 +19530,7 @@
         1065353216, // 231 EffectBonusMultiplier[2]
     },
     // ---------------------------------------------------------------------------
-    // Improved Sap (91316/91317, buffs 91318/91319) - Arenacraft
+    // Subterfuge (91316/91317, buffs 91318/91319) - Arenacraft
     // ---------------------------------------------------------------------------
     //
     // Replaces Improved Kick in Talent.dbc row 206 (Combat, tier 3/column 0).
@@ -19541,7 +19541,7 @@
     // being stealthed for the buff duration. Both the ranks and the buff use
     // the stock Sap icon (SpellIcon 249). The buff uses AURA_IS_BUFF and has no
     // Dispel type, so it is a non-dispellable buff.
-    // Improved Sap rank 1
+    // Subterfuge rank 1
     .{
         91316, // 0
         0, // 1
@@ -19679,7 +19679,7 @@
         249, // 133
         0, // 134
         0, // 135
-        "Improved Sap", // 136
+        "Subterfuge", // 136
         0, // 137
         0, // 138
         0, // 139
@@ -19776,7 +19776,7 @@
         0, // 230
         0, // 231
     },
-    // Improved Sap rank 2
+    // Subterfuge rank 2
     .{
         91317, // 0
         0, // 1
@@ -19914,7 +19914,7 @@
         249, // 133
         0, // 134
         0, // 135
-        "Improved Sap", // 136
+        "Subterfuge", // 136
         0, // 137
         0, // 138
         0, // 139
@@ -20011,7 +20011,7 @@
         0, // 230
         0, // 231
     },
-    // Improved Sap buff rank 1
+    // Subterfuge buff rank 1
     .{
         91318, // 0
         0, // 1
@@ -20149,7 +20149,7 @@
         249, // 133
         0, // 134
         0, // 135
-        "Improved Sap", // 136
+        "Subterfuge", // 136
         0, // 137
         0, // 138
         0, // 139
@@ -20246,7 +20246,7 @@
         0, // 230
         0, // 231
     },
-    // Improved Sap buff rank 2
+    // Subterfuge buff rank 2
     .{
         91319, // 0
         0, // 1
@@ -20384,7 +20384,7 @@
         249, // 133
         0, // 134
         0, // 135
-        "Improved Sap", // 136
+        "Subterfuge", // 136
         0, // 137
         0, // 138
         0, // 139
