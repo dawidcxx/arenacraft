@@ -5019,9 +5019,355 @@
         0, // 230 EffectBonusMultiplier[1]
         1065353216, // 231 EffectBonusMultiplier[2]
     },
+    // ---------------------------------------------------------------------------
+    // Body and Soul (64127/64129 talents, 64128/65081 buffs) - PTR balance
+    // ---------------------------------------------------------------------------
+    //
+    // The movement-speed component goes from 30/60% to 20/40%. Each talent rank
+    // carries the tooltip value (effect 0 base points 29/59 -> 19/39) and
+    // triggers the matching buff, whose own effect 0 base points apply the
+    // actual speed increase (also 29/59 -> 19/39). The Abolish Disease chance
+    // (effect 1, 50/100%) is untouched: field 81 stays stock because these
+    // rows stop at field 80. Descriptions use $s1, so they follow the values.
+    // Body and Soul (Rank 1 talent) (64127).
+    .{
+        64127, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        448, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        16384, // 34 ProcFlags
+        100, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        6, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        19, // 80 EffectBasePoints[0] - +20% movement speed (was 30%/60%)
+    },
+    // Body and Soul (Rank 1 buff) (64128).
+    .{
+        64128, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        0, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        35, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        13, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        19, // 80 EffectBasePoints[0] - +20% movement speed (was 30%/60%)
+    },
+    // Body and Soul (Rank 2 talent) (64129).
+    .{
+        64129, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        448, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        16384, // 34 ProcFlags
+        100, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        0, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        6, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        39, // 80 EffectBasePoints[0] - +40% movement speed (was 30%/60%)
+    },
+    // Body and Soul (Rank 2 buff) (65081).
+    .{
+        65081, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        0, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        35, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        13, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        39, // 80 EffectBasePoints[0] - +40% movement speed (was 30%/60%)
+    },
     // Divine Providence (47562/47564/47565/47566/47567) - PTR redesign.
     // Effect 0 keeps the stock ADD_PCT_MODIFIER but now only matches Flash Heal
-    // (0x800) and Greater Heal (0x1000), for 2/4/6/8/10% healing. Effect 1 is a
+    // (0x800) and Greater Heal (0x1000), for 3/6/9/12/15% healing. Effect 1 is a
     // DUMMY marker carrying the Healing Remnant percentage (10/20/30/40/50) that
     // the server reads; it also renders as $s2. Effect 2 (Prayer of Mending
     // cooldown) is removed.
@@ -5106,7 +5452,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        1, // 80 EffectBasePoints[0] - +2% healing
+        2, // 80 EffectBasePoints[0] - +3% healing
         9, // 81 EffectBasePoints[1] - Healing Remnant 10%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -5296,7 +5642,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        3, // 80 EffectBasePoints[0] - +4% healing
+        5, // 80 EffectBasePoints[0] - +6% healing
         19, // 81 EffectBasePoints[1] - Healing Remnant 20%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -5486,7 +5832,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        5, // 80 EffectBasePoints[0] - +6% healing
+        8, // 80 EffectBasePoints[0] - +9% healing
         29, // 81 EffectBasePoints[1] - Healing Remnant 30%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -5676,7 +6022,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        7, // 80 EffectBasePoints[0] - +8% healing
+        11, // 80 EffectBasePoints[0] - +12% healing
         39, // 81 EffectBasePoints[1] - Healing Remnant 40%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -5866,7 +6212,7 @@
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        9, // 80 EffectBasePoints[0] - +10% healing
+        14, // 80 EffectBasePoints[0] - +15% healing
         49, // 81 EffectBasePoints[1] - Healing Remnant 50%
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
@@ -11593,7 +11939,7 @@
     // SPELL_ATTR1_IMMUNITY_PURGES_EFFECT attribute removes existing CC on use.
     // Spell::EffectInterruptCast also skips interrupting a unit that has this
     // aura, so the warded target's casts cannot be interrupted. The aura lasts
-    // 1 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
+    // 1.1 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
     // Flawless Fang on-use) for its animation.
     .{
         91130, // 0 Id
@@ -11636,7 +11982,7 @@
         0, // 37 MaxLevel
         0, // 38 BaseLevel
         0, // 39 SpellLevel
-        36, // 40 DurationIndex (1 s)
+        507, // 40 DurationIndex (1.1 s; stock unused 1100 ms SpellDuration row)
         0, // 41 PowerType
         0, // 42 ManaCost
         0, // 43 ManaCostPerLevel

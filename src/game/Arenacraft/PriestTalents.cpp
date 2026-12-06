@@ -148,8 +148,8 @@ void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo,
   int32_t           remnantPct = (marker && marker->GetAuraType() == SPELL_AURA_DUMMY) ? marker->GetAmount() : 0;
   if (remnantPct <= 0)
   {
-    // Fallback for a stock-layout aura: effect 0 is the 2/4/6/8/10% healing
-    // increase, so the remnant is 10/20/30/40/50%.
+    // Fallback for a stock-layout aura: effect 0 is the stock 2/4/6/8/10%
+    // healing increase, so the remnant is 10/20/30/40/50%.
     if (AuraEffect const* healBonus = caster->GetAuraEffectOfRankedSpell(DivineProvidenceTalentSpellId, EFFECT_0))
       remnantPct = healBonus->GetAmount() * 5;
   }

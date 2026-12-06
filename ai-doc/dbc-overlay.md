@@ -117,10 +117,10 @@ The file also replaces Guardian Spirit in the Holy tree with **Holy Ward**
 1) now grants Holy Ward; the Guardian Spirit spell `47788` and its script are
 left untouched, so this only stops the tree from granting it. Holy Ward is
 instant, has a 30 sec cooldown, and no global cooldown (`StartRecoveryCategory`
-0, `StartRecoveryTime` 0; not the standard 133 category). Its 1 sec aura
-(`DurationIndex` 36) grants the Medallion-style loss-of-control immunity plus
-silence immunity, removes existing CC on use
-(`SPELL_ATTR1_IMMUNITY_PURGES_EFFECT`), and is usable during a cast
+0, `StartRecoveryTime` 0; not the standard 133 category). Its 1.1 sec aura
+(`DurationIndex` 507, the stock unused 1100 ms `SpellDuration` row) grants the
+Medallion-style loss-of-control immunity plus silence immunity, removes existing
+CC on use (`SPELL_ATTR1_IMMUNITY_PURGES_EFFECT`), and is usable during a cast
 (`SPELL_ATTR4_ALLOW_CAST_WHILE_CASTING`) while remaining uncastable when
 silenced (`PreventionType` silence). The tooltip reads "Provides immunity to
 loss of control effects and spell interrupts for a brief period. Usable while
@@ -151,7 +151,7 @@ longer triggered on the PTR.
 
 It also redesigns Divine Providence (`47562`/`47564`/`47565`/`47566`/`47567`).
 Effect 0 stays `SPELL_AURA_ADD_PCT_MODIFIER` but its class mask is now only
-Flash Heal (`0x800`) and Greater Heal (`0x1000`) for 2/4/6/8/10% healing;
+Flash Heal (`0x800`) and Greater Heal (`0x1000`) for 3/6/9/12/15% healing;
 effect 1 becomes a `SPELL_AURA_DUMMY` marker carrying 10/20/30/40/50 for
 `$s2`, and effect 2 (Prayer of Mending cooldown) is removed. The new
 **Healing Remnant** (`91142`) is an 8 sec `SPELL_AURA_PERIODIC_HEAL` with the
@@ -164,6 +164,12 @@ ticks of the previous remnant into the new one, exactly like Deep Wounds. The
 remnant is a snapshot of that effective heal, so `SpellAuraEffects.cpp` skips
 the healing-done and healing-taken modifiers for `91142`; otherwise arena
 dampening and Mortal Strike would be applied a second time on every tick.
+
+Body and Soul (`64127`/`64128`/`64129`/`65081`) gets its movement-speed
+component lowered from 30/60% to 20/40%: both the talent rank (tooltip `$s1`)
+and the buff it triggers carry the new `EffectBasePoints[0]` (29/59 -> 19/39).
+Those rows reproduce fields 0-80, so the Abolish Disease chance in field 81
+stays stock.
 
 DBC fields are positional, so cell `N` maps to field `N`. Cell types are
 inferred from the literal:
