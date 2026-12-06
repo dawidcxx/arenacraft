@@ -15782,10 +15782,13 @@
     // Stock only gives a chance to remove movement impairing effects. The live
     // Combat talent is now a mobility trade-off: Sprint's cooldown drops by
     // 60/120 sec, but its speed bonus drops by 25/50% and its duration by 3/6
-    // sec. The cooldown and duration are passive flat spellmods; the speed
-    // penalty is a percent spellmod. All three are aimed at Sprint's rogue
-    // family flag 0x40. This overlay is the only definition of the rework; there is
-    // no SpellInfoCorrections entry for it.
+    // sec, while the stock snare break stays as a 50/100% chance to break
+    // roots and slowing effects. The cooldown and duration are passive flat
+    // spellmods; the speed penalty is a percent spellmod. All three are aimed
+    // at Sprint's rogue family flag 0x40. The break chance cannot be a fourth
+    // ADD_TARGET_TRIGGER effect (3.3.5 has only three effect slots), so it is
+    // rolled in Spell::EffectApplyAura via
+    // arenacraft::rogue::persistentPursuitBreakChance.
     .{
         13743, // 0
         0, // 1
@@ -15957,7 +15960,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the cooldown of your Sprint ability by 1 min. Your Sprint grants 25% less movement speed and lasts 3 sec less.", // 170 Description[0]
+        "Reduces the cooldown of your Sprint ability by 1 min. Your Sprint grants 25% less movement speed and lasts 3 sec less, but has a 50% chance to break roots and slowing effects.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Adrenaline Rush (13750) - Arenacraft
@@ -16674,7 +16677,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the cooldown of your Sprint ability by 2 min. Your Sprint grants 50% less movement speed and lasts 6 sec less.", // 170 Description[0]
+        "Reduces the cooldown of your Sprint ability by 2 min. Your Sprint grants 50% less movement speed and lasts 6 sec less, but has a 100% chance to break roots and slowing effects.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Blade Flurry (13877) - Arenacraft

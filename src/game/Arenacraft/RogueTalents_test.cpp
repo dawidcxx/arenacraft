@@ -39,6 +39,31 @@ TEST_CASE("lightning reflexes feint damage reduction by rank")
   CHECK(lightningReflexesFeintDamageReductionPct(true, true, true) == 10);
 }
 
+TEST_CASE("persistent pursuit break chance by rank")
+{
+  using arenacraft::rogue::persistentPursuitBreakChance;
+
+  CHECK(persistentPursuitBreakChance(false, false) == 0);
+  CHECK(persistentPursuitBreakChance(true, false) == 50);
+  CHECK(persistentPursuitBreakChance(false, true) == 100);
+  CHECK(persistentPursuitBreakChance(true, true) == 100);
+}
+
+TEST_CASE("persistent pursuit only matches rogue sprint")
+{
+  using arenacraft::rogue::isSprint;
+
+  auto sprint     = makeSpell(SPELLFAMILY_ROGUE, 0x40);
+  auto eviscerate = makeSpell(SPELLFAMILY_ROGUE, 0x20);
+  // Wing Clip also carries family flag 0x40, but in the hunter family.
+  auto wingClip = makeSpell(SPELLFAMILY_HUNTER, 0x40);
+
+  CHECK(isSprint(sprint.get()));
+  CHECK_FALSE(isSprint(eviscerate.get()));
+  CHECK_FALSE(isSprint(wingClip.get()));
+  CHECK_FALSE(isSprint(nullptr));
+}
+
 TEST_CASE("adrenaline rush doubles poison proc chance")
 {
   using arenacraft::rogue::adrenalineRushPoisonProcChance;

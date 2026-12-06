@@ -134,9 +134,12 @@ Sprint movement speed bonus drops by 25%/50% and its duration by 3/6 sec, while
 its cooldown drops by 60/120 sec. The rank spells become two passive flat
 spellmods on Sprint (`SPELLMOD_COOLDOWN` + `SPELLMOD_DURATION`) plus a percent
 spellmod on Sprint's speed (`SPELLMOD_EFFECT1`, rogue family flag `0x40`), and
-the description spells it out. This overlay is the only definition of the
-rework; there is no `SpellInfoCorrections.cpp` fallback for these ranks (see
-[server_side_balance](server_side_balance.md)).
+the description spells it out. Sprint also has a 50%/100% chance to break
+roots and slowing effects: all three 3.3.5 effect slots are already spent on
+the spellmods, so the roll is not an `ADD_TARGET_TRIGGER` aura but lives in
+`Spell::EffectApplyAura` (see [server_side_balance](server_side_balance.md)).
+The overlay is still the only definition of the spellmod part of the rework;
+there is no `SpellInfoCorrections.cpp` fallback for these ranks.
 
 The same file extends the five Prey on the Weak ranks (51685-51689, fields
 0-170) so each tooltip also explains the Tricks of the Trade synergy:

@@ -8,8 +8,8 @@ class Unit;
 // Arenacraft Combat rogue talent changes. The tooltips live in
 // `src/dbc-overlay/zon/Spell.zon`; the server-side behavior is in
 // `Spell::EffectWeaponDmg`, `Spell::EffectSchoolDMG`, `Spell::EffectAddComboPoints`,
-// `Aura::_Remove`, `Unit::ModSpellDuration`, `Player::CastItemCombatSpell` and
-// `spell_rog_tricks_of_the_trade::HandleProc`.
+// `Spell::EffectApplyAura`, `Aura::_Remove`, `Unit::ModSpellDuration`,
+// `Player::CastItemCombatSpell` and `spell_rog_tricks_of_the_trade::HandleProc`.
 namespace arenacraft::rogue
 {
 // Improved Sinister Strike (Combat, tier 1) rank spells.
@@ -110,6 +110,20 @@ inline constexpr uint32 PreyOnTheWeakRank1 = 51685;
 // General damage reduction granted while the Feint aura is active: 3% at rank
 // 1, 6% at rank 2, 10% at rank 3, 0 without the talent.
 [[nodiscard]] int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, bool hasRank3);
+
+// Persistent Pursuit rank spells (formerly Improved Sprint, Talent.dbc row
+// 222: Combat tier 4).
+inline constexpr uint32 PersistentPursuitRank1 = 13743;
+inline constexpr uint32 PersistentPursuitRank2 = 13875;
+
+// True for the rogue's Sprint ranks (2983/8696/11305/61922). They are matched
+// by the rogue family flag 0x40, the same mask the talent's three spellmods
+// use; other classes also use 0x40, so the family check matters.
+[[nodiscard]] bool isSprint(SpellInfo const* spellInfo);
+
+// Percent chance for a Sprint cast to break roots and slowing effects: 100 at
+// rank 2, 50 at rank 1, 0 without the talent.
+[[nodiscard]] uint32 persistentPursuitBreakChance(bool hasRank1, bool hasRank2);
 
 // While Adrenaline Rush is active, rogue poison proc chances are doubled
 // (capped at 100%, so a poison that is already guaranteed stays guaranteed).

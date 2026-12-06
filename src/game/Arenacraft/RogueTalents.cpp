@@ -46,6 +46,22 @@ int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, boo
   return hasRank1 ? 3 : 0;
 }
 
+bool isSprint(SpellInfo const* spellInfo)
+{
+  if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)
+    return false;
+
+  return (spellInfo->SpellFamilyFlags[0] & 0x40) != 0;
+}
+
+uint32 persistentPursuitBreakChance(bool hasRank1, bool hasRank2)
+{
+  if (hasRank2)
+    return 100;
+
+  return hasRank1 ? 50 : 0;
+}
+
 float adrenalineRushPoisonProcChance(float chance, bool hasAdrenalineRush)
 {
   if (!hasAdrenalineRush || chance <= 0.0f)
