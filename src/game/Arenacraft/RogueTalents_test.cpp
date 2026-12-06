@@ -98,23 +98,27 @@ TEST_CASE("fleshripper shadow cone attack power scaling is half the main hit")
   CHECK(fleshripperConeApBonus(5, 100.0f) == 35);
 }
 
-TEST_CASE("smeared in blood extends blind and fear duration per combo point")
+TEST_CASE("smeared in blood extends blind and kidney shot duration per combo point")
 {
-  using arenacraft::rogue::isBlindOrFearMechanicMask;
+  using arenacraft::rogue::isBlindOrKidneyShotMechanicMask;
   using arenacraft::rogue::smearedInBloodDurationBonusMs;
 
   CHECK(smearedInBloodDurationBonusMs(0) == 0);
-  CHECK(smearedInBloodDurationBonusMs(1) == 1000);
-  CHECK(smearedInBloodDurationBonusMs(5) == 5000);
+  CHECK(smearedInBloodDurationBonusMs(1) == 500);
+  CHECK(smearedInBloodDurationBonusMs(5) == 2500);
 
-  auto rogue   = makeSpell(SPELLFAMILY_ROGUE, 0);
-  auto hunter  = makeSpell(SPELLFAMILY_HUNTER, 0);
-  auto warlock = makeSpell(SPELLFAMILY_WARLOCK, 0);
+  auto rogueBlind     = makeSpell(SPELLFAMILY_ROGUE, 0x1000000);
+  auto rogueKidney    = makeSpell(SPELLFAMILY_ROGUE, 0x200000);
+  auto rogueCheapShot = makeSpell(SPELLFAMILY_ROGUE, 0x400);
+  auto hunter         = makeSpell(SPELLFAMILY_HUNTER, 0);
+  auto warlock        = makeSpell(SPELLFAMILY_WARLOCK, 0);
 
-  CHECK(isBlindOrFearMechanicMask(rogue.get(), 1u << MECHANIC_DISORIENTED));
-  CHECK_FALSE(isBlindOrFearMechanicMask(hunter.get(), 1u << MECHANIC_DISORIENTED));
-  CHECK(isBlindOrFearMechanicMask(warlock.get(), 1u << MECHANIC_FEAR));
-  CHECK(isBlindOrFearMechanicMask(hunter.get(), (1u << MECHANIC_FEAR) | (1u << MECHANIC_STUN)));
-  CHECK_FALSE(isBlindOrFearMechanicMask(hunter.get(), 1u << MECHANIC_STUN));
-  CHECK_FALSE(isBlindOrFearMechanicMask(nullptr, 1u << MECHANIC_FEAR));
+  CHECK(isBlindOrKidneyShotMechanicMask(rogueBlind.get(), 1u << MECHANIC_DISORIENTED));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(rogueBlind.get(), 1u << MECHANIC_STUN));
+  CHECK(isBlindOrKidneyShotMechanicMask(rogueKidney.get(), 1u << MECHANIC_STUN));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(rogueCheapShot.get(), 1u << MECHANIC_STUN));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(hunter.get(), 1u << MECHANIC_DISORIENTED));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(warlock.get(), 1u << MECHANIC_FEAR));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(hunter.get(), (1u << MECHANIC_FEAR) | (1u << MECHANIC_STUN)));
+  CHECK_FALSE(isBlindOrKidneyShotMechanicMask(nullptr, 1u << MECHANIC_DISORIENTED));
 }

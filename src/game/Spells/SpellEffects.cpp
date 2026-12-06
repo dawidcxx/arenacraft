@@ -334,6 +334,12 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
   if (effectHandleMode != SPELL_EFFECT_HANDLE_LAUNCH_TARGET)
     return;
 
+  // Arenacraft: Fleshripper's spawned shadow cone must never damage the
+  // primary victim, even if target selection somehow kept them in the list.
+  if (m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId && unitTarget &&
+      unitTarget == m_targets.GetUnitTarget())
+    return;
+
   if (unitTarget && unitTarget->IsAlive())
   {
     bool apply_direct_bonus = true;

@@ -361,6 +361,7 @@ and the Combat rogue talent rework):
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
 | 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
 | 301 | 2 / 1 | Riposte (14251) | Execution Mastery (30919/30920) |
+| 206 | 3 / 0 | Improved Kick (13754/13867) | Improved Sap (91316/91317) |
 | 1703 | 5 / 1 | Weapon Expertise (30919/30920) | Fleshripper (91311) |
 | 1707 | 6 / 2 | Nerves of Steel (31130/31131) | Death Mark (91312) |
 | 2076 | 10 / 1 | Killing Spree (51690) | Smoke Bomb (91000) |
@@ -504,14 +505,20 @@ no Shockwave kit or model is referenced any more.
 `data/sql/updates/db_characters/2026_12_04_00.sql` removes old 51690 talent rows.
 
 Smeared in Blood (91314) is Fleshripper's shadow-spray debuff: a 6 sec debuff
-applied to every enemy the spawned shadow cone actually lands on (the primary
-victim is excluded from its own spray). Its dummy aura (`SPELL_AURA_DUMMY`)
+applied to every enemy the spawned shadow cone actually lands on. The primary
+victim is excluded from its own spray: `Spell::InitExplicitTargets` keeps the
+explicit primary target for spell 91315, `Spell::SelectImplicitConeTargets`
+removes it from the cone list, and `Spell::EffectSchoolDMG` skips it as a
+safety net. Its dummy aura (`SPELL_AURA_DUMMY`)
 amount is the combo points spent on Fleshripper, and while it is active the
-rogue's Blind and any Fear effects on the target last 1 sec longer per point,
-applied after diminishing returns. The spell is cast from
+rogue's Blind and Kidney Shot effects on the target last 0.5 sec longer per
+point, applied after diminishing returns. Kidney Shot is matched by its rogue
+family flag `0x200000` + `MECHANIC_STUN`, so other rogue stuns such as Cheap
+Shot are not extended; Fears no longer count. The spell is cast from
 `Spell::EffectSchoolDMG` via `arenacraft::rogue::applySmearedInBlood`, and the
 duration bonus is applied in `Unit::ModSpellDuration` through the
-`smearedInBloodDurationBonusMs`/`isBlindOrFearMechanicMask` helpers. It uses
+`smearedInBloodDurationBonusMs`/`isBlindOrKidneyShotMechanicMask` helpers. It
+uses
 the stock WotLK Death Knight `spell_deathknight_bloodboil` icon through
 `SpellIcon` 4407 (shipped with the base client, not in resources/).
 
@@ -525,6 +532,18 @@ row 90008. Its `Stances` mask (field 12) is 0, so the Premeditation clone does
 not inherit the stealth-form requirement.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes old 31130/31131
 talent rows.
+
+Improved Sap (91316/91317) replaces Improved Kick in Combat row 206 (tier 3,
+column 0). The two rank spells are passive markers; when the Stealth aura is
+removed, `Aura::HandleAuraSpecificMods` casts the matching buff
+(91318/91319). The buff applies `SPELL_AURA_MOD_IGNORE_SHAPESHIFT` (275) with
+the rogue Sap class mask (`0x80`), the same mechanism Shadow Dance uses, so Sap
+can be cast without being stealthed for 2 sec (rank 1) or 4 sec (rank 2). It is
+marked `AURA_IS_BUFF` and has no Dispel type, so it is a non-dispellable buff
+(the player may still cancel it manually). Both the rank spells and the buffs
+use the stock Sap icon (`SpellIcon` 249). Old
+Improved Kick ranks 13754/13867 are removed from `character_talent` by
+`data/sql/updates/db_characters/2026_12_06_01.sql`.
 
 Riposte's Combat tier 2 row 301 is repointed at Execution Mastery
 (30919/30920, passive; renamed from Weapon Expertise) and keeps its

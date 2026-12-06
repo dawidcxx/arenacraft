@@ -46,8 +46,8 @@ inline constexpr float FleshripperConeAngle  = 1.3962634f; // 80 degrees
 inline constexpr float FleshripperConeRadius = 8.0f;
 
 // Smeared in Blood (Fleshripper splash debuff, 6 sec). Its dummy aura carries
-// the combo points spent on Fleshripper and makes the rogue's Blind and any
-// Fear effects on the target last 1 sec longer per point. It is applied to
+// the combo points spent on Fleshripper and makes the rogue's Blind and Kidney
+// Shot effects on the target last 0.5 sec longer per point. It is applied to
 // every enemy the shadow cone actually lands on.
 inline constexpr uint32 SmearedInBloodSpellId = 91314;
 
@@ -103,15 +103,16 @@ void playBackstabVisual(Unit* caster, Unit* target);
 // the main hit's coefficient (Eviscerate's own 0.07 per combo point).
 [[nodiscard]] int32 fleshripperConeApBonus(uint8 comboPoints, float attackPower);
 
-// Extra duration (milliseconds) Smeared in Blood grants to a Blind or Fear
-// effect. `comboPoints` is the dummy aura's amount.
+// Extra duration (milliseconds) Smeared in Blood grants to a Blind or Kidney
+// Shot effect. `comboPoints` is the dummy aura's amount.
 [[nodiscard]] int32 smearedInBloodDurationBonusMs(int32 comboPoints);
 
-// True when the spell should have its Blind or Fear duration extended by
-// Smeared in Blood. Fears always count; for Blinds only the rogue's own
-// MECHANIC_DISORIENTED spells count, so unrelated disorients (Scatter Shot,
-// Dragon's Breath, ...) are not extended.
-[[nodiscard]] bool isBlindOrFearMechanicMask(SpellInfo const* spellInfo, uint32 mechanicMask);
+// True when the spell should have its Blind or Kidney Shot duration extended
+// by Smeared in Blood. For Blinds only the rogue's own MECHANIC_DISORIENTED
+// spells count, so unrelated disorients (Scatter Shot, Dragon's Breath, ...)
+// are not extended. Kidney Shot is matched by its rogue family flag 0x200000
+// and MECHANIC_STUN, so other stuns such as Cheap Shot are not extended.
+[[nodiscard]] bool isBlindOrKidneyShotMechanicMask(SpellInfo const* spellInfo, uint32 mechanicMask);
 
 // Puts Smeared in Blood on a Fleshripper shadow-cone victim. The spell's dummy
 // aura amount is the combo points spent, so the duration bonus scales per

@@ -15410,10 +15410,10 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
 
   uint32 mechanicMask = spellProto->GetSpellMechanicMaskByEffectMask(effectMask);
 
-  // Arenacraft Combat rogue Smeared in Blood: the rogue's Blind and any Fear
-  // effects on a smeared target last 1 sec longer per combo point spent on
-  // Fleshripper. Also applied after diminishing returns.
-  if (!positive && target && arenacraft::rogue::isBlindOrFearMechanicMask(spellProto, mechanicMask))
+  // Arenacraft Combat rogue Smeared in Blood: the rogue's Blind and Kidney
+  // Shot effects on a smeared target last 0.5 sec longer per combo point spent
+  // on Fleshripper. Also applied after diminishing returns.
+  if (!positive && target && arenacraft::rogue::isBlindOrKidneyShotMechanicMask(spellProto, mechanicMask))
     if (AuraEffect const* smeared = target->GetAuraEffect(arenacraft::rogue::SmearedInBloodSpellId, EFFECT_0))
       duration += arenacraft::rogue::smearedInBloodDurationBonusMs(smeared->GetAmount());
 

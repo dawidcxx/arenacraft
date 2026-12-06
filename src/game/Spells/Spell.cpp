@@ -709,12 +709,20 @@ void Spell::InitExplicitTargets(SpellCastTargets const& targets)
 
   if (WorldObject* target = m_targets.GetObjectTarget())
   {
+    // Arenacraft: Fleshripper's spawned shadow cone is cast on the primary
+    // victim but must not hit it. Keep the explicit target so
+    // SelectImplicitConeTargets can remove it from the cone.
+    Unit* keepPrimaryTarget = m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId ? target->ToUnit() : nullptr;
+
     // check if object target is valid with needed target flags
     // for unit case allow corpse target mask because player with not released corpse is a unit target
     if ((target->ToUnit() && !(neededTargets & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_CORPSE_MASK))) ||
         (target->ToGameObject() && !(neededTargets & TARGET_FLAG_GAMEOBJECT_MASK)) ||
         (target->ToCorpse() && !(neededTargets & TARGET_FLAG_CORPSE_MASK)))
       m_targets.RemoveObjectTarget();
+
+    if (keepPrimaryTarget)
+      m_targets.SetUnitTarget(keepPrimaryTarget);
   }
   else
   {

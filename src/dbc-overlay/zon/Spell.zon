@@ -6561,7 +6561,6 @@
         0, // 231 EffectBonusMultiplier[2]
     },
 
-
     // Empowered Healing rank 1 (33158). Effect 3 is a dummy marker
     // carrying the 10% mana refund for crit Greater/Flash/Binding Heal.
     // Effect 2 repeats the Greater Heal rate for Flash/Binding Heal.
@@ -10112,7 +10111,6 @@
         16712190, // 169 unused
         "Reduces the cast time and cooldown of your Prayer of Healing by $s1%.", // 170 Description[0]
     },
-
 
     // ---------------------------------------------------------------------------
     // Blessed Resilience (33142/33145/33146) - PTR rework
@@ -14334,17 +14332,17 @@
         8, // 225 SchoolMask - nature
     },
 
-// ---------------------------------------------------------------------------
-// Divine Illumination (31842) - Holy paladin talent
-// ---------------------------------------------------------------------------
-//
-// Stock is a self-only 50% mana cost reduction for 15 sec. Make the aura
-// party-wide (effect 35) with a 40 yd radius (SpellRadius 23), so the paladin
-// and nearby party members share it, and lower the reduction to 30% power cost
-// (all schools, including physical) so rage, energy and runic power abilities
-// benefit too. The caster remains the aura caster on every member.
-// Aura::HandleAuraSpecificMods restricts the T10 2P healing bonus (71166) to
-// the paladin so it does not spread with the aura.
+    // ---------------------------------------------------------------------------
+    // Divine Illumination (31842) - Holy paladin talent
+    // ---------------------------------------------------------------------------
+    //
+    // Stock is a self-only 50% mana cost reduction for 15 sec. Make the aura
+    // party-wide (effect 35) with a 40 yd radius (SpellRadius 23), so the paladin
+    // and nearby party members share it, and lower the reduction to 30% power cost
+    // (all schools, including physical) so rage, energy and runic power abilities
+    // benefit too. The caster remains the aura caster on every member.
+    // Aura::HandleAuraSpecificMods restricts the T10 2P healing bonus (71166) to
+    // the paladin so it does not spread with the aura.
     .{
         31842, // 0 Id
         0, // 1
@@ -15008,411 +15006,411 @@
         2, // 225 SchoolMask - holy
     },
 
-// ---------------------------------------------------------------------------
-// Tidal Force (55198) - Restoration shaman talent
-// ---------------------------------------------------------------------------
-//
-// Stock Tidal Force's crit buff (55166) is a SPELLMOD_CRITICAL_CHANCE spellmod
-// scoped to Shaman Healing Wave / Lesser Healing Wave / Chain Heal (effect 0
-// SpellClassMask 448). The server bypasses that family/mask check for 55166 in
-// SpellInfo::IsAffectedBySpellMod, so the bonus applies to every spell,
-// including shaman spells that carry no SpellFamilyFlags at all. The mask here
-// is widened to all bits anyway so the client agrees wherever it evaluates the
-// spellmod itself.
-//
-// The buff is 20% crit per stack, so 4 stacks start at 80% instead of the
-// stock 3 stacks / 60%. SpellInfoCorrections also pins the server StackAmount
-// to 4; the DBC value here keeps the client's stack display in sync. 55198's
-// EffectBasePoints is raised from 59 to 79 so its $s1 / tooltip macro agrees.
-// SpellMgr::LoadSpellProcEvents widens 55198's proc to every shaman spell
-// damage class (plus periodic ticks), so any critical spell, heal or damage,
-// removes one stack. The last 20% is consumed the same way.
-//
-// Both rows are written through ToolTip[0] (field 187) because their
-// descriptions change.
-// Tidal Force buff (55166)
-.{
-    55166, // 0 Id
-    0, // 1 Category
-    1, // 2 Dispel
-    0, // 3 Mechanic
-    0, // 4 Attributes
-    0, // 5 AttributesEx
-    0, // 6 AttributesEx2
-    0, // 7 AttributesEx3
-    0, // 8 AttributesEx4
-    0, // 9 AttributesEx5
-    0, // 10 AttributesEx6
-    0, // 11 AttributesEx7
-    0, // 12 Stances
-    0, // 13 Stances2
-    0, // 14 StancesNot
-    0, // 15 StancesNot2
-    0, // 16 Targets
-    0, // 17 TargetCreatureType
-    0, // 18 RequiresSpellFocus
-    0, // 19 FacingCasterFlags
-    0, // 20 CasterAuraState
-    0, // 21 TargetAuraState
-    0, // 22 CasterAuraStateNot
-    0, // 23 TargetAuraStateNot
-    0, // 24 CasterAuraSpell
-    0, // 25 TargetAuraSpell
-    0, // 26 ExcludeCasterAuraSpell
-    0, // 27 ExcludeTargetAuraSpell
-    1, // 28 CastingTimeIndex
-    0, // 29 RecoveryTime
-    0, // 30 CategoryRecoveryTime
-    0, // 31 InterruptFlags
-    0, // 32 AuraInterruptFlags
-    0, // 33 ChannelInterruptFlags
-    17408, // 34 ProcFlags
-    100, // 35 ProcChance
-    1, // 36 ProcCharges
-    0, // 37 MaxLevel
-    0, // 38 BaseLevel
-    0, // 39 SpellLevel
-    18, // 40 DurationIndex
-    0, // 41 PowerType
-    0, // 42 ManaCost
-    0, // 43 ManaCostPerLevel
-    0, // 44 ManaPerSecond
-    0, // 45 ManaPerSecondPerLevel
-    1, // 46 RangeIndex
-    0, // 47 Speed
-    0, // 48 ModalNextSpell
-    4, // 49 StackAmount
-    0, // 50 Totem[0]
-    0, // 51 Totem[1]
-    0, // 52 Reagent[0]
-    0, // 53 Reagent[1]
-    0, // 54 Reagent[2]
-    0, // 55 Reagent[3]
-    0, // 56 Reagent[4]
-    0, // 57 Reagent[5]
-    0, // 58 Reagent[6]
-    0, // 59 Reagent[7]
-    0, // 60 ReagentCount[0]
-    0, // 61 ReagentCount[1]
-    0, // 62 ReagentCount[2]
-    0, // 63 ReagentCount[3]
-    0, // 64 ReagentCount[4]
-    0, // 65 ReagentCount[5]
-    0, // 66 ReagentCount[6]
-    0, // 67 ReagentCount[7]
-    4294967295, // 68 EquippedItemClass
-    0, // 69 EquippedItemSubClassMask
-    0, // 70 EquippedItemInventoryTypeMask
-    6, // 71 Effect[0]
-    0, // 72 Effect[1]
-    0, // 73 Effect[2]
-    1, // 74 EffectDieSides[0]
-    0, // 75 EffectDieSides[1]
-    0, // 76 EffectDieSides[2]
-    0, // 77 EffectRealPointsPerLevel[0]
-    0, // 78 EffectRealPointsPerLevel[1]
-    0, // 79 EffectRealPointsPerLevel[2]
-    19, // 80 EffectBasePoints[0]
-    0, // 81 EffectBasePoints[1]
-    0, // 82 EffectBasePoints[2]
-    0, // 83 EffectMechanic[0]
-    0, // 84 EffectMechanic[1]
-    0, // 85 EffectMechanic[2]
-    1, // 86 EffectImplicitTargetA[0]
-    0, // 87 EffectImplicitTargetA[1]
-    0, // 88 EffectImplicitTargetA[2]
-    0, // 89 EffectImplicitTargetB[0]
-    0, // 90 EffectImplicitTargetB[1]
-    0, // 91 EffectImplicitTargetB[2]
-    0, // 92 EffectRadiusIndex[0]
-    0, // 93 EffectRadiusIndex[1]
-    0, // 94 EffectRadiusIndex[2]
-    107, // 95 EffectApplyAuraName[0]
-    0, // 96 EffectApplyAuraName[1]
-    0, // 97 EffectApplyAuraName[2]
-    0, // 98 EffectAmplitude[0]
-    0, // 99 EffectAmplitude[1]
-    0, // 100 EffectAmplitude[2]
-    0, // 101 EffectValueMultiplier[0]
-    0, // 102 EffectValueMultiplier[1]
-    0, // 103 EffectValueMultiplier[2]
-    0, // 104 EffectChainTarget[0]
-    0, // 105 EffectChainTarget[1]
-    0, // 106 EffectChainTarget[2]
-    0, // 107 EffectItemType[0]
-    0, // 108 EffectItemType[1]
-    0, // 109 EffectItemType[2]
-    7, // 110 EffectMiscValue[0]
-    0, // 111 EffectMiscValue[1]
-    0, // 112 EffectMiscValue[2]
-    0, // 113 EffectMiscValueB[0]
-    0, // 114 EffectMiscValueB[1]
-    0, // 115 EffectMiscValueB[2]
-    0, // 116 EffectTriggerSpell[0]
-    0, // 117 EffectTriggerSpell[1]
-    0, // 118 EffectTriggerSpell[2]
-    0, // 119 EffectPointsPerComboPoint[0]
-    0, // 120 EffectPointsPerComboPoint[1]
-    0, // 121 EffectPointsPerComboPoint[2]
-    4294967295, // 122 EffectSpellClassMask[0]
-    4294967295, // 123 EffectSpellClassMask[1]
-    4294967295, // 124 EffectSpellClassMask[2]
-    0, // 125 EffectSpellClassMask[3]
-    0, // 126 EffectSpellClassMask[4]
-    0, // 127 EffectSpellClassMask[5]
-    0, // 128 EffectSpellClassMask[6]
-    0, // 129 EffectSpellClassMask[7]
-    0, // 130 EffectSpellClassMask[8]
-    0, // 131 SpellVisual[0]
-    0, // 132 SpellVisual[1]
-    176, // 133 SpellIconID
-    0, // 134 ActiveIconID
-    0, // 135 SpellPriority
-    "Tidal Force", // 136 SpellName[0]
-    0, // 137 SpellName[1]
-    0, // 138 SpellName[2]
-    0, // 139 SpellName[3]
-    0, // 140 SpellName[4]
-    0, // 141 SpellName[5]
-    0, // 142 SpellName[6]
-    0, // 143 SpellName[7]
-    0, // 144 SpellName[8]
-    0, // 145 SpellName[9]
-    0, // 146 SpellName[10]
-    0, // 147 SpellName[11]
-    0, // 148 SpellName[12]
-    0, // 149 SpellName[13]
-    0, // 150 SpellName[14]
-    0, // 151 SpellName[15]
-    16712190, // 152 unused
-    0, // 153 Rank[0]
-    0, // 154 Rank[1]
-    0, // 155 Rank[2]
-    0, // 156 Rank[3]
-    0, // 157 Rank[4]
-    0, // 158 Rank[5]
-    0, // 159 Rank[6]
-    0, // 160 Rank[7]
-    0, // 161 Rank[8]
-    0, // 162 Rank[9]
-    0, // 163 Rank[10]
-    0, // 164 Rank[11]
-    0, // 165 Rank[12]
-    0, // 166 Rank[13]
-    0, // 167 Rank[14]
-    0, // 168 Rank[15]
-    16712172, // 169 unused
-    "Increases the critical effect chance of all your spells by 20% per stack. Each critical spell removes a stack. Lasts 20 sec.", // 170 Description[0]
-    0, // 171 Description[1]
-    0, // 172 Description[2]
-    0, // 173 Description[3]
-    0, // 174 Description[4]
-    0, // 175 Description[5]
-    0, // 176 Description[6]
-    0, // 177 Description[7]
-    0, // 178 Description[8]
-    0, // 179 Description[9]
-    0, // 180 Description[10]
-    0, // 181 Description[11]
-    0, // 182 Description[12]
-    0, // 183 Description[13]
-    0, // 184 Description[14]
-    0, // 185 Description[15]
-    16712190, // 186 unused
-    "Increases the critical effect chance of all your spells by 20% per stack. Each critical spell removes a stack. Lasts 20 sec.", // 187 ToolTip[0]
-},
+    // ---------------------------------------------------------------------------
+    // Tidal Force (55198) - Restoration shaman talent
+    // ---------------------------------------------------------------------------
+    //
+    // Stock Tidal Force's crit buff (55166) is a SPELLMOD_CRITICAL_CHANCE spellmod
+    // scoped to Shaman Healing Wave / Lesser Healing Wave / Chain Heal (effect 0
+    // SpellClassMask 448). The server bypasses that family/mask check for 55166 in
+    // SpellInfo::IsAffectedBySpellMod, so the bonus applies to every spell,
+    // including shaman spells that carry no SpellFamilyFlags at all. The mask here
+    // is widened to all bits anyway so the client agrees wherever it evaluates the
+    // spellmod itself.
+    //
+    // The buff is 20% crit per stack, so 4 stacks start at 80% instead of the
+    // stock 3 stacks / 60%. SpellInfoCorrections also pins the server StackAmount
+    // to 4; the DBC value here keeps the client's stack display in sync. 55198's
+    // EffectBasePoints is raised from 59 to 79 so its $s1 / tooltip macro agrees.
+    // SpellMgr::LoadSpellProcEvents widens 55198's proc to every shaman spell
+    // damage class (plus periodic ticks), so any critical spell, heal or damage,
+    // removes one stack. The last 20% is consumed the same way.
+    //
+    // Both rows are written through ToolTip[0] (field 187) because their
+    // descriptions change.
+    // Tidal Force buff (55166)
+    .{
+        55166, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        0, // 4 Attributes
+        0, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        0, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        17408, // 34 ProcFlags
+        100, // 35 ProcChance
+        1, // 36 ProcCharges
+        0, // 37 MaxLevel
+        0, // 38 BaseLevel
+        0, // 39 SpellLevel
+        18, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        4, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        19, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        107, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        7, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        4294967295, // 122 EffectSpellClassMask[0]
+        4294967295, // 123 EffectSpellClassMask[1]
+        4294967295, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        176, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Tidal Force", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712172, // 169 unused
+        "Increases the critical effect chance of all your spells by 20% per stack. Each critical spell removes a stack. Lasts 20 sec.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the critical effect chance of all your spells by 20% per stack. Each critical spell removes a stack. Lasts 20 sec.", // 187 ToolTip[0]
+    },
 
-// Tidal Force (55198)
-.{
-    55198, // 0 Id
-    0, // 1 Category
-    1, // 2 Dispel
-    0, // 3 Mechanic
-    0, // 4 Attributes
-    268435456, // 5 AttributesEx
-    0, // 6 AttributesEx2
-    0, // 7 AttributesEx3
-    0, // 8 AttributesEx4
-    0, // 9 AttributesEx5
-    0, // 10 AttributesEx6
-    0, // 11 AttributesEx7
-    0, // 12 Stances
-    0, // 13 Stances2
-    0, // 14 StancesNot
-    0, // 15 StancesNot2
-    0, // 16 Targets
-    0, // 17 TargetCreatureType
-    0, // 18 RequiresSpellFocus
-    0, // 19 FacingCasterFlags
-    0, // 20 CasterAuraState
-    0, // 21 TargetAuraState
-    0, // 22 CasterAuraStateNot
-    0, // 23 TargetAuraStateNot
-    0, // 24 CasterAuraSpell
-    0, // 25 TargetAuraSpell
-    0, // 26 ExcludeCasterAuraSpell
-    0, // 27 ExcludeTargetAuraSpell
-    1, // 28 CastingTimeIndex
-    180000, // 29 RecoveryTime
-    0, // 30 CategoryRecoveryTime
-    0, // 31 InterruptFlags
-    0, // 32 AuraInterruptFlags
-    0, // 33 ChannelInterruptFlags
-    0, // 34 ProcFlags
-    101, // 35 ProcChance
-    0, // 36 ProcCharges
-    0, // 37 MaxLevel
-    20, // 38 BaseLevel
-    20, // 39 SpellLevel
-    39, // 40 DurationIndex
-    0, // 41 PowerType
-    0, // 42 ManaCost
-    0, // 43 ManaCostPerLevel
-    0, // 44 ManaPerSecond
-    0, // 45 ManaPerSecondPerLevel
-    1, // 46 RangeIndex
-    0, // 47 Speed
-    0, // 48 ModalNextSpell
-    0, // 49 StackAmount
-    0, // 50 Totem[0]
-    0, // 51 Totem[1]
-    0, // 52 Reagent[0]
-    0, // 53 Reagent[1]
-    0, // 54 Reagent[2]
-    0, // 55 Reagent[3]
-    0, // 56 Reagent[4]
-    0, // 57 Reagent[5]
-    0, // 58 Reagent[6]
-    0, // 59 Reagent[7]
-    0, // 60 ReagentCount[0]
-    0, // 61 ReagentCount[1]
-    0, // 62 ReagentCount[2]
-    0, // 63 ReagentCount[3]
-    0, // 64 ReagentCount[4]
-    0, // 65 ReagentCount[5]
-    0, // 66 ReagentCount[6]
-    0, // 67 ReagentCount[7]
-    4294967295, // 68 EquippedItemClass
-    0, // 69 EquippedItemSubClassMask
-    0, // 70 EquippedItemInventoryTypeMask
-    6, // 71 Effect[0]
-    0, // 72 Effect[1]
-    0, // 73 Effect[2]
-    1, // 74 EffectDieSides[0]
-    0, // 75 EffectDieSides[1]
-    0, // 76 EffectDieSides[2]
-    0, // 77 EffectRealPointsPerLevel[0]
-    0, // 78 EffectRealPointsPerLevel[1]
-    0, // 79 EffectRealPointsPerLevel[2]
-    79, // 80 EffectBasePoints[0]
-    0, // 81 EffectBasePoints[1]
-    0, // 82 EffectBasePoints[2]
-    0, // 83 EffectMechanic[0]
-    0, // 84 EffectMechanic[1]
-    0, // 85 EffectMechanic[2]
-    1, // 86 EffectImplicitTargetA[0]
-    0, // 87 EffectImplicitTargetA[1]
-    0, // 88 EffectImplicitTargetA[2]
-    0, // 89 EffectImplicitTargetB[0]
-    0, // 90 EffectImplicitTargetB[1]
-    0, // 91 EffectImplicitTargetB[2]
-    0, // 92 EffectRadiusIndex[0]
-    0, // 93 EffectRadiusIndex[1]
-    0, // 94 EffectRadiusIndex[2]
-    4, // 95 EffectApplyAuraName[0]
-    0, // 96 EffectApplyAuraName[1]
-    0, // 97 EffectApplyAuraName[2]
-    0, // 98 EffectAmplitude[0]
-    0, // 99 EffectAmplitude[1]
-    0, // 100 EffectAmplitude[2]
-    0, // 101 EffectValueMultiplier[0]
-    0, // 102 EffectValueMultiplier[1]
-    0, // 103 EffectValueMultiplier[2]
-    0, // 104 EffectChainTarget[0]
-    0, // 105 EffectChainTarget[1]
-    0, // 106 EffectChainTarget[2]
-    0, // 107 EffectItemType[0]
-    0, // 108 EffectItemType[1]
-    0, // 109 EffectItemType[2]
-    7, // 110 EffectMiscValue[0]
-    0, // 111 EffectMiscValue[1]
-    0, // 112 EffectMiscValue[2]
-    0, // 113 EffectMiscValueB[0]
-    0, // 114 EffectMiscValueB[1]
-    0, // 115 EffectMiscValueB[2]
-    0, // 116 EffectTriggerSpell[0]
-    0, // 117 EffectTriggerSpell[1]
-    0, // 118 EffectTriggerSpell[2]
-    0, // 119 EffectPointsPerComboPoint[0]
-    0, // 120 EffectPointsPerComboPoint[1]
-    0, // 121 EffectPointsPerComboPoint[2]
-    448, // 122 EffectSpellClassMask[0]
-    0, // 123 EffectSpellClassMask[1]
-    0, // 124 EffectSpellClassMask[2]
-    0, // 125 EffectSpellClassMask[3]
-    0, // 126 EffectSpellClassMask[4]
-    0, // 127 EffectSpellClassMask[5]
-    0, // 128 EffectSpellClassMask[6]
-    0, // 129 EffectSpellClassMask[7]
-    0, // 130 EffectSpellClassMask[8]
-    12092, // 131 SpellVisual[0]
-    0, // 132 SpellVisual[1]
-    176, // 133 SpellIconID
-    0, // 134 ActiveIconID
-    0, // 135 SpellPriority
-    "Tidal Force", // 136 SpellName[0]
-    0, // 137 SpellName[1]
-    0, // 138 SpellName[2]
-    0, // 139 SpellName[3]
-    0, // 140 SpellName[4]
-    0, // 141 SpellName[5]
-    0, // 142 SpellName[6]
-    0, // 143 SpellName[7]
-    0, // 144 SpellName[8]
-    0, // 145 SpellName[9]
-    0, // 146 SpellName[10]
-    0, // 147 SpellName[11]
-    0, // 148 SpellName[12]
-    0, // 149 SpellName[13]
-    0, // 150 SpellName[14]
-    0, // 151 SpellName[15]
-    16712190, // 152 unused
-    0, // 153 Rank[0]
-    0, // 154 Rank[1]
-    0, // 155 Rank[2]
-    0, // 156 Rank[3]
-    0, // 157 Rank[4]
-    0, // 158 Rank[5]
-    0, // 159 Rank[6]
-    0, // 160 Rank[7]
-    0, // 161 Rank[8]
-    0, // 162 Rank[9]
-    0, // 163 Rank[10]
-    0, // 164 Rank[11]
-    0, // 165 Rank[12]
-    0, // 166 Rank[13]
-    0, // 167 Rank[14]
-    0, // 168 Rank[15]
-    16712172, // 169 unused
-    "Increases the critical effect chance of all your spells by 80%. Each critical spell reduces the chance by 20%. Lasts 20 sec.", // 170 Description[0]
-    0, // 171 Description[1]
-    0, // 172 Description[2]
-    0, // 173 Description[3]
-    0, // 174 Description[4]
-    0, // 175 Description[5]
-    0, // 176 Description[6]
-    0, // 177 Description[7]
-    0, // 178 Description[8]
-    0, // 179 Description[9]
-    0, // 180 Description[10]
-    0, // 181 Description[11]
-    0, // 182 Description[12]
-    0, // 183 Description[13]
-    0, // 184 Description[14]
-    0, // 185 Description[15]
-    16712190, // 186 unused
-    "Increases the critical effect chance of all your spells by 80%. Each critical spell reduces the chance by 20%. Lasts 20 sec.", // 187 ToolTip[0]
-},
+    // Tidal Force (55198)
+    .{
+        55198, // 0 Id
+        0, // 1 Category
+        1, // 2 Dispel
+        0, // 3 Mechanic
+        0, // 4 Attributes
+        268435456, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances
+        0, // 13 Stances2
+        0, // 14 StancesNot
+        0, // 15 StancesNot2
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        180000, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        20, // 38 BaseLevel
+        20, // 39 SpellLevel
+        39, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        4294967295, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        79, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 EffectImplicitTargetA[0]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        4, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        7, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        0, // 116 EffectTriggerSpell[0]
+        0, // 117 EffectTriggerSpell[1]
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        448, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        12092, // 131 SpellVisual[0]
+        0, // 132 SpellVisual[1]
+        176, // 133 SpellIconID
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Tidal Force", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        16712190, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        16712172, // 169 unused
+        "Increases the critical effect chance of all your spells by 80%. Each critical spell reduces the chance by 20%. Lasts 20 sec.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        16712190, // 186 unused
+        "Increases the critical effect chance of all your spells by 80%. Each critical spell reduces the chance by 20%. Lasts 20 sec.", // 187 ToolTip[0]
+    },
 
     // ---------------------------------------------------------------------------
     // Improved Sinister Strike (13732/13863) - Arenacraft
@@ -18300,7 +18298,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Finishing move that rends the target for damage per combo point:\r\n   1 point  : ${$m1+($b1*1)+$AP*0.06}-${$M1+($b1*1)+$AP*0.14} damage\r\n   2 points: ${$m1+($b1*2)+$AP*0.12}-${$M1+($b1*2)+$AP*0.28} damage\r\n   3 points: ${$m1+($b1*3)+$AP*0.18}-${$M1+($b1*3)+$AP*0.42} damage\r\n   4 points: ${$m1+($b1*4)+$AP*0.24}-${$M1+($b1*4)+$AP*0.56} damage\r\n   5 points: ${$m1+($b1*5)+$AP*0.30}-${$M1+($b1*5)+$AP*0.70} damage\r\n\r\nThe victim's blood sprays outward, dealing half as much Shadow damage to all other enemies within 8 yards. Enemies caught in the spray are left Smeared in Blood, their fear and blindness lingering.", // 170 Description[0]
+        "Finishing move that rends the target for damage per combo point:\r\n   1 point  : ${$m1+($b1*1)+$AP*0.06}-${$M1+($b1*1)+$AP*0.14} damage\r\n   2 points: ${$m1+($b1*2)+$AP*0.12}-${$M1+($b1*2)+$AP*0.28} damage\r\n   3 points: ${$m1+($b1*3)+$AP*0.18}-${$M1+($b1*3)+$AP*0.42} damage\r\n   4 points: ${$m1+($b1*4)+$AP*0.24}-${$M1+($b1*4)+$AP*0.56} damage\r\n   5 points: ${$m1+($b1*5)+$AP*0.30}-${$M1+($b1*5)+$AP*0.70} damage\r\n\r\nThe victim's blood sprays outward, dealing magical damage to enemies caught in the spray. Targets smeared in blood have their Blind and Kidney Shot duration increased by 0.5 sec per combo point", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
@@ -18796,8 +18794,8 @@
     // Fleshripper's spawned shadow cone (91315) applies this 6 sec debuff to
     // every enemy its magic effect lands on (the primary victim is excluded
     // from its own spray). The dummy aura amount is the combo points spent on
-    // Fleshripper; Unit::ModSpellDuration adds 1 sec per point to Blind and
-    // Fear effects applied to the target. The icon is the stock WotLK
+    // Fleshripper; Unit::ModSpellDuration adds 0.5 sec per point to Blind and
+    // Kidney Shot effects applied to the target. The icon is the stock WotLK
     // spell_deathknight_bloodboil icon (SpellIcon 4407).
 
     .{
@@ -18971,7 +18969,7 @@
         "", // 167
         "", // 168
         0, // 169
-        "Blind and Fear duration increased.", // 170 Description[0]
+        "Blind and Kidney Shot duration increased.", // 170 Description[0]
         "", // 171
         "", // 172
         "", // 173
@@ -18988,7 +18986,7 @@
         "", // 184
         "", // 185
         0, // 186 unused
-        "Blind and Fear duration increased.", // 187 ToolTip[0]
+        "Blind and Kidney Shot duration increased.", // 187 ToolTip[0]
         "", // 188
         "", // 189
         "", // 190
@@ -19293,7 +19291,8 @@
     // the matching buff applies SPELL_AURA_MOD_IGNORE_SHAPESHIFT (275) with a
     // rogue/Sap SpellClassMask (family flag 0x80), so Sap can be used without
     // being stealthed for the buff duration. Both the ranks and the buff use
-    // the stock Sap icon (SpellIcon 249).
+    // the stock Sap icon (SpellIcon 249). The buff uses AURA_IS_BUFF and has no
+    // Dispel type, so it is a non-dispellable buff.
     // Improved Sap rank 1
     .{
         91316, // 0
@@ -19770,11 +19769,11 @@
         0, // 1
         0, // 2
         0, // 3
-        67108880, // 4
+        16, // 4 Attributes (IS_ABILITY)
         0, // 5
         0, // 6
         0, // 7
-        0, // 8
+        4096, // 8 AttributesEx4 (AURA_IS_BUFF)
         0, // 9
         0, // 10
         0, // 11
@@ -20005,11 +20004,11 @@
         0, // 1
         0, // 2
         0, // 3
-        67108880, // 4
+        16, // 4 Attributes (IS_ABILITY)
         0, // 5
         0, // 6
         0, // 7
-        0, // 8
+        4096, // 8 AttributesEx4 (AURA_IS_BUFF)
         0, // 9
         0, // 10
         0, // 11

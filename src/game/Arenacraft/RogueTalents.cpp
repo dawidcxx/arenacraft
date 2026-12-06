@@ -67,20 +67,22 @@ int32 fleshripperConeApBonus(uint8 comboPoints, float attackPower)
 
 int32 smearedInBloodDurationBonusMs(int32 comboPoints)
 {
-  return comboPoints > 0 ? comboPoints * int32(IN_MILLISECONDS) : 0;
+  return comboPoints > 0 ? comboPoints * (int32(IN_MILLISECONDS) / 2) : 0;
 }
 
-bool isBlindOrFearMechanicMask(SpellInfo const* spellInfo, uint32 mechanicMask)
+bool isBlindOrKidneyShotMechanicMask(SpellInfo const* spellInfo, uint32 mechanicMask)
 {
-  if (!spellInfo)
+  if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)
     return false;
 
-  if (mechanicMask & (uint32(1) << MECHANIC_FEAR))
+  // Kidney Shot is a rogue stun with family flag 0x200000. Do not extend other
+  // rogue stuns such as Cheap Shot.
+  if ((mechanicMask & (uint32(1) << MECHANIC_STUN)) && (spellInfo->SpellFamilyFlags[0] & 0x200000))
     return true;
 
   // MECHANIC_DISORIENTED is also used by Scatter Shot and similar effects, so
   // only treat the rogue's own Blind spells as Blind.
-  return spellInfo->SpellFamilyName == SPELLFAMILY_ROGUE && (mechanicMask & (uint32(1) << MECHANIC_DISORIENTED)) != 0;
+  return (mechanicMask & (uint32(1) << MECHANIC_DISORIENTED)) != 0;
 }
 
 void applySmearedInBlood(Unit* caster, Unit* target, uint8 comboPoints)
