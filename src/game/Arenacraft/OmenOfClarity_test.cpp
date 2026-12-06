@@ -17,10 +17,10 @@ TEST_CASE("omen of clarity: longer casts proc more often, shorter (hasted) casts
   CHECK(spellProcChance(1100, SpellKind::CastTime) == doctest::Approx(spellProcChance(1500, SpellKind::CastTime)));
 }
 
-TEST_CASE("omen of clarity: instants are 3.5 ppm on 1.5s (8.75%) minus a 33% fail chance = 5.86%")
+TEST_CASE("omen of clarity: instants are 5.5 ppm on 1.5s (13.75%) minus a 33% fail chance = 9.21%")
 {
-  CHECK(spellProcChance(0, SpellKind::Instant) == doctest::Approx(5.8625));
-  CHECK(spellProcChance(0, SpellKind::Instant) < spellProcChance(1500, SpellKind::CastTime));
+  CHECK(spellProcChance(0, SpellKind::Instant) == doctest::Approx(9.2125));
+  CHECK(spellProcChance(0, SpellKind::Instant) > spellProcChance(1500, SpellKind::CastTime));
 }
 
 TEST_CASE("omen of clarity: multi-target spells and hurricane ticks are heavily reduced")

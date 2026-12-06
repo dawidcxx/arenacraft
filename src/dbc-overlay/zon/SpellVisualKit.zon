@@ -49,7 +49,7 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0] (cleared; scale lives in SpellVisualEffectName)
     },
-    // Stampeding Roar (spell 91002) cast impact: a roar burst from the bear's
+    // Stampeding Roar (buff 91014) cast impact: a roar burst from the bear's
     // head. Effect 4729 is Savage Roar's own "Savage Roar Impact Head"
     // (spells\endlessrage_impact_head.mdx), the closest stock roar visual; the
     // MoP original (Druid_Stampeding_Roar_01) has real mesh geometry, which

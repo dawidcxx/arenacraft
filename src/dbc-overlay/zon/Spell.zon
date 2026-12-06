@@ -824,23 +824,28 @@
         0, // 135 SpellPriority
         "Smoke Bomb Range (Hostile)", // 136 SpellName[0]
     },
-    // Stampeding Roar (91002) - backport of MoP 106898 for the dev realm.
-    // Bear/dire-bear only (Stances 144), 3 min cooldown, 8 sec, 10 yd, free.
-    // The area aura is a plain +30% speed buff (APPLY_AREA_AURA_RAID, so it
-    // reaches the caster's party/raid). The second effect is a SCRIPT_EFFECT
-    // that walks the same 10 yd area and strips roots/snares once at cast time
-    // (Spell::EffectScriptEffect in the core) - no immunity, no per-tick work.
-    // The roar uses Challenging Roar's stock cast kit 812 (BattleRoar animation
-    // + roar sound), wrapped in our own SpellVisual 6363 so the same visual can
-    // also carry the cast roar burst and the per-buff Sprint trail without
-    // touching Challenging Roar (5209).
-    // Description[0] stays the full cast description; ToolTip[0] is the aura
-    // description, so the buff every raid member carries only says what the
-    // aura actually does instead of repeating the cast text.
-    // The Feral spellbook tab comes from SkillLineAbility.zon (SkillLine 134).
+    // ---------------------------------------------------------------------------
+    // Stampeding Roar (91002 bear / 91013 cat / 91014 buff) - MoP 106898 backport
+    // ---------------------------------------------------------------------------
+    //
+    // Two cast variants, one shared effect spell:
+    //   91002 Stampeding Roar (Bear): Bear/Dire Bear (Stances 144), 10 rage,
+    //         3 min cooldown.
+    //   91013 Stampeding Roar (Cat): Cat Form (Stances 1), 20 energy, same
+    //         3 min cooldown.
+    //   91014 Stampeding Roar (buff): the area aura + one-shot root/snare strip.
+    //
+    // Both variants trigger 91014, so every target carries the same buff and
+    // the roar visual/trail is defined once. The variants share category 350
+    // (a stock SpellCategory row that no other spell uses) with a 3 min
+    // CategoryRecoveryTime, which is what makes their cooldowns shared.
+    // The form restriction lives entirely in Stances; the descriptions do not
+    // mention a form. 91014 is not learned and has no stance/cooldown/cost of
+    // its own, so players never cast it directly.
+    // Fields 131/133 reference SpellVisual.zon (6363) and SpellIcon.zon (4402).
     .{
-        91002, // 0 Stampeding Roar (Arenacraft)
-        0, // 1 no cooldown category
+        91002, // 0 Id
+        350, // 1 Category - shared 3 min cooldown (SpellCategory 350)
         0, // 2 Dispel
         0, // 3 Mechanic
         262160, // 4 Attributes
@@ -869,7 +874,7 @@
         0, // 27 ExcludeTargetAuraSpell
         1, // 28 instant
         180000, // 29 3 min cooldown
-        0, // 30 CategoryRecoveryTime
+        180000, // 30 3 min shared category cooldown
         0, // 31 InterruptFlags
         0, // 32 AuraInterruptFlags
         0, // 33 ChannelInterruptFlags
@@ -879,9 +884,427 @@
         0, // 37 MaxLevel
         80, // 38 BaseLevel
         80, // 39 SpellLevel
-        31, // 40 DurationIndex (SpellDuration 31 = 8 s)
-        0, // 41 PowerType: none
-        0, // 42 ManaCost: free
+        0, // 40 no aura (the buff spell carries the 8 sec duration)
+        1, // 41 PowerType: rage
+        100, // 42 ManaCost: 100 = 10 rage
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        64, // 71 TRIGGER_SPELL -> 91014 (shared buff/effect)
+        0, // 72 Effect[1] unused
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        0, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        91014, // 116 EffectTriggerSpell[0] -> 91014
+        0, // 117 EffectTriggerSpell[1] (visual anchor spell)
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 no visual (the triggered buff carries SpellVisual 6363)
+        0, // 132 SpellVisual[1]
+        4402, // 133 SpellIcon 4402
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Stampeding Roar (Bear)", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "The Druid roars, increasing the movement speed of all friendly players within 10 yards by 30% for 8 sec and removing all roots and snares on those targets.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        0, // 187 no aura tooltip on the cast variant
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        133, // 205 global cooldown
+        1500, // 206 1.5 s GCD
+    },
+    .{
+        91013, // 0 Id
+        350, // 1 Category - shared 3 min cooldown (SpellCategory 350)
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        262160, // 4 Attributes
+        131072, // 5 AttributesEx
+        67108864, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        2048, // 8 AttributesEx4
+        2147483648, // 9 AttributesEx5
+        8388608, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        1, // 12 Stances: Cat Form (1)
+        0, // 13 unk_320_2
+        0, // 14 StancesNot (ShapeshiftExclude)
+        0, // 15 unk_320_3
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 instant
+        180000, // 29 3 min cooldown
+        180000, // 30 3 min shared category cooldown
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        80, // 38 BaseLevel
+        80, // 39 SpellLevel
+        0, // 40 no aura (the buff spell carries the 8 sec duration)
+        3, // 41 PowerType: energy
+        20, // 42 ManaCost: 20 = 20 energy
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        64, // 71 TRIGGER_SPELL -> 91014 (shared buff/effect)
+        0, // 72 Effect[1] unused
+        0, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
+        0, // 83 EffectMechanic[0]
+        0, // 84 EffectMechanic[1]
+        0, // 85 EffectMechanic[2]
+        1, // 86 TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
+        0, // 89 EffectImplicitTargetB[0]
+        0, // 90 EffectImplicitTargetB[1]
+        0, // 91 EffectImplicitTargetB[2]
+        0, // 92 EffectRadiusIndex[0]
+        0, // 93 EffectRadiusIndex[1]
+        0, // 94 EffectRadiusIndex[2]
+        0, // 95 EffectApplyAuraName[0]
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
+        0, // 98 EffectAmplitude[0]
+        0, // 99 EffectAmplitude[1]
+        0, // 100 EffectAmplitude[2]
+        0, // 101 EffectValueMultiplier[0]
+        0, // 102 EffectValueMultiplier[1]
+        0, // 103 EffectValueMultiplier[2]
+        0, // 104 EffectChainTarget[0]
+        0, // 105 EffectChainTarget[1]
+        0, // 106 EffectChainTarget[2]
+        0, // 107 EffectItemType[0]
+        0, // 108 EffectItemType[1]
+        0, // 109 EffectItemType[2]
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
+        0, // 113 EffectMiscValueB[0]
+        0, // 114 EffectMiscValueB[1]
+        0, // 115 EffectMiscValueB[2]
+        91014, // 116 EffectTriggerSpell[0] -> 91014
+        0, // 117 EffectTriggerSpell[1] (visual anchor spell)
+        0, // 118 EffectTriggerSpell[2]
+        0, // 119 EffectPointsPerComboPoint[0]
+        0, // 120 EffectPointsPerComboPoint[1]
+        0, // 121 EffectPointsPerComboPoint[2]
+        0, // 122 EffectSpellClassMask[0]
+        0, // 123 EffectSpellClassMask[1]
+        0, // 124 EffectSpellClassMask[2]
+        0, // 125 EffectSpellClassMask[3]
+        0, // 126 EffectSpellClassMask[4]
+        0, // 127 EffectSpellClassMask[5]
+        0, // 128 EffectSpellClassMask[6]
+        0, // 129 EffectSpellClassMask[7]
+        0, // 130 EffectSpellClassMask[8]
+        0, // 131 no visual (the triggered buff carries SpellVisual 6363)
+        0, // 132 SpellVisual[1]
+        4402, // 133 SpellIcon 4402
+        0, // 134 ActiveIconID
+        0, // 135 SpellPriority
+        "Stampeding Roar (Cat)", // 136 SpellName[0]
+        0, // 137 SpellName[1]
+        0, // 138 SpellName[2]
+        0, // 139 SpellName[3]
+        0, // 140 SpellName[4]
+        0, // 141 SpellName[5]
+        0, // 142 SpellName[6]
+        0, // 143 SpellName[7]
+        0, // 144 SpellName[8]
+        0, // 145 SpellName[9]
+        0, // 146 SpellName[10]
+        0, // 147 SpellName[11]
+        0, // 148 SpellName[12]
+        0, // 149 SpellName[13]
+        0, // 150 SpellName[14]
+        0, // 151 SpellName[15]
+        0, // 152 unused
+        0, // 153 Rank[0]
+        0, // 154 Rank[1]
+        0, // 155 Rank[2]
+        0, // 156 Rank[3]
+        0, // 157 Rank[4]
+        0, // 158 Rank[5]
+        0, // 159 Rank[6]
+        0, // 160 Rank[7]
+        0, // 161 Rank[8]
+        0, // 162 Rank[9]
+        0, // 163 Rank[10]
+        0, // 164 Rank[11]
+        0, // 165 Rank[12]
+        0, // 166 Rank[13]
+        0, // 167 Rank[14]
+        0, // 168 Rank[15]
+        0, // 169 unused
+        "The Druid roars, increasing the movement speed of all friendly players within 10 yards by 30% for 8 sec and removing all roots and snares on those targets.", // 170 Description[0]
+        0, // 171 Description[1]
+        0, // 172 Description[2]
+        0, // 173 Description[3]
+        0, // 174 Description[4]
+        0, // 175 Description[5]
+        0, // 176 Description[6]
+        0, // 177 Description[7]
+        0, // 178 Description[8]
+        0, // 179 Description[9]
+        0, // 180 Description[10]
+        0, // 181 Description[11]
+        0, // 182 Description[12]
+        0, // 183 Description[13]
+        0, // 184 Description[14]
+        0, // 185 Description[15]
+        0, // 186 unused
+        0, // 187 no aura tooltip on the cast variant
+        0, // 188 ToolTip[1]
+        0, // 189 ToolTip[2]
+        0, // 190 ToolTip[3]
+        0, // 191 ToolTip[4]
+        0, // 192 ToolTip[5]
+        0, // 193 ToolTip[6]
+        0, // 194 ToolTip[7]
+        0, // 195 ToolTip[8]
+        0, // 196 ToolTip[9]
+        0, // 197 ToolTip[10]
+        0, // 198 ToolTip[11]
+        0, // 199 ToolTip[12]
+        0, // 200 ToolTip[13]
+        0, // 201 ToolTip[14]
+        0, // 202 ToolTip[15]
+        0, // 203 unused
+        0, // 204 ManaCostPercentage
+        133, // 205 global cooldown
+        1500, // 206 1.5 s GCD
+    },
+    .{
+        91014, // 0 Id
+        0, // 1 no cooldown category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        262160, // 4 Attributes
+        131072, // 5 AttributesEx
+        67108864, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        2048, // 8 AttributesEx4
+        2147483648, // 9 AttributesEx5
+        8388608, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 no stance (triggered by both variants)
+        0, // 13 unk_320_2
+        0, // 14 StancesNot (ShapeshiftExclude)
+        0, // 15 unk_320_3
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 instant
+        0, // 29 no cooldown (the cast variants own it)
+        0, // 30 no category cooldown
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        80, // 38 BaseLevel
+        80, // 39 SpellLevel
+        31, // 40 8 sec (SpellDuration 31)
+        0, // 41 no power
+        0, // 42 free
         0, // 43 ManaCostPerLevel
         0, // 44 ManaPerSecond
         0, // 45 ManaPerSecondPerLevel
@@ -1009,7 +1432,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "The Druid roars, increasing the movement speed of all friendly players within 10 yards by 30% for 8 sec and removing all roots and snares on those targets. Only usable in Bear Form.", // 170 Description[0]
+        "Increases movement speed by 30%.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -12707,7 +13130,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "For every poison, disease or magic effect you dispel, the target gains Sacred Cleansing, reducing damage taken by 1% per stack. Holy Shock cleanses poison, disease and magic effects from the target, consuming only stacks that remove an effect.", // 170 Description[0]
+        "Each poison, disease or magic effect you dispel leaves Sacred Cleansing on the target, reducing damage taken by 1% per stack, up to 5 stacks.\r\n\r\nHoly Shock now also spends Sacred Cleansing stacks to cleanse your ally.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -12724,7 +13147,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "For every poison, disease or magic effect you dispel, the target gains Sacred Cleansing, reducing damage taken by 1% per stack. Holy Shock cleanses poison, disease and magic effects from the target, consuming only stacks that remove an effect.", // 187 ToolTip[0]
+        "Each poison, disease or magic effect you dispel leaves Sacred Cleansing on the target, reducing damage taken by 1% per stack, up to 5 stacks.\r\n\r\nHoly Shock now also spends Sacred Cleansing stacks to cleanse your ally.", // 187 ToolTip[0]
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]

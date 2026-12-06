@@ -28,7 +28,7 @@ some client-only fields.
 
 ```sh
 resources-tool dbc-dump Spell --id 63848 -f 71,80:i32,95,170:str,216:f32
-resources-tool dbc-dump Spell --overlay --id 91002 -f 29,80,131,133,136 --json
+resources-tool dbc-dump Spell --overlay --id 91014 -f 40,80,95,116,133,136 --json
 # Reverse lookup: match SkillLineAbility by SpellID (field 2), not its row ID.
 resources-tool dbc-dump SkillLineAbility -i 2 --id 5209 -f 0,1,3-6
 # Find stock spells with SPELL_ATTR1_EXCLUDE_CASTER (AttributesEx, field 5).
@@ -66,8 +66,9 @@ compare effect and target fields before choosing a template.
 - A new `Talent` rank spell alone doesn't add it to the tree. Repoint the
   rank list while preserving layout and prerequisites, and handle stale learned
   ranks. See [Replacing a talent](dbc-overlay.md#replacing-a-talent-talentdbc).
-- Example shapes to query: `91002` for a raid speed aura plus one-shot root/snare
-  break, `91003` for a targeted ally pull, and `91000` for a self-centred
+- Example shapes to query: `91014` for a raid speed aura plus one-shot root/snare
+  break (cast by the `91002` bear and `91013` cat variants), `91003` for a
+  targeted ally pull, and `91000` for a self-centred
   persistent area aura (`PERSISTENT_AREA_AURA` at `TARGET_DEST_CASTER`, Flare's
   ground-effect mechanism) that marks enemies inside. `TARGET_DEST_DEST` (28)
   would spawn it at a clicked location instead; `TARGET_DEST_CASTER` (18) spawns
@@ -139,7 +140,7 @@ stage=$(mktemp -d)
 cp -R data/dbc "$stage/dbc"   # only if data/dbc is pristine
 ./zig-out/bin/ac dbc-overlay "$stage/dbc"
 resources-tool dbc-dump Spell --id 63848 --diff "$stage/dbc/Spell.dbc"
-resources-tool dbc-dump "$stage/dbc/Spell.dbc" --id 91002 -f 29,80:i32,131,136:str
+resources-tool dbc-dump "$stage/dbc/Spell.dbc" --id 91014 -f 40,80:i32,95,116,133,136:str
 ```
 
 `--diff` compares one existing ID and prints only changed fields. For a

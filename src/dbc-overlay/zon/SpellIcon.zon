@@ -10,7 +10,7 @@
     // Smoke Bomb (spell 91000). The icon is the MoP original, shipped in
     // resources/Interface/Icons.
     .{ 4401, "Interface\\Icons\\ability_rogue_smoke" },
-    // Stampeding Roar (spell 91002), the MoP icon for 106898.
+    // Stampeding Roar (bear 91002 / cat 91013 / buff 91014), the MoP icon for 106898.
     .{ 4402, "Interface\\Icons\\Spell_Druid_stampedingroar_cat" },
     // Archangel (spell 91010), the Cataclysm/MoP icon for 81700. The BLP is
     // shipped in resources/Interface/Icons.

@@ -50,7 +50,8 @@
         0.0, // 30 MissileImpactOffset[1]
         0.0, // 31 MissileImpactOffset[2]
     },
-    // Stampeding Roar (spell 91002): Challenging Roar's roar cast animation
+    // Stampeding Roar (buff 91014, triggered by the 91002/91013 cast variants):
+    // Challenging Roar's roar cast animation
     // (kit 812 = BattleRoar + the Challenging Roar sound), plus the two pieces
     // MoP adds on top of it: a roar burst on impact (kit 6361) and the Sprint
     // trail while the aura is up (kit 6362, StateKit = per buffed unit).

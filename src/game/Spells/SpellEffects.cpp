@@ -3925,11 +3925,12 @@ void Spell::EffectScriptEffect(SpellEffIndex effIndex)
   {
     switch (m_spellInfo->Id)
     {
-    // Arenacraft: Stampeding Roar (91002) - the script effect walks the same
-    // 10 yd area as the speed aura and strips roots/snares once, at cast time.
-    // The speed buff itself is a normal area aura, so nothing is removed again
-    // when a unit joins late (no immunity, no per-tick work).
-    case 91002:
+    // Arenacraft: Stampeding Roar buff (91014), triggered by the bear (91002)
+    // and cat (91013) cast variants. The script effect walks the same 10 yd
+    // area as the speed aura and strips roots/snares once, at cast time. The
+    // speed buff itself is a normal area aura, so nothing is removed again when
+    // a unit joins late (no immunity, no per-tick work).
+    case 91014:
       if (!unitTarget)
         return;
       unitTarget->RemoveAurasByType(SPELL_AURA_MOD_ROOT);

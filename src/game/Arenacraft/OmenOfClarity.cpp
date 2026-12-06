@@ -18,7 +18,9 @@ float spellProcChance(uint32_t castTimeMs, SpellKind kind)
     keep = 2.0f / 3.0f;
     break;
   case SpellKind::Instant:
-    keep = 1.0f - 0.33f; // arenacraft: 8.75% * 0.67 = 5.86% (Blizzard: 92.4% fail)
+    // Arenacraft: 5.5 PPM on the 1.5s instant measure = 13.75% raw, then a 33% fail roll keeps 67%
+    // -> 9.21% per instant/channel cast. Blizzard failed 92.4% of them (0.86% per cast).
+    keep = 1.0f - 0.33f;
     break;
   case SpellKind::MultiTarget:
     keep = 0.25f;
