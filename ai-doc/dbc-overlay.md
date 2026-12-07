@@ -666,14 +666,18 @@ workflow and id-allocation rules.
 
 ## Build integration
 
-`.zon` files are compiled into the binary at configure time:
-`zig-build/Src.zig` scans `src/dbc-overlay/zon/*.zon`, pastes each one verbatim into
-a generated `overlay_data` module (`.{ .name = <file base name>, .raw = <zon> }`),
-and `overlays.zig` materializes the typed cells at comptime. There is no runtime
-dependency on the source tree. Because the default build re-runs configure on
-every invocation, adding or editing an overlay is picked up by the next
-`zig build`; `-Dpure-configure` tracks the directory and file contents so the
-cached configuration is invalidated too.
+`zig-build/Src.zig` discovers `src/dbc-overlay/zon/*.zon` during configure.
+At build time, `OverlayGen.zig` pastes those inputs verbatim into the generated
+`overlay_data` module (`.{ .name = <file base name>, .raw = <zon> }`), and
+`overlays.zig` materializes the typed cells at comptime. There is no runtime
+dependency on the source tree. Adding or removing a file invalidates the
+`-Dpure-configure` cache; editing its contents reruns only the generator and
+its consumers. An overlay-only commit also rebuilds the isolated revision
+library and relinks `ac`, but does not require recompiling the C++ core.
+
+Docker copies the overlays separately from the core sources. Its Zig target
+uses the builder image's glibc version and a fixed Linux version range so the
+saved compilation cache can be reused by runners with different kernels.
 
 The file base name is restricted to ASCII letters, digits, `_`, `-` and `.`
 because it is embedded in generated code.
