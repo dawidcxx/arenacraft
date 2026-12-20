@@ -1025,9 +1025,12 @@ void WorldSession::HandlePlayerLoginFromDB(LoginQueryHolder const& holder)
     ChatHandler(this).SendNotification(LANG_RESET_SPELLS);
   }
 
-  if (pCurrChar->HasAtLoginFlag(AT_LOGIN_RESET_TALENTS))
+  bool const resetAllTalentSpecs = pCurrChar->HasAtLoginFlag(AT_LOGIN_RESET_ALL_TALENT_SPECS);
+  if (resetAllTalentSpecs || pCurrChar->HasAtLoginFlag(AT_LOGIN_RESET_TALENTS))
   {
-    pCurrChar->resetTalents(true);
+    pCurrChar->resetTalents(true, resetAllTalentSpecs);
+    // Let the character save clear the flag in the same transaction as the reset.
+    pCurrChar->RemoveAtLoginFlag(AT_LOGIN_RESET_ALL_TALENT_SPECS);
     pCurrChar->SendTalentsInfoData(
         false); // original talents send already in to SendInitialPacketsBeforeAddToMap, resend reset state
     ChatHandler(this).SendNotification(LANG_RESET_TALENTS);
@@ -1215,6 +1218,9 @@ void WorldSession::HandlePlayerLoginFromDB(LoginQueryHolder const& holder)
     pCurrChar->RemoveAtLoginFlag(AT_LOGIN_FIRST);
     sScriptMgr->OnFirstLogin(pCurrChar);
   }
+
+  if (resetAllTalentSpecs)
+    pCurrChar->SaveToDB(false, false);
 
   METRIC_EVENT("player_events", "Login", pCurrChar->GetName());
 }

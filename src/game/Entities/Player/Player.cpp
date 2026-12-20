@@ -3762,7 +3762,7 @@ uint32 Player::resetTalentsCost() const
   }
 }
 
-bool Player::resetTalents(bool noResetCost)
+bool Player::resetTalents(bool noResetCost, bool allSpecs)
 {
   sScriptMgr->OnPlayerTalentsReset(this, noResetCost);
 
@@ -3773,8 +3773,8 @@ bool Player::resetTalents(bool noResetCost)
   // xinef: get max available talent points amount
   uint32 talentPointsForLevel = CalculateTalentsPoints();
 
-  // xinef: no talent points are used, return
-  if (m_usedTalentCount == 0)
+  // The inactive spec may have talents even if the active spec has none.
+  if (!allSpecs && m_usedTalentCount == 0)
     return false;
   m_usedTalentCount = 0;
 
@@ -3790,9 +3790,11 @@ bool Player::resetTalents(bool noResetCost)
     }
   }
 
-  RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
+  // The all-spec login reset runs before loading the current pet.
+  if (!allSpecs)
+    RemovePet(nullptr, PET_SAVE_NOT_IN_SLOT, true);
 
-  // xinef: reset talents
+  uint8 const resetSpecMask = allSpecs ? SPEC_MASK_ALL : GetActiveSpecMask();
   for (PlayerTalentMap::iterator iter = m_talents.begin(); iter != m_talents.end();)
   {
     PlayerTalentMap::iterator itr = iter++;
@@ -3800,8 +3802,7 @@ bool Player::resetTalents(bool noResetCost)
     if (itr->second->State == PLAYERSPELL_REMOVED)
       continue;
 
-    // xinef: talent not in current spec
-    if (!(itr->second->specMask & GetActiveSpecMask()))
+    if (!allSpecs && !(itr->second->specMask & resetSpecMask))
       continue;
 
     // xinef: remove talent auras
@@ -3815,21 +3816,21 @@ bool Player::resetTalents(bool noResetCost)
     if (talentInfo->addToSpellBook)
       if (!spellInfo->HasAttribute(SPELL_ATTR0_PASSIVE) && !spellInfo->HasEffect(SPELL_EFFECT_LEARN_SPELL))
       {
-        removeSpell(itr->first, GetActiveSpecMask(), false);
+        removeSpell(itr->first, resetSpecMask, false);
         removed = true;
       }
 
     // Xinef: send unlearn spell packet at talent remove
-    if (!removed)
+    if (!removed && (itr->second->specMask & GetActiveSpecMask()))
       SendLearnPacket(itr->first, false);
 
     for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
       if (spellInfo->Effects[i].Effect == SPELL_EFFECT_LEARN_SPELL)
         if (sSpellMgr->IsAdditionalTalentSpell(spellInfo->Effects[i].TriggerSpell))
-          removeSpell(spellInfo->Effects[i].TriggerSpell, GetActiveSpecMask(), false);
+          removeSpell(spellInfo->Effects[i].TriggerSpell, resetSpecMask, false);
 
     // xinef: remove talent modifies m_talents, move itr to map begin
-    _removeTalent(itr, GetActiveSpecMask());
+    _removeTalent(itr, resetSpecMask);
   }
 
   // xinef: remove titan grip if player had it set
