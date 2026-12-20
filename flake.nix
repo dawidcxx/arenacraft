@@ -83,6 +83,8 @@
             # header-only unit testing framework
             shellHook = buildShellHook [ pkgs.doctest ] + ''
               export ARENACRAFT_ROOT=$(${pkgs.git}/bin/git rev-parse --show-toplevel)
+              # Share Zig's build cache across Arenacraft worktrees.
+              export ZIG_LOCAL_CACHE_DIR="''${ZIG_LOCAL_CACHE_DIR:-''${XDG_CACHE_HOME:-$HOME/.cache}/zig-arenacraft}"
             '';
           };
         };
