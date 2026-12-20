@@ -105,8 +105,7 @@ event clock (CET), the tourney-day agenda with the running segment highlighted, 
 champions. It never shows the tourney name — only its number, day, window and format.
 
 - Agenda and phase logic live in `lib/tourneyAgenda.ts`: 17:45 stream start, 17:59 bracket reset,
-  18:00 tourney start, 18:00–20:15 gameplay stream, 20:15–21:00 spectator commentary, then a
-  post-show state.
+  18:00 tourney start, 21:00 tourney ends, then a post-show state.
 - Previous winners come from `lib/hallOfFame.ts`; the featured tourney is the next scheduled one
   from `lib/tournaments.json`, falling back to the latest finished one after the event. Everything
   is static code — no API calls, no database.

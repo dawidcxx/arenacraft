@@ -52,6 +52,8 @@ export function eventDayLabel(date: Date): string {
 }
 
 const secondsAt = (hour: number, minute: number) => hour * 3600 + minute * 60;
+const TOURNEY_END = secondsAt(21, 0);
+const TOURNEY_END_LABEL = clockFromSecondsOfDay(TOURNEY_END).label.slice(0, 5);
 
 export type AgendaRow = {
   id: string;
@@ -59,7 +61,7 @@ export type AgendaRow = {
   range: string;
   title: string;
   startSecond: number;
-  /** `null` for a checkpoint without a duration (the tourney start). */
+  /** `null` for a checkpoint without a duration. */
   endSecond: number | null;
 };
 
@@ -87,18 +89,11 @@ export const TOURNEY_AGENDA: readonly AgendaRow[] = [
     endSecond: null,
   },
   {
-    id: "gameplay",
-    range: "18:00 – 20:15",
-    title: "Gameplay stream",
-    startSecond: secondsAt(18, 0),
-    endSecond: secondsAt(20, 15),
-  },
-  {
-    id: "commentary",
-    range: "20:15 – 21:00",
-    title: "Spectator commentary",
-    startSecond: secondsAt(20, 15),
-    endSecond: secondsAt(21, 0),
+    id: "tourney-end",
+    range: TOURNEY_END_LABEL,
+    title: "Tourney ends",
+    startSecond: TOURNEY_END,
+    endSecond: null,
   },
 ];
 
@@ -126,8 +121,6 @@ export type TourneyPhaseView = {
 export function tourneyPhase(secondsOfDay: number): TourneyPhaseView {
   const streamStart = secondsAt(17, 45);
   const tourneyStart = secondsAt(18, 0);
-  const gameplayEnd = secondsAt(20, 15);
-  const commentaryEnd = secondsAt(21, 0);
 
   if (secondsOfDay < streamStart) {
     return {
@@ -144,28 +137,18 @@ export function tourneyPhase(secondsOfDay: number): TourneyPhaseView {
       kicker: "Stream live",
       live: true,
       headline: `Tourney starts in ${formatRemaining(tourneyStart - secondsOfDay)}`,
-      caption: "Gameplay until 20:15",
+      caption: `Tourney ends at ${TOURNEY_END_LABEL}`,
       progress: (secondsOfDay - streamStart) / (tourneyStart - streamStart),
     };
   }
 
-  if (secondsOfDay < gameplayEnd) {
+  if (secondsOfDay < TOURNEY_END) {
     return {
       kicker: "Tourney live",
       live: true,
-      headline: "Gameplay stream",
-      caption: `Ends at 20:15 · ${formatRemaining(gameplayEnd - secondsOfDay)} left`,
-      progress: (secondsOfDay - tourneyStart) / (gameplayEnd - tourneyStart),
-    };
-  }
-
-  if (secondsOfDay < commentaryEnd) {
-    return {
-      kicker: "Tourney live",
-      live: true,
-      headline: "Spectator commentary",
-      caption: `Ends at 21:00 · ${formatRemaining(commentaryEnd - secondsOfDay)} left`,
-      progress: (secondsOfDay - gameplayEnd) / (commentaryEnd - gameplayEnd),
+      headline: `Tourney ends at ${TOURNEY_END_LABEL}`,
+      caption: `${formatRemaining(TOURNEY_END - secondsOfDay)} left`,
+      progress: (secondsOfDay - tourneyStart) / (TOURNEY_END - tourneyStart),
     };
   }
 
