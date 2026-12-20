@@ -60,6 +60,7 @@ The bot needs the **Server Members** privileged intent enabled in the Discord De
 | `AUTH_DB_URL` | required* | `mysql://user:pass@host:3306/acore_auth` |
 | `CHARACTER_DB_URL` | required | `mysql://user:pass@host:3306/acore_characters` |
 | `REDIS_URL` | `redis://127.0.0.1:6379` | Core event stream. |
+| `SOLOQ_VOICE_SCOPE` | `live` | Redis voice-presence key scope; set to `ptr` for the PTR bot. Must match `AC_SOLOQ_VOICE_SCOPE` on the worldserver. |
 | `WAITING_ROOM_NAME` | `Waiting Room` | Lobby the queue waits in; the default return channel. |
 | `GAME_CHANNEL_PATTERN` | `^game-(\d+)-(\d+)$` | Paired voice room names. |
 | `INFO_CHANNEL_NAME` | `bot` | Channel for "no free room" notices. |
@@ -95,6 +96,15 @@ login, so a character already in the world keeps playing until it disconnects or
 and checks the guild's Discord ban list for the same user.
 
 ## Voice rooms
+
+The bot also samples guild voice presence every second and publishes linked
+account IDs with their latest positive sighting to
+`arenacraft:soloq:voice:v1:<SOLOQ_VOICE_SCOPE>` (5-second Redis TTL). Any
+regular voice channel except the guild AFK channel counts, including game
+rooms. The bot retains sightings for 30 seconds; the worldserver admits
+recently seen players even if they temporarily disappear during a channel move.
+If the bot, database mapping, or Redis feed is unavailable, the optional SoloQ
+Discord admission mode **fails open**. See `SOLOQ_DISCORD_ONLY_MODE.md`.
 
 The bot subscribes to the core's `soloq-matchup` / `soloq-matchup-ended` Redis events:
 

@@ -36,6 +36,7 @@ import { handleSetPassword, SET_PASSWORD_COMMAND } from "./setPasswordCommand";
 import { handleTopRankers, loadTopRankers, TOP_RANKERS_COMMAND } from "./topRankersCommand";
 import { TtlCache } from "./ttlCache";
 import { RoomManager } from "./voiceRooms";
+import { VoicePresencePublisher } from "./voicePresence";
 
 const config = getConfig();
 const authDb = new AuthDb(config.AUTH_DB_URL);
@@ -124,10 +125,15 @@ client.once(Events.ClientReady, async (readyClient) => {
     const auditLog = await AuditLog.create(guild, config.AUDIT_LOG_CHANNEL_NAME);
 
     const redis = await startEventSubscriber(config.REDIS_URL, rooms, authDb, auditLog);
+    const voicePresence = new VoicePresencePublisher(
+      readyClient, guild, authDb, config.REDIS_URL, config.SOLOQ_VOICE_SCOPE,
+    );
+    voicePresence.start();
     const sweep = setInterval(() => void rooms.sweepStale(), 60_000);
 
     const shutdown = async () => {
       clearInterval(sweep);
+      await voicePresence.stop();
       await redis.quit();
       await authDb.close();
       await characterDb.close();

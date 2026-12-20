@@ -74,6 +74,7 @@ int m_ServiceStatus = -1;
 #include <boost/dll/shared_library.hpp>
 #include <timeapi.h>
 #endif
+#include "DiscordPresence.hpp"
 #include <RedisConn.h>
 
 namespace fs = std::filesystem;
@@ -291,6 +292,7 @@ int worldserver_main(int argc, char** argv)
 
   LOG_INFO("server.", "Starting Redis event publisher");
   sRedisConn.init();
+  arenacraft::soloq::DiscordPresence::instance().start();
 
   LOG_INFO("server.loading", "Initializing Scripts...");
   sScriptMgr->Initialize();
@@ -441,6 +443,7 @@ int worldserver_main(int argc, char** argv)
   sScriptMgr->OnShutdown();
 
   sRedisConn.shutdown();
+  arenacraft::soloq::DiscordPresence::instance().stop();
 
   // set server offline
   LoginDatabase.DirectExecute("UPDATE realmlist SET flag = flag | {} WHERE id = '{}'", REALM_FLAG_OFFLINE,

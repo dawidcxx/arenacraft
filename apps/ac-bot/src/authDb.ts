@@ -101,6 +101,21 @@ export class AuthDb {
     return rows.map((row) => Number(row.accountId));
   }
 
+  /** One bulk read for the voice presence publisher; includes every linked account. */
+  async voiceAccountLinks(): Promise<Map<string, number[]>> {
+    const [rows] = await this.pool.execute<RowDataPacket[]>(
+      "SELECT discord_id AS discordId, account_id AS accountId FROM account_discord",
+    );
+    const links = new Map<string, number[]>();
+    for (const row of rows) {
+      const id = String(row.discordId);
+      const accounts = links.get(id) ?? [];
+      accounts.push(Number(row.accountId));
+      links.set(id, accounts);
+    }
+    return links;
+  }
+
   async accountByDiscordId(discordId: string): Promise<AccountRef | null> {
     const [rows] = await this.pool.execute<RowDataPacket[]>(
       `SELECT a.id, a.username

@@ -7,6 +7,7 @@
 #include "Chat.h"
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
+#include "DiscordPresence.hpp"
 #include "Player.h"
 #include "Roles.hpp"
 #include "SharedDefines.h"
@@ -106,6 +107,13 @@ bool JoinSoloqQueue(Player* player)
   if (player->InBattlegroundQueue())
   {
     Notify(player, "SoloQ: leave your current battleground or arena queue first.");
+    return false;
+  }
+
+  if (shouldDeclineDiscord(service.discordRequired(), DiscordPresence::instance().read().get(), player->GetAccountId(),
+                           DiscordPresenceSnapshot::Clock::now()))
+  {
+    Notify(player, "SoloQ: Join Discord voice in the Arenacraft server. If you just joined, try again in a second.");
     return false;
   }
 

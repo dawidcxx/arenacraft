@@ -574,6 +574,25 @@ healer, then the two DPS. `Composition_test.cpp` covers the pure formatter.
 
 ## Commands
 
+### Discord voice admission
+
+`.soloq discord on|off|status` (admin) switches a runtime, default-off
+admission check on any realm. It applies to both the NPC and `.soloq join` through
+`JoinSoloqQueue`, not to players already queued or playing. A healthy voice
+feed only declines a new join when the linked account has not been seen in
+Discord voice within three seconds; one or two missed samples and channel
+moves are tolerated. If Redis, the bot, the guild cache, or link resolution
+cannot keep up, admissions **fail open**. Regular SoloQ checks still apply.
+
+The bot publishes `lastSeenMs` in an expiring Redis snapshot every second.
+The core's `DiscordPresence` worker reads it independently of the world tick
+and publishes immutable local views; no queue admission makes a network or
+database call. The bot's `SOLOQ_VOICE_SCOPE` must match the world's
+`AC_SOLOQ_VOICE_SCOPE` (default `live` on every realm).
+Set distinct scopes explicitly when realms share Redis, for example `ptr` for
+PTR. See
+`SOLOQ_DISCORD_ONLY_MODE.md` for protocol, timings, and fault-injection checks.
+
 `src/game/Scripts/Commands/cs_soloq.cpp` (registered in `cs_script_loader.cpp`).
 
 Player command (SEC_PLAYER), so players can queue from anywhere in the world

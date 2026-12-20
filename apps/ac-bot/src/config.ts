@@ -6,6 +6,7 @@ const ConfigSchema = z.object({
   AUTH_DB_URL: z.string().min(1),
   CHARACTER_DB_URL: z.string().min(1),
   REDIS_URL: z.string().min(1).default("redis://127.0.0.1:6379"),
+  SOLOQ_VOICE_SCOPE: z.string().regex(/^[a-zA-Z0-9_-]+$/).default("live"),
   WAITING_ROOM_NAME: z.string().min(1).default("Waiting Room"),
   GAME_CHANNEL_PATTERN: z.string().min(1).default("^game-(\\d+)-(\\d+)$"),
   INFO_CHANNEL_NAME: z.string().min(1).default("bot"),

@@ -71,6 +71,9 @@ public:
   void               setSkipCharacterChecks(bool value);
   [[nodiscard]] bool skipCharacterChecks() const { return _skipCharacterChecks; }
 
+  void               setDiscordRequired(bool value) { _discordRequired = value; }
+  [[nodiscard]] bool discordRequired() const { return _discordRequired; }
+
   // Weekend tourney flag (see SoloqQueue). SoloqDriver refreshes it from the
   // server calendar at startup and every 10 minutes.
   void               setTourneyMode(bool value) { _queue.setTourneyMode(value); }
@@ -105,6 +108,7 @@ private:
   std::unordered_set<PlayerId>             _validatedCharacters;
   RoleCounts                               _roleCounts{};
   bool                                     _skipCharacterChecks = false;
+  bool                                     _discordRequired     = false;
   AvoidList                                _avoid;
   RecentTeammates                          _recent;
 };

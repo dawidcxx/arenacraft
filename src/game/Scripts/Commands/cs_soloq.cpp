@@ -16,6 +16,7 @@
 #include "Chat.h"
 #include "CommandScript.h"
 #include "DBCStores.h"
+#include "DiscordPresence.hpp"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "Player.h"
@@ -88,6 +89,7 @@ public:
         {"reset", HandleResetCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"debug", HandleDebugCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"mode", HandleModeCommand, SEC_ADMINISTRATOR, Console::Yes},
+        {"discord", HandleDiscordCommand, SEC_ADMINISTRATOR, Console::Yes},
     };
     static ChatCommandTable commandTable = {{"soloq", soloqTable}};
     return commandTable;
@@ -298,6 +300,34 @@ public:
     handler->PSendSysMessage(
         "SoloQ: matchmaker is now {}, {}. {} player(s) are still queued; running matches continue.", modeName(*mode),
         modeRequirement(*mode), service.queueSize());
+    return true;
+  }
+
+  static bool HandleDiscordCommand(ChatHandler* handler, Optional<std::string> action)
+  {
+    SoloqService& service = SoloqService::instance();
+    if (action && *action != "status" && *action != "on" && *action != "off")
+    {
+      handler->SendSysMessage("Usage: .soloq discord on|off|status");
+      handler->SetSentErrorMessage(true);
+      return false;
+    }
+    if (action && *action == "on")
+      service.setDiscordRequired(true);
+    if (action && *action == "off")
+      service.setDiscordRequired(false);
+
+    auto const  view  = DiscordPresence::instance().read();
+    auto const  now   = DiscordPresenceSnapshot::Clock::now();
+    char const* state = !view || now >= view->deadline ? "unavailable (fail open)"
+                        : view->healthy(now)           ? "healthy"
+                                                       : "warming (fail open)";
+    auto const  remaining =
+        view ? std::chrono::duration_cast<std::chrono::milliseconds>(view->deadline - now).count() : 0;
+    handler->PSendSysMessage("SoloQ Discord-only: {}, feed {}, {} account sightings, freshness remaining {}ms. "
+                             "Existing queues are unaffected.",
+                             service.discordRequired() ? "ON" : "off", state, view ? view->lastSeenMs.size() : 0,
+                             remaining);
     return true;
   }
 };
