@@ -6,7 +6,8 @@ export type Countdown = {
   minutes: number;
 };
 
-export function useCountdown(target: Date): Countdown {
+/** Current epoch milliseconds, refreshed every 30 seconds. */
+export function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -14,6 +15,11 @@ export function useCountdown(target: Date): Countdown {
     return () => window.clearInterval(id);
   }, []);
 
+  return now;
+}
+
+export function useCountdown(target: Date): Countdown {
+  const now = useNow();
   const remainingMinutes = Math.max(0, Math.floor((target.getTime() - now) / 60_000));
 
   return {

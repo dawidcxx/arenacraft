@@ -99,6 +99,49 @@ export function TourneyBannerPage() {
                 />
               </div>
             )}
+
+            {featured !== undefined && (
+              <div className="mt-[30px] w-full">
+                <div className="flex items-baseline justify-between gap-[16px] pb-[12px]">
+                  <p className="text-[15px] font-extrabold tracking-[0.28em] text-label uppercase">
+                    Prize pool
+                  </p>
+                  {featured.payout !== undefined && (
+                    <p className="text-[15px] font-bold text-ink/50">
+                      Payout · {featured.payout}
+                    </p>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-[14px]">
+                  {featured.prizes.map((prize) => (
+                    <div
+                      key={prize.amount}
+                      className={cn(
+                        "border-2 px-[22px] py-[16px]",
+                        prize.highlight ? "border-accent bg-accent text-white" : "border-divider",
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "text-[40px] leading-none font-extrabold tracking-[-0.03em] tabular-nums",
+                          !prize.highlight && "text-ink",
+                        )}
+                      >
+                        {prize.amount}
+                      </div>
+                      <p
+                        className={cn(
+                          "mt-[8px] text-[16px] leading-snug font-bold",
+                          prize.highlight ? "text-white/85" : "text-ink/55",
+                        )}
+                      >
+                        {prize.description}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col border-l-2 border-divider pl-[56px]">
