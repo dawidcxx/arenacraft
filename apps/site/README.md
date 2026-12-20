@@ -35,9 +35,10 @@ The header shows Home and Ladder; every other page sits in its "More" dropdown
 (`NAV_LINKS` / `NAV_MORE_LINKS` in `packages/web/src/lib/site.ts`).
 
 Tournaments (`lib/tournaments.json`), champions (`lib/hallOfFame.ts`) and addons (`lib/addons.ts`)
-are static data in the frontend. A tourney carries its window (`startsAt`/`endsAt`); status, date
-labels and the next/latest tourney are derived on read, so an expired tourney drops out of
-"Upcoming" automatically. Add its winner (and runner-up) to `HALL_OF_FAME`.
+are static data in the frontend. A tourney carries its window (`startsAt`/`endsAt`), prizes and
+optional `payout`/`notes`; status, date labels and the next/latest tourney are derived on read, so
+an expired tourney drops out of "Upcoming" automatically. Add its winner (and runner-up) to
+`HALL_OF_FAME`.
 
 Addon zips are served from `packages/web/public/addons/`. To add or update one, drop the zip as
 received into `apps/site/addons/` (git-ignored), run `scripts/pack-addons` from `apps/site`, commit

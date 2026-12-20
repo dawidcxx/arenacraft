@@ -40,5 +40,27 @@
         "highlight": false
       }
     ]
+  },
+  {
+    "id": "arenacraft-reborn",
+    "number": 3,
+    "title": "Arenacraft Reborn",
+    "format": "SoloQ Flex",
+    "startsAt": "2026-12-20T18:00:00+01:00",
+    "endsAt": "2026-12-20T21:00:00+01:00",
+    "payout": "PayPal / Revolut only",
+    "notes": ["Discord mandatory — enforced at queue time", "No seating mechanism"],
+    "prizes": [
+      {
+        "amount": "75 EUR",
+        "description": "to the winner",
+        "highlight": true
+      },
+      {
+        "amount": "25 EUR",
+        "description": "lottery reward to a randomly selected player. The winner is excluded from the reward.",
+        "highlight": false
+      }
+    ]
   }
 ]

@@ -20,14 +20,28 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
       </div>
 
       <h2 className="text-[32px] leading-none font-extrabold tracking-[-0.03em] md:text-[48px]">
-        "{tournament.title}"
+        {tournament.title}
       </h2>
 
-      <p className="text-base leading-[1.55]">{tournament.description}</p>
+      {tournament.description !== undefined && (
+        <p className="text-base leading-[1.55]">{tournament.description}</p>
+      )}
 
       <dl className="border-t-2 border-divider">
         <DetailRow term="Date">{tournament.date}</DetailRow>
         <DetailRow term="Format">{tournament.format}</DetailRow>
+        {tournament.payout !== undefined && (
+          <DetailRow term="Payout">{tournament.payout}</DetailRow>
+        )}
+        {tournament.notes !== undefined && tournament.notes.length > 0 && (
+          <DetailRow term="Notes">
+            <ul className="grid gap-1">
+              {tournament.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </DetailRow>
+        )}
         <DetailRow term="Starts in">
           {status === "finished" ? "Finished" : <StartsInCountdown startsAt={tournament.startsAt} />}
         </DetailRow>

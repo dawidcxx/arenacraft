@@ -49,7 +49,7 @@ export type Tournament = {
   id: string;
   number: number;
   title: string;
-  description: string;
+  description?: string;
   format: string;
   startsAt: Date;
   endsAt: Date;
@@ -59,6 +59,10 @@ export type Tournament = {
   windowLabel: string;
   /** `Sun 8 Nov, 18:00 CET` */
   shortDateLabel: string;
+  /** Payment methods accepted for prize payouts, when restricted. */
+  payout?: string;
+  /** Extra tourney-day notes shown alongside the format. */
+  notes?: readonly string[];
   prizes: TournamentPrize[];
 };
 
@@ -66,10 +70,12 @@ type TournamentRecord = {
   id: string;
   number: number;
   title: string;
-  description: string;
+  description?: string;
   format: string;
   startsAt: string;
   endsAt: string;
+  payout?: string;
+  notes?: readonly string[];
   prizes: TournamentPrize[];
 };
 
