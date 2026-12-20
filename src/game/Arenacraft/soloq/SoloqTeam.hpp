@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 
@@ -25,6 +26,16 @@ bool CreateSoloqTeam(Player* player);
 // Resets the player's solo-queue team back to the starting rating and clears
 // its games/wins, keeping the member's MMR (MatchMakerRating/MaxMMR) intact.
 bool ResetSoloqTeam(Player* player);
+
+struct SoloqResetResult
+{
+  std::size_t teams   = 0;
+  std::size_t members = 0;
+};
+
+// Resets the persisted ladder before updating live teams and notifying clients.
+// Returns nullopt if the reset could not be saved or requested seats could not be read.
+std::optional<SoloqResetResult> ResetSoloqLadder(bool seedSeats);
 
 std::optional<SoloqTeamInfo> GetSoloqTeamInfo(Player* player);
 

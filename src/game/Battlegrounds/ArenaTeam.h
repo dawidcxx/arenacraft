@@ -192,6 +192,7 @@ public:
   bool LoadMembersFromDB(QueryResult arenaTeamMembersResult);
   void LoadStatsFromDB(uint32 ArenaTeamId);
   void SaveToDB(bool forceMemberSave = false);
+  static void WaitFor5v5Writes();
 
   void BroadcastPacket(WorldPacket* packet);
   void BroadcastEvent(ArenaTeamEvents event, ObjectGuid guid, uint8 strCount, std::string const& str1,

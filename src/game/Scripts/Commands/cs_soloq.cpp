@@ -7,6 +7,7 @@
  *   .soloq list     every queued player with role/class/spec/rating/MMR/wait
  *   .soloq pending  arenas waiting for a result
  *   .soloq clear    dequeue everyone (clears badges too)
+ *   .soloq reset yes [seats]  reset the SoloQ ladder and clear the queue
  *   .soloq debug    toggle bypass of the character readiness checks
  *   .soloq mode     show or switch the runtime matchmaker (flex | mch)
  */
@@ -22,6 +23,7 @@
 #include "SoloqQueue.hpp"
 #include "SoloqService.hpp"
 #include "SoloqTeam.hpp"
+#include "Tokenize.h"
 #include "World.h"
 
 #include <array>
@@ -54,6 +56,19 @@ std::string ClassName(Classes classId)
     return entry->name[sWorld->GetDefaultDbcLocale()];
   return "Unknown";
 }
+
+std::size_t ClearWaitingQueue()
+{
+  SoloqService&               service = SoloqService::instance();
+  std::vector<PlayerId> const waiting = service.waitingPlayers();
+  for (PlayerId const id : waiting)
+  {
+    if (Player* player = ObjectAccessor::FindConnectedPlayer(ObjectGuid{id}))
+      LeaveArenaQueue(player);
+    service.leave(id);
+  }
+  return waiting.size();
+}
 } // namespace
 
 class soloq_commandscript : public CommandScript
@@ -70,6 +85,7 @@ public:
         {"list", HandleListCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"pending", HandlePendingCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"clear", HandleClearCommand, SEC_ADMINISTRATOR, Console::Yes},
+        {"reset", HandleResetCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"debug", HandleDebugCommand, SEC_ADMINISTRATOR, Console::Yes},
         {"mode", HandleModeCommand, SEC_ADMINISTRATOR, Console::Yes},
     };
@@ -202,15 +218,39 @@ public:
 
   static bool HandleClearCommand(ChatHandler* handler)
   {
-    std::vector<PlayerId> const waiting = SoloqService::instance().waitingPlayers();
-    for (PlayerId const id : waiting)
+    handler->PSendSysMessage("SoloQ: cleared {} queued players.", ClearWaitingQueue());
+    return true;
+  }
+
+  static bool HandleResetCommand(ChatHandler* handler, Tail args)
+  {
+    auto const tokens = Acore::Tokenize(args, ' ', false);
+    if (tokens.empty() || tokens[0] != "yes" || tokens.size() > 2 || (tokens.size() == 2 && tokens[1] != "seats"))
     {
-      if (Player* player = ObjectAccessor::FindPlayer(ObjectGuid{id}))
-        LeaveArenaQueue(player);
-      SoloqService::instance().leave(id);
+      handler->SendSysMessage("Usage: .soloq reset yes [seats]");
+      handler->SetSentErrorMessage(true);
+      return false;
     }
 
-    handler->PSendSysMessage("SoloQ: cleared {} queued players.", waiting.size());
+    if (!SoloqService::instance().pendingArenas().empty())
+    {
+      handler->SendSysMessage("SoloQ: wait for all pending arenas to finish before resetting the ladder.");
+      handler->SetSentErrorMessage(true);
+      return false;
+    }
+
+    bool const                            seedSeats = tokens.size() == 2;
+    std::optional<SoloqResetResult> const reset     = ResetSoloqLadder(seedSeats);
+    if (!reset)
+    {
+      handler->SendSysMessage("SoloQ: ladder reset failed; see the database logs.");
+      handler->SetSentErrorMessage(true);
+      return false;
+    }
+
+    std::size_t const cleared = ClearWaitingQueue();
+    handler->PSendSysMessage("SoloQ: reset {} team(s) and {} member(s); cleared {} queued player(s). Seats: {}.",
+                             reset->teams, reset->members, cleared, seedSeats ? "on" : "off");
     return true;
   }
 

@@ -73,8 +73,11 @@ Season resets can pre-seed players by a tournament seat tier. The auth DB table
 `Gold` and `Diamond`; a missing row is the default `None`. The Discord bot owns
 the writes (`/myseat`, `/setseat`, `/getseatlist`, VIP-only set).
 
-`scripts/reset_soloq` reads the seats and raises the linked account's SoloQ
-characters' starting MMR (it does not change team/personal rating):
+By default, `.soloq reset yes` and `scripts/reset_soloq --yes` reset all teams
+and members to 1400 rating and 1500 MMR/peak MMR and clear team rank and records.
+Use `.soloq reset yes seats` or `scripts/reset_soloq --yes --seats` to seed
+starting MMR and peak MMR by seat. Team and personal rating still start at 1400
+(the offline script also accepts custom `--rating` and `--mmr` values).
 
 | Seat | Starting MMR |
 | --- | --- |
@@ -83,10 +86,10 @@ characters' starting MMR (it does not change team/personal rating):
 | Diamond | base + 250 (1750 by default) |
 
 Seats only apply to characters that already have a SoloQ team when the reset
-runs; a seated player who creates their team afterwards starts at the normal
-MMR and misses that season's provision. `scripts/bracket reset --bracket soloq`
-also resets MMR (to 1500) but ignores seats, so run it before `reset_soloq`,
-never after.
+runs. The in-game command updates the characters DB for all those teams, pushes
+fresh PvP stats and rosters to online members, and clears the waiting queue.
+It refuses to run while a SoloQ arena is pending. The offline script still
+requires restarting the worldserver to reload the changes.
 
 ## Role table (`roleFor`)
 
@@ -593,6 +596,7 @@ Admin commands:
   time. Use this to confirm the current mode's role requirement is met.
 - `.soloq pending` - arenas waiting for a result (instance id + both teams).
 - `.soloq clear` - dequeue everyone and clear their badges.
+- `.soloq reset yes [seats]` - reset the SoloQ ladder live (admin/console).
 - `.soloq debug on|off` - runtime bypass of the character readiness gate
   (`SoloqService::setSkipCharacterChecks`): while on, `Join SoloQ` skips the
   gear/enchant/gem/talent/glyph checks entirely. `off` (default) enforces them.

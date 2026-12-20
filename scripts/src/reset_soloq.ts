@@ -7,18 +7,19 @@
  * rating (MMR) plus its high-water mark reset to 1500, and all win/loss counters
  * (season and week) zeroed out.
  *
- * Tournament seats from the auth database's account_seat table raise the
- * starting MMR for the linked account's SoloQ characters: Gold gets base + 150
+ * With --seats, tournament seats from the auth database's account_seat table
+ * raise starting MMR for the linked account's SoloQ characters: Gold gets base + 150
  * (1650 by default) and Diamond base + 250 (1750 by default). A missing row is
  * the default None seat.
  *
  *   ./scripts/reset_soloq --dry-run
  *   ./scripts/reset_soloq --yes
+ *   ./scripts/reset_soloq --yes --seats
  *
  * Interactive confirmation is required unless --yes is passed.
  *
- * Connects to the characters database via AC_CHARACTER_DATABASE_INFO and to the
- * auth database via AC_LOGIN_DATABASE_INFO (same "host;port;user;password;db"
+ * Connects to the characters database via AC_CHARACTER_DATABASE_INFO and, with
+ * --seats, to the auth database via AC_LOGIN_DATABASE_INFO (same "host;port;user;password;db"
  * format the core uses); both default to the local acore_* databases. Bun loads
  * .env automatically when run from the repo root.
  *
@@ -27,7 +28,7 @@
  *
  * The worldserver keeps arena teams in memory, so restart it after running
  * this (e.g. `./scripts/restart_world`) or online players will save their old
- * ratings back over the reset.
+ * ratings back over the reset. Use `.soloq reset yes [seats]` for a live reset.
  */
 import { Command } from "commander";
 import { connect, parseDbInfo, type DbInfo } from "./lib/db.ts";
@@ -62,6 +63,7 @@ interface Options {
   auth: string | undefined;
   rating: string;
   mmr: string;
+  seats: boolean;
   dryRun: boolean;
   yes: boolean;
 }
@@ -74,6 +76,7 @@ program
   .option("--auth <info>", "auth connection for tournament seats 'host;port;user;password;db' [AC_LOGIN_DATABASE_INFO]")
   .option("--rating <value>", "team and personal rating to set", String(DEFAULT_RATING))
   .option("--mmr <value>", "matchmaker rating to set", String(DEFAULT_MMR))
+  .option("--seats", "seed Gold and Diamond accounts from the auth database")
   .option("--dry-run", "show what would be reset without changing anything")
   .option("--yes", "skip the interactive confirmation")
   .parse(process.argv);
@@ -96,70 +99,69 @@ const seatMmr = {
   Gold: mmr + SEAT_MMR_OFFSET.Gold,
   Diamond: mmr + SEAT_MMR_OFFSET.Diamond,
 };
-if (seatMmr.Diamond > MAX_RATING) {
+if (opts.seats && seatMmr.Diamond > MAX_RATING) {
   console.error(`--mmr '${opts.mmr}' leaves no room for the Diamond seat (${seatMmr.Diamond} > ${MAX_RATING})`);
   process.exit(1);
 }
 
 const info = parseDbInfo(opts.characters ?? process.env.AC_CHARACTER_DATABASE_INFO, DEFAULT_CHARACTERS);
-const authInfo = parseDbInfo(opts.auth ?? process.env.AC_LOGIN_DATABASE_INFO, DEFAULT_AUTH);
-const sql = connect(info);
-const authSql = connect(authInfo);
-
-let seatRows: { accountId: number; tier: string }[];
-try {
-  seatRows = (await authSql`SELECT account_id AS accountId, tier FROM account_seat`) as {
-    accountId: number;
-    tier: string;
-  }[];
-} catch (error) {
-  if ((error as { code?: string }).code === "ER_NO_SUCH_TABLE") {
-    console.error("account_seat is missing from the auth database; run `ac db-update` first");
-  } else {
-    console.error(`failed to read tournament seats: ${String(error)}`);
-  }
-  await authSql.end();
-  await sql.end();
-  process.exit(1);
-}
-
 const seatAccounts: Record<SeatTier, number[]> = { Gold: [], Diamond: [] };
-for (const row of seatRows) {
-  const tier = String(row.tier);
-  if (tier === "Gold" || tier === "Diamond") seatAccounts[tier].push(Number(row.accountId));
+if (opts.seats) {
+  const authInfo = parseDbInfo(opts.auth ?? process.env.AC_LOGIN_DATABASE_INFO, DEFAULT_AUTH);
+  const authSql = connect(authInfo);
+  try {
+    const query = authSql`SELECT account_id AS accountId, tier FROM account_seat`;
+    const seatRows = (await query.finally(() => authSql.end())) as { accountId: number; tier: string }[];
+    for (const row of seatRows) {
+      const tier = String(row.tier);
+      if (tier === "Gold" || tier === "Diamond") seatAccounts[tier].push(Number(row.accountId));
+    }
+
+    console.log(`[auth] target ${describeTarget(authInfo)}`);
+    console.log(
+      `[auth] ${seatRows.length} stored seat(s): Gold ${seatAccounts.Gold.length}, Diamond ${seatAccounts.Diamond.length}`,
+    );
+    console.log(`[auth] seat starting MMR: Gold ${seatMmr.Gold}, Diamond ${seatMmr.Diamond}`);
+  } catch (error) {
+    if ((error as { errno?: number }).errno === 1146) {
+      console.error("account_seat is missing from the auth database; run `ac db-update` first");
+    } else {
+      console.error(`failed to read tournament seats: ${String(error)}`);
+    }
+    process.exit(1);
+  }
 }
 
+const sql = connect(info);
 const teamRows = await sql`SELECT COUNT(*) AS n FROM arena_team WHERE type = ${SOLOQ_ARENA_TYPE}`;
 const memberRows = await sql`
   SELECT COUNT(*) AS n
   FROM arena_team_member atm
   JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId
   WHERE at.type = ${SOLOQ_ARENA_TYPE}`;
-const coveredRows = await sql`
-  SELECT c.account AS accountId
-  FROM arena_team_member atm
-  JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId
-  JOIN characters c ON c.guid = atm.guid
-  WHERE at.type = ${SOLOQ_ARENA_TYPE}
-  GROUP BY c.account`;
 const teamCount = Number((teamRows[0] as { n: number }).n);
 const memberCount = Number((memberRows[0] as { n: number }).n);
-const coveredAccounts = new Set(coveredRows.map((row: { accountId: number }) => Number(row.accountId)));
 
 console.log(`[characters] target ${describeTarget(info)}`);
-console.log(`[auth] target ${describeTarget(authInfo)}`);
 console.log(
   `[characters] ${teamCount} SoloQ team(s), ${memberCount} member(s) -> rating ${rating}, MMR ${mmr}, stats zeroed`,
 );
-console.log(
-  `[auth] ${seatRows.length} stored seat(s): Gold ${seatAccounts.Gold.length}, Diamond ${seatAccounts.Diamond.length}`,
-);
-console.log(`[auth] seat starting MMR: Gold ${seatMmr.Gold}, Diamond ${seatMmr.Diamond}`);
 
-for (const tier of SEAT_TIERS) {
-  const missing = seatAccounts[tier].filter((accountId) => !coveredAccounts.has(accountId));
-  if (missing.length > 0) {
-    console.log(`[auth] ${missing.length} ${tier} seat(s) have no SoloQ team yet and will miss this reset`);
+if (opts.seats) {
+  const coveredRows = await sql`
+    SELECT c.account AS accountId
+    FROM arena_team_member atm
+    JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId
+    JOIN characters c ON c.guid = atm.guid
+    WHERE at.type = ${SOLOQ_ARENA_TYPE}
+    GROUP BY c.account`;
+  const coveredAccounts = new Set(coveredRows.map((row: { accountId: number }) => Number(row.accountId)));
+
+  for (const tier of SEAT_TIERS) {
+    const missing = seatAccounts[tier].filter((accountId) => !coveredAccounts.has(accountId));
+    if (missing.length > 0) {
+      console.log(`[auth] ${missing.length} ${tier} seat(s) have no SoloQ team yet and will miss this reset`);
+    }
   }
 }
 
@@ -173,7 +175,6 @@ const mode = await confirmDestructive({
 
 if (mode === "dry-run") {
   console.log("[characters] dry run, nothing changed");
-  await authSql.end();
   await sql.end();
   process.exit(0);
 }
@@ -214,9 +215,11 @@ await sql.begin(async (tx) => {
     await tx.unsafe(
       `UPDATE character_arena_stats cas
        JOIN characters c ON c.guid = cas.guid
+       JOIN arena_team_member atm ON atm.guid = cas.guid
+       JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId
        SET cas.matchMakerRating = ?, cas.maxMMR = ?
-       WHERE cas.slot = ? AND c.account IN (${placeholders})`,
-      [seatMmr[tier], seatMmr[tier], SOLOQ_ARENA_SLOT, ...accountIds],
+       WHERE cas.slot = ? AND at.type = ? AND c.account IN (${placeholders})`,
+      [seatMmr[tier], seatMmr[tier], SOLOQ_ARENA_SLOT, SOLOQ_ARENA_TYPE, ...accountIds],
     );
   }
 });
@@ -224,10 +227,9 @@ await sql.begin(async (tx) => {
 console.log(
   `[characters] reset ${teamCount} SoloQ team(s) and ${memberCount} member(s) to rating ${rating}, MMR ${mmr}, stats zeroed`,
 );
-console.log(
-  `[characters] applied seats: Gold ${seatAccounts.Gold.length} account(s) at ${seatMmr.Gold}, Diamond ${seatAccounts.Diamond.length} account(s) at ${seatMmr.Diamond}`,
-);
+if (opts.seats) {
+  console.log(`[characters] used seat MMR: Gold ${seatMmr.Gold}, Diamond ${seatMmr.Diamond}`);
+}
 console.log("[characters] restart the worldserver so it drops the in-memory ratings");
 
-await authSql.end();
 await sql.end();

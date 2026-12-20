@@ -375,11 +375,11 @@ bool MySQLConnection::_Query(std::string_view sql, MySQLResult** pResult, MySQLF
   return true;
 }
 
-void MySQLConnection::BeginTransaction() { Execute("START TRANSACTION"); }
+bool MySQLConnection::BeginTransaction() { return Execute("START TRANSACTION"); }
 
 void MySQLConnection::RollbackTransaction() { Execute("ROLLBACK"); }
 
-void MySQLConnection::CommitTransaction() { Execute("COMMIT"); }
+bool MySQLConnection::CommitTransaction() { return Execute("COMMIT"); }
 
 int MySQLConnection::ExecuteTransaction(std::shared_ptr<TransactionBase> transaction)
 {
@@ -387,7 +387,8 @@ int MySQLConnection::ExecuteTransaction(std::shared_ptr<TransactionBase> transac
   if (queries.empty())
     return -1;
 
-  BeginTransaction();
+  if (!BeginTransaction())
+    return GetLastError();
 
   for (auto const& data : queries)
   {
@@ -451,8 +452,12 @@ int MySQLConnection::ExecuteTransaction(std::shared_ptr<TransactionBase> transac
   // This is done in calling functions DatabaseWorkerPool<T>::DirectCommitTransaction and TransactionTask::Execute,
   // and not while iterating over every element.
 
-  CommitTransaction();
-  return 0;
+  if (CommitTransaction())
+    return 0;
+
+  int errorCode = GetLastError();
+  RollbackTransaction();
+  return errorCode;
 }
 
 std::size_t MySQLConnection::EscapeString(char* to, const char* from, std::size_t length)

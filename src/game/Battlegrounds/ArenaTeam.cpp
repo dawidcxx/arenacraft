@@ -19,6 +19,7 @@
 #include "ArenaTeamMgr.h"
 #include "BattlegroundMgr.h"
 #include "CharacterCache.h"
+#include "DatabaseEnv.h"
 #include "Group.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
@@ -27,6 +28,47 @@
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+
+#include <chrono>
+#include <vector>
+
+namespace
+{
+std::vector<TransactionFuture> pending5v5Writes;
+
+void CommitArenaTeamWrite(uint32 type, CharacterDatabaseTransaction transaction)
+{
+  if (type != ARENA_TYPE_5v5)
+  {
+    CharacterDatabase.CommitTransaction(std::move(transaction));
+    return;
+  }
+
+  std::erase_if(pending5v5Writes, [](TransactionFuture const& write)
+                { return write.wait_for(std::chrono::seconds(0)) == std::future_status::ready; });
+  pending5v5Writes.push_back(CharacterDatabase.AsyncCommitTransaction(std::move(transaction)).m_future);
+}
+
+void ExecuteArenaTeamWrite(uint32 type, CharacterDatabasePreparedStatement* statement)
+{
+  if (type != ARENA_TYPE_5v5)
+  {
+    CharacterDatabase.Execute(statement);
+    return;
+  }
+
+  CharacterDatabaseTransaction transaction = CharacterDatabase.BeginTransaction();
+  transaction->Append(statement);
+  CommitArenaTeamWrite(type, std::move(transaction));
+}
+} // namespace
+
+void ArenaTeam::WaitFor5v5Writes()
+{
+  for (TransactionFuture const& write : pending5v5Writes)
+    write.wait();
+  pending5v5Writes.clear();
+}
 
 ArenaTeam::ArenaTeam()
     : TeamId(0), Type(0), TeamName(), BackgroundColor(0), EmblemStyle(0), EmblemColor(0), BorderStyle(0), BorderColor(0)
@@ -78,7 +120,7 @@ bool ArenaTeam::Create(ObjectGuid captainGuid, uint8 type, std::string const& te
   stmt->SetData(7, EmblemColor);
   stmt->SetData(8, BorderStyle);
   stmt->SetData(9, BorderColor);
-  CharacterDatabase.Execute(stmt);
+  ExecuteArenaTeamWrite(Type, stmt);
 
   // Add captain as member
   AddMember(CaptainGuid);
@@ -178,7 +220,7 @@ bool ArenaTeam::AddMember(ObjectGuid playerGuid)
   stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_ARENA_TEAM_MEMBER);
   stmt->SetData(0, TeamId);
   stmt->SetData(1, playerGuid.GetCounter());
-  CharacterDatabase.Execute(stmt);
+  ExecuteArenaTeamWrite(Type, stmt);
 
   // Inform player if online
   if (player)
@@ -394,7 +436,7 @@ void ArenaTeam::DelMember(ObjectGuid guid, bool cleanDb)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_ARENA_TEAM_MEMBER);
     stmt->SetData(0, GetId());
     stmt->SetData(1, guid.GetCounter());
-    CharacterDatabase.Execute(stmt);
+    ExecuteArenaTeamWrite(Type, stmt);
   }
 }
 
@@ -421,7 +463,7 @@ void ArenaTeam::Disband(WorldSession* session)
   stmt->SetData(0, TeamId);
   trans->Append(stmt);
 
-  CharacterDatabase.CommitTransaction(trans);
+  CommitArenaTeamWrite(Type, std::move(trans));
 
   // Remove arena team from ObjectMgr
   sArenaTeamMgr->RemoveArenaTeam(TeamId);
@@ -444,7 +486,7 @@ void ArenaTeam::Disband()
   stmt->SetData(0, TeamId);
   trans->Append(stmt);
 
-  CharacterDatabase.CommitTransaction(trans);
+  CommitArenaTeamWrite(Type, std::move(trans));
 
   // Remove arena team from ObjectMgr
   sArenaTeamMgr->RemoveArenaTeam(TeamId);
@@ -993,7 +1035,7 @@ void ArenaTeam::SaveToDB(bool forceMemberSave)
     trans->Append(stmt);
   }
 
-  CharacterDatabase.CommitTransaction(trans);
+  CommitArenaTeamWrite(Type, std::move(trans));
 }
 
 bool ArenaTeam::FinishWeek()

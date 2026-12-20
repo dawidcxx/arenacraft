@@ -2,14 +2,36 @@
 
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
+#include "CharacterCache.h"
+#include "DatabaseEnv.h"
+#include "Log.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "Types.hpp"
 
+#include <algorithm>
 #include <string>
+#include <vector>
+
+#include <fmt/ranges.h>
 
 namespace arenacraft::soloq
 {
+namespace
+{
+constexpr uint16 GoldSeatMmr    = tuning::InitialMmr + 150;
+constexpr uint16 DiamondSeatMmr = tuning::InitialMmr + 250;
+
+void RefreshSoloqMemberFields(Player& player, uint8 slot, ArenaTeamMember const& member)
+{
+  player.SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_WEEK, member.WeekGames);
+  player.SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_SEASON, member.SeasonGames);
+  player.SetArenaTeamInfoField(slot, ARENA_TEAM_WINS_SEASON, member.SeasonWins);
+  player.SetArenaTeamInfoField(slot, ARENA_TEAM_PERSONAL_RATING, member.PersonalRating);
+}
+} // namespace
+
 ArenaTeam* FindSoloqTeam(Player* player)
 {
   if (!player)
@@ -43,11 +65,7 @@ bool CreateSoloqTeam(Player* player)
     member->MatchMakerRating = static_cast<uint16>(tuning::InitialMmr);
 
     // Populate the client's PvP-pane fields too; AddMember only sets id/type.
-    uint8 const slot = team->GetSlot();
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_WEEK, member->WeekGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_SEASON, member->SeasonGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_WINS_SEASON, member->SeasonWins);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_PERSONAL_RATING, member->PersonalRating);
+    RefreshSoloqMemberFields(*player, team->GetSlot(), *member);
   }
 
   team->SaveToDB(true);
@@ -84,17 +102,123 @@ bool ResetSoloqTeam(Player* player)
     member->SeasonGames    = 0;
     member->SeasonWins     = 0;
 
-    uint8 const slot = team->GetSlot();
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_WEEK, member->WeekGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_SEASON, member->SeasonGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_WINS_SEASON, member->SeasonWins);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_PERSONAL_RATING, member->PersonalRating);
+    RefreshSoloqMemberFields(*player, team->GetSlot(), *member);
   }
 
   team->SetArenaTeamStats(stats);
   team->SaveToDB(true);
   team->NotifyStatsChanged();
   return true;
+}
+
+std::optional<SoloqResetResult> ResetSoloqLadder(bool seedSeats)
+{
+  std::vector<uint32> goldAccounts;
+  std::vector<uint32> diamondAccounts;
+  if (seedSeats)
+  {
+    if (!LoginDatabase.Query("SELECT table_name FROM information_schema.tables "
+                             "WHERE table_schema = DATABASE() AND table_name = 'account_seat'"))
+    {
+      LOG_ERROR("server", "SoloQ: cannot use tournament seats; check the auth DB account_seat table.");
+      return std::nullopt;
+    }
+
+    // Include a sentinel so an empty seat table can be distinguished from a failed query.
+    QueryResult seats = LoginDatabase.Query(
+        "SELECT account_id, tier FROM account_seat UNION ALL SELECT NULL, NULL ORDER BY account_id");
+    if (!seats)
+      return std::nullopt;
+
+    do
+    {
+      Field* fields = seats->Fetch();
+      if (fields[0].IsNull())
+        continue;
+
+      uint32 const           account = fields[0].Get<uint32>();
+      std::string_view const tier    = fields[1].Get<std::string_view>();
+      if (tier == "Gold")
+        goldAccounts.push_back(account);
+      else if (tier == "Diamond")
+        diamondAccounts.push_back(account);
+    } while (seats->NextRow());
+  }
+
+  CharacterDatabaseTransaction transaction = CharacterDatabase.BeginTransaction();
+  transaction->Append("UPDATE arena_team SET rating = {}, weekGames = 0, weekWins = 0, seasonGames = 0, "
+                      "seasonWins = 0, `rank` = 0 WHERE type = {}",
+                      tuning::InitialRating, +ARENA_TYPE_5v5);
+  transaction->Append("UPDATE arena_team_member atm JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId "
+                      "SET atm.personalRating = {}, atm.weekGames = 0, atm.weekWins = 0, atm.seasonGames = 0, "
+                      "atm.seasonWins = 0 WHERE at.type = {}",
+                      tuning::InitialRating, +ARENA_TYPE_5v5);
+  transaction->Append("REPLACE INTO character_arena_stats (guid, slot, matchMakerRating, maxMMR) "
+                      "SELECT DISTINCT atm.guid, {}, {}, {} FROM arena_team_member atm "
+                      "JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId WHERE at.type = {}",
+                      +ARENA_SLOT_5v5, tuning::InitialMmr, tuning::InitialMmr, +ARENA_TYPE_5v5);
+
+  auto appendSeatUpdate = [&](std::vector<uint32> const& accounts, uint16 mmr)
+  {
+    if (accounts.empty())
+      return;
+
+    transaction->Append("UPDATE character_arena_stats cas JOIN characters c ON c.guid = cas.guid "
+                        "JOIN arena_team_member atm ON atm.guid = cas.guid "
+                        "JOIN arena_team at ON at.arenaTeamId = atm.arenaTeamId "
+                        "SET cas.matchMakerRating = {}, cas.maxMMR = {} "
+                        "WHERE cas.slot = {} AND at.type = {} AND c.account IN ({})",
+                        mmr, mmr, +ARENA_SLOT_5v5, +ARENA_TYPE_5v5, fmt::join(accounts, ", "));
+  };
+  appendSeatUpdate(goldAccounts, GoldSeatMmr);
+  appendSeatUpdate(diamondAccounts, DiamondSeatMmr);
+
+  // This command runs on the world thread between gameplay updates. Drain earlier
+  // 5v5 writes even when the characters DB uses more than one worker.
+  ArenaTeam::WaitFor5v5Writes();
+  if (!CharacterDatabase.AsyncCommitTransaction(std::move(transaction)).m_future.get())
+    return std::nullopt;
+
+  SoloqResetResult result;
+  for (auto itr = sArenaTeamMgr->GetArenaTeamMapBegin(); itr != sArenaTeamMgr->GetArenaTeamMapEnd(); ++itr)
+  {
+    ArenaTeam* team = itr->second;
+    if (team->GetType() != ARENA_TYPE_5v5)
+      continue;
+
+    ++result.teams;
+    ArenaTeamStats stats{};
+    stats.Rating = tuning::InitialRating;
+    team->SetArenaTeamStats(stats);
+    for (ArenaTeamMember& member : team->GetMembers())
+    {
+      ++result.members;
+      uint32 const account = sCharacterCache->GetCharacterAccountIdByGuid(member.Guid);
+      uint16       mmr     = tuning::InitialMmr;
+      if (std::ranges::binary_search(goldAccounts, account))
+        mmr = GoldSeatMmr;
+      else if (std::ranges::binary_search(diamondAccounts, account))
+        mmr = DiamondSeatMmr;
+
+      member.PersonalRating   = tuning::InitialRating;
+      member.MatchMakerRating = mmr;
+      member.MaxMMR           = mmr;
+      member.WeekGames        = 0;
+      member.WeekWins         = 0;
+      member.SeasonGames      = 0;
+      member.SeasonWins       = 0;
+    }
+
+    for (ArenaTeamMember const& member : team->GetMembers())
+      if (Player* player = ObjectAccessor::FindConnectedPlayer(member.Guid))
+      {
+        RefreshSoloqMemberFields(*player, team->GetSlot(), member);
+        team->Query(player->GetSession());
+        team->SendStats(player->GetSession());
+        team->Roster(player->GetSession());
+      }
+  }
+  return result;
 }
 
 std::optional<SoloqTeamInfo> GetSoloqTeamInfo(Player* player)
@@ -150,11 +274,7 @@ bool ApplySoloqResult(Player* player, uint32_t rating, uint32_t mmr, bool won)
 
     // The client's PvP pane reads these player fields, so without them the
     // personal rating and record stay stale until the next login.
-    uint8 const slot = team->GetSlot();
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_WEEK, member->WeekGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_GAMES_SEASON, member->SeasonGames);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_WINS_SEASON, member->SeasonWins);
-    player->SetArenaTeamInfoField(slot, ARENA_TEAM_PERSONAL_RATING, member->PersonalRating);
+    RefreshSoloqMemberFields(*player, team->GetSlot(), *member);
     player->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_HIGHEST_PERSONAL_RATING, member->PersonalRating,
                                       team->GetType());
   }
