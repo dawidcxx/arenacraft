@@ -75,6 +75,7 @@ pub const AcGraph = struct {
         try self.buildSrc(build_request);
         try self.buildTestBinary(build_request);
         try self.buildAc(build_request);
+        try self.buildReleaseAc(build_request);
         try self.buildUnitTests(build_request);
     }
 
@@ -237,6 +238,17 @@ pub const AcGraph = struct {
 
         const run_step = bl.step("run-ac", "Build and run the ac master executable");
         run_step.dependOn(&run.step);
+    }
+
+    fn buildReleaseAc(self: *Self, b: BuildRequest) !void {
+        const bl = b[0];
+        _ = self;
+        // A separate invocation ensures every dependency is ReleaseFast, even
+        // when this build was configured with a different optimization mode.
+        const run = bl.addSystemCommand(&.{ bl.graph.zig_exe, "build", "run-ac", "-Doptimize=ReleaseFast", "--" });
+        run.addPassthruArgs();
+        const step = bl.step("run-release-ac", "Build and run ac in ReleaseFast mode");
+        step.dependOn(&run.step);
     }
 };
 

@@ -43,6 +43,10 @@ patch the code path instead when the rule is ours.
   dependencies; builds outside git then have to use the `-Dgit-*` options
   above, because env-provided revisions cannot be tracked by the cache.
 - `zig build run-ac [-- <args>]` — build + run `ac`, forwarding args.
+- `zig build run-release-ac [-- <args>]` — build + run `ac` in ReleaseFast,
+  regardless of `-Doptimize`. This invokes a separate build with default build
+  options and installs `zig-out/bin/ac`. Use it for mmap generation and asset
+  extraction: debug builds make these take much longer.
 - `zig build test-build` — dep/link smoke test.
 - CI: `.github/workflows/image.yml` builds the image on pull requests (cache
   warm-up, no push) and publishes `ghcr.io/dawidcxx/arenacraft:local` on pushes
