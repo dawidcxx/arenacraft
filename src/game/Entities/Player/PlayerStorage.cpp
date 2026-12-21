@@ -48,6 +48,7 @@
 #include "OutdoorPvP.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PriestTalents.hpp"
 #include "QueryHolder.h"
 #include "QuestDef.h"
 #include "ReputationMgr.h"
@@ -6667,9 +6668,21 @@ void Player::_LoadSpells(PreparedQueryResult result)
   if (result)
   {
     do
-      // xinef: checked
-      addSpell((*result)[0].Get<uint32>(), (*result)[1].Get<uint8>(), true);
-    while (result->NextRow());
+    {
+      uint32 spellId = (*result)[0].Get<uint32>();
+      // Holy Affinity now grants Spirit of Redemption in the active spec.
+      // Drop permanent copies left by the earlier test grant before loading talents.
+      if (spellId == arenacraft::priest::SpiritOfRedemptionSpellId)
+      {
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_SPELL_BY_SPELL);
+        stmt->SetData(0, GetGUID().GetCounter());
+        stmt->SetData(1, spellId);
+        CharacterDatabase.Execute(stmt);
+        continue;
+      }
+
+      addSpell(spellId, (*result)[1].Get<uint8>(), true);
+    } while (result->NextRow());
   }
 }
 

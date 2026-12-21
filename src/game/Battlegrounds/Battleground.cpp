@@ -1881,8 +1881,7 @@ uint32 Battleground::GetAlivePlayersCountByTeam(TeamId teamId) const
 {
   uint32 count = 0;
   for (BattlegroundPlayerMap::const_iterator itr = m_Players.begin(); itr != m_Players.end(); ++itr)
-    if (itr->second->IsAlive() && !itr->second->HasByteFlag(UNIT_FIELD_BYTES_2, 3, FORM_SPIRITOFREDEMPTION) &&
-        itr->second->GetBgTeamId() == teamId)
+    if (itr->second->IsAlive() && !itr->second->HasSpiritOfRedemptionAura() && itr->second->GetBgTeamId() == teamId)
       ++count;
 
   return count;

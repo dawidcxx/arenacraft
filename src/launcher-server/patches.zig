@@ -1,7 +1,7 @@
 //! Patch archives built once when `ac launcher-server` starts.
 //!
-//! * `patch-D.mpq` contains the whitelisted DBCs from `<DataDir>/dbc`, stored
-//!   under `DBFilesClient\...` where the client looks for them.
+//! * `patch-D.mpq` contains the whitelisted DBCs from `<DataDir>/dbc` with
+//!   this build's overlays applied, stored under `DBFilesClient\...`.
 //! * `patch-R.mpq` contains every regular file below `<ResourcesDir>`, mirroring
 //!   the directory tree at the archive root.
 //!
@@ -13,6 +13,7 @@
 
 const std = @import("std");
 
+const dbc_overlay = @import("dbc_overlay");
 const mpq = @import("mpq.zig");
 
 /// First manifest line, identifying the on-disk archive layout. The launcher
@@ -23,6 +24,7 @@ pub const manifest_format = "# arenacraft-patch v2\n";
 
 /// DBCs offered to clients
 pub const dbc_files = [_][]const u8{
+    "CreatureDisplayInfo.dbc",
     "GlyphProperties.dbc",
     "Item.dbc",
     "SkillLineAbility.dbc",
@@ -117,10 +119,14 @@ fn buildD(io: std.Io, allocator: std.mem.Allocator, data_dir: []const u8) !Archi
     defer files.deinit(scratch);
 
     for (dbc_files) |name| {
-        const bytes = dbc.readFileAlloc(io, name, scratch, .unlimited) catch |err| {
+        const original = dbc.readFileAlloc(io, name, allocator, .unlimited) catch |err| {
             std.log.err("patch-D: cannot read '{s}/dbc/{s}': {s}", .{ data_dir, name, @errorName(err) });
             return err;
         };
+        defer allocator.free(original);
+        const patched = try dbc_overlay.applyToBytes(allocator, name, original);
+        defer if (patched) |bytes| allocator.free(bytes);
+        const bytes = try scratch.dupe(u8, patched orelse original);
         const path = try std.fmt.allocPrint(scratch, "DBFilesClient\\{s}", .{name});
         try files.append(scratch, .{ .path = path, .data = bytes });
     }

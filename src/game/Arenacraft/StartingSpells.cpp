@@ -2124,7 +2124,7 @@ std::unordered_map<uint8, std::vector<uint32>> const ClassSpells = {
 // Also grant these abilities when loading existing level-80 characters.
 std::unordered_map<uint8, std::vector<uint32>> const CustomClassSpells = {
     {CLASS_DRUID, {91002, 91013}}, // Stampeding Roar (bear/cat variants, MoP 106898 backport)
-    {CLASS_PRIEST, {91003}},       // Leap of Faith (MoP 73325); Archangel comes from Archangel's Prayer
+    {CLASS_PRIEST, {91003}},       // Leap of Faith
 };
 
 } // namespace

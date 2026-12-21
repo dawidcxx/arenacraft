@@ -18,6 +18,7 @@
 #include "DBCStores.h"
 #include "DBCStructure.h"
 #include "GameGraveyard.h"
+#include "PriestTalents.hpp"
 #include "RogueTalents.hpp"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -40,6 +41,9 @@ inline void ApplySpellFix(std::initializer_list<uint32> spellIds, void (*fix)(Sp
 void SpellMgr::LoadSpellInfoCorrections()
 {
   uint32 oldMSTime = getMSTime();
+
+  ApplySpellFix({arenacraft::priest::SpiritOfRedemptionSpellId},
+                [](SpellInfo* spellInfo) { spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED; });
 
   ApplySpellFix(
       {

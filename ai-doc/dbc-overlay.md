@@ -23,7 +23,7 @@ named by a non-empty overlay are touched; other files in the target directory
 are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SoundEntries.zon`,
 `SpellVisual.zon`, `SpellVisualKit.zon`, `SpellVisualEffectName.zon`,
 `SpellVisualKitModelAttach.zon`, `SkillLineAbility.zon`, `Talent.zon`,
-`Item.zon` and `GlyphProperties.zon` exist
+`Item.zon`, `GlyphProperties.zon` and `CreatureDisplayInfo.zon` exist
 (the visual ones add Smoke Bomb's friendly/hostile cloud, its launch sound and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
 Archangel's back-attached wings, and Fleshripper's generated splash;
@@ -37,7 +37,9 @@ Holy talents with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian
 Spirit with Holy Ward, and repoints the Combat rogue talents (Killing Spree ->
 Fleshripper, Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke
 Bomb); `Item.zon` and `GlyphProperties.zon` carry the PTR custom glyph item
-"Glyph of Powershot", see [custom-items](custom-items.md)); all eleven DBCs
+"Glyph of Powershot", see [custom-items](custom-items.md);
+`CreatureDisplayInfo.zon` adds the smaller display for Holy Affinity's active
+Spirit of Redemption). All these DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
@@ -161,8 +163,8 @@ cooldown; SpellVisual 17005 plays Cold Blood's on-use sound.
 `data/sql/updates/db_characters/2026_12_04_03.sql` removes the old Nerves of
 Steel talent rows (31130/31131) so the points are refunded.
 
-The PTR priest rework adds Holy Affinity (`91100`, a learn-spell wrapper that
-grants two passive buffs: `91131` and `91132`), Archangel's Prayer (`91110`),
+The PTR priest rework adds Holy Affinity (`91100`, which teaches active Spirit
+of Redemption `91145` and passive buffs `91131` and `91132`), Archangel's Prayer (`91110`),
 adds a third dummy effect
 to Empowered Healing (`33158-33162`) carrying the 10/20/30/40/50% mana refund,
 and mirrors effect 2 to effect 1 so Greater Heal, Flash Heal and Binding Heal
@@ -437,15 +439,16 @@ included). Duration (15 sec) and cooldown (3 min) are unchanged.
 `target == caster`, so only the paladin gets that bonus instead of the whole
 party.
 
-Holy Affinity is a talent spell that learns two passive buffs because the
-effects do not fit in one spell: `91131` grants +7% Holy crit plus two
+Holy Affinity teaches active Spirit of Redemption (`91145`) in the Holy
+spellbook tab and grants two passive buffs. Inner Light (`91131`) grants +5%
+Holy crit. Dwindling Shadow (`91132`) applies two
 `SPELL_AURA_ADD_FLAT_MODIFIER` effects for the priest's own Fear and Psychic
 Scream spells (`SPELLMOD_DURATION` -2000 ms, `SPELLMOD_COOLDOWN` +3000 ms,
 class mask `0x10400` = Fear `0x400` | Psychic Scream `0x10000`). Using real
 spellmods instead of dummy markers means the client applies them to the Fear
 and Psychic Scream tooltips too (same mechanism as Glyph of Psychic Scream),
-and the core applies them through the normal spellmod path. `91132` is a
-`SPELLMOD_DURATION` buff that makes Shadow
+and the core applies them through the normal spellmod path. Dwindling Shadow
+also has a percentage `SPELLMOD_DURATION` effect that makes Shadow
 Word: Pain and Devouring Plague last 50% less time. Shortening a DoT aura halves
 its tick count, so its total damage falls with it; the per-tick amount is not
 increased to compensate. Archangel's Prayer uses the Archangel icon (4404) and

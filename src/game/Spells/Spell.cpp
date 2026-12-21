@@ -6089,6 +6089,22 @@ SpellCastResult Spell::CheckCast(bool strict)
       !arenacraft::ancestralWinds::findTotem(m_caster->ToPlayer()))
     return SPELL_FAILED_TOTEMS;
 
+  if (!IsTriggered() && !m_spellInfo->IsPassive() && m_caster->HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
+  {
+    if (m_CastItem || !(m_spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
+      return SPELL_FAILED_NOT_SHAPESHIFT;
+
+    Unit* target = m_targets.GetUnitTarget();
+    if (target && (!m_caster->IsFriendlyTo(target) || (target == m_caster && !m_spellInfo->IsAffectingArea())))
+      return SPELL_FAILED_BAD_TARGETS;
+
+    // Penance and Dispel Magic have hostile uses too. Only their friendly casts are allowed.
+    bool const friendlyDualUse =
+        target && (m_spellInfo->GetFirstRankSpell()->Id == 47540 || m_spellInfo->GetFirstRankSpell()->Id == 527);
+    if (!m_spellInfo->IsPositive() && !friendlyDualUse)
+      return SPELL_FAILED_NOT_SHAPESHIFT;
+  }
+
   SpellCastResult res = SPELL_CAST_OK;
 
   sScriptMgr->OnSpellCheckCast(this, strict, res);

@@ -10,12 +10,16 @@ class Unit;
 // matching Spell.dbc rows live in `src/dbc-overlay/zon/Spell.zon`.
 namespace arenacraft::priest
 {
+// Active Spirit of Redemption, granted by Holy Affinity.
+inline constexpr uint32_t SpiritOfRedemptionSpellId     = 91145;
+inline constexpr uint32_t SpiritOfRedemptionFormBoostId = 27792;
+
 // Replaces Spirit of Redemption (row 1561). The talent spell is a learn-spell
-// wrapper that grants two passive buffs because the effects do not fit in one
-// spell: 91131 (Holy crit + Fear penalties) and 91132 (Shadow DoT duration).
+// wrapper for the active form and two passive buffs:
+// Inner Light (Holy crit) and Dwindling Shadow (Fear and Shadow DoT penalties).
 inline constexpr uint32_t HolyAffinityTalentSpellId = 91100;
-inline constexpr uint32_t HolyAffinitySpellId       = 91131;
-inline constexpr uint32_t ShadowWeaknessSpellId     = 91132;
+inline constexpr uint32_t InnerLightSpellId         = 91131;
+inline constexpr uint32_t DwindlingShadowSpellId    = 91132;
 // Replaces Lightwell (row 1637). The spell itself is the existing custom
 // Leap of Faith.
 inline constexpr uint32_t LeapOfFaithSpellId = 91003;

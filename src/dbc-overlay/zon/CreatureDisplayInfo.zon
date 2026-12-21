@@ -1,0 +1,12 @@
+.{
+    // Holy Affinity's active Spirit of Redemption: stock display 16031 at 75% scale.
+    .{
+        32800, // 0 ID
+        2240, // 1 ModelID
+        0, 0, // 2-3 SoundID, ExtendedDisplayInfoID
+        0.75, // 4 CreatureModelScale
+        150, // 5 CreatureModelAlpha
+        "", "", "", "", // 6-9 TextureVariation and PortraitTextureName
+        0, 0, 0, 0, 0, 0, // 10-15 SizeClass, Blood, NPC sound, particle/geoset and object effect settings
+    },
+}

@@ -158,9 +158,9 @@ new ID, query the staged file directly. Spell diffs compare localized strings
 by their text, not their offsets; other tables need an explicit `:str` for
 string columns.
 
-Worldservers apply overlays before loading DBCs. The deployed launcher applies
-the overlays to a private DBC copy and packs `patch-D` from the files listed
-in `src/launcher-server/patches.zig`. For display-only tests, point
+Worldservers apply overlays before loading DBCs. The launcher server applies
+its compiled-in overlays in memory when it packs `patch-D` from the files
+listed in `src/launcher-server/patches.zig`. For display-only tests, point
 launcher-server at `$stage` via `AC_DATA_DIR` and at the resource tree via
 `AC_RESOURCES_DIR`, then launch with Arenacraft selected.
 

@@ -1377,8 +1377,11 @@ void AuraEffect::HandleShapeshiftBoosts(Unit* target, bool apply) const
     spellId2 = 54879;
     break;
   case FORM_SPIRITOFREDEMPTION:
-    spellId  = 27792;
-    spellId2 = 27795; // must be second, this important at aura remove to prevent to early iterator invalidation.
+    spellId = arenacraft::priest::SpiritOfRedemptionFormBoostId;
+    // The active form still uses the stock root, non-attackable flag and free Holy casts.
+    // The stock death aura must stay second for safe removal.
+    if (GetId() != arenacraft::priest::SpiritOfRedemptionSpellId)
+      spellId2 = 27795;
     break;
   case FORM_SHADOW:
     spellId  = 49868;

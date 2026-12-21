@@ -3580,9 +3580,8 @@
     //   1637 Lightwell             -> Leap of Faith (91003, existing spell)
     //   1815 Circle of Healing     -> Archangel's Prayer (91110)
     //
-    // 91100 learns two passive buffs: 91131 Holy Affinity (+7% Holy crit, -2 sec
-    // Fear duration, +3 sec Fear cooldown) and 91132 Shadow Weakness (-50%
-    // Shadow Word: Pain / Devouring Plague duration). The Fear penalties are
+    // 91100 learns active Spirit of Redemption (91145) and two passive buffs:
+    // Inner Light (91131) and Dwindling Shadow (91132). The Fear penalties are
     // real SPELL_AURA_ADD_FLAT_MODIFIER effects (SPELLMOD_DURATION /
     // SPELLMOD_COOLDOWN) on the Fear and Psychic Scream family flags, not
     // hidden dummy markers, so the client tooltips show the changed numbers.
@@ -3597,12 +3596,11 @@
     // The seven player Prayer of Healing ranks get a 1.5 s cast
     // (CastingTimeIndex 14 -> 16) and a 1 min cooldown (RecoveryTime = 60000).
     // Holy Affinity (91100) - PTR replacement for Spirit of Redemption in Talent.dbc
-    // row 1561. The talent spell itself is a learn-spell wrapper that grants two
-    // passive buffs, because the effects do not fit in one spell:
-    //   91131 Holy Affinity: +7% Holy crit plus two flat spellmods that apply
-    //         to Fear and Psychic Scream (duration -2 sec, cooldown +3 sec).
-    //   91132 Shadow Weakness: -50% duration on Shadow Word: Pain and
-    //         Devouring Plague through SPELLMOD_DURATION.
+    // row 1561. The talent teaches the active spell and two passive buffs:
+    //   91131 Inner Light: +5% Holy crit.
+    //   91132 Dwindling Shadow: Fear and Psychic Scream duration -2 sec and
+    //         cooldown +3 sec; Shadow Word: Pain and Devouring Plague duration -50%.
+    //   91145 Spirit of Redemption: the on-use spirit form.
     // The duration cut also halves the number of DoT ticks, so their total
     // damage falls; the per-tick amount is not increased to compensate.
     .{
@@ -3679,10 +3677,10 @@
         0, // 70 EquippedItemInventoryTypeMask
         36, // 71 Effect[0]
         36, // 72 Effect[1]
-        0, // 73 Effect[2]
+        36, // 73 Effect[2]: LEARN_SPELL
         1, // 74 EffectDieSides[0]
         1, // 75 EffectDieSides[1]
-        0, // 76 EffectDieSides[2]
+        1, // 76 EffectDieSides[2]
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
@@ -3694,7 +3692,7 @@
         0, // 85 EffectMechanic[2]
         1, // 86 EffectImplicitTargetA[0]
         1, // 87 EffectImplicitTargetA[1]
-        0, // 88 EffectImplicitTargetA[2]
+        1, // 88 EffectImplicitTargetA[2]: caster
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
         0, // 91 EffectImplicitTargetB[2]
@@ -3724,7 +3722,7 @@
         0, // 115 EffectMiscValueB[2]
         91131, // 116 EffectTriggerSpell[0]
         91132, // 117 EffectTriggerSpell[1]
-        0, // 118 EffectTriggerSpell[2]
+        91145, // 118 EffectTriggerSpell[2]
         0, // 119 EffectPointsPerComboPoint[0]
         0, // 120 EffectPointsPerComboPoint[1]
         0, // 121 EffectPointsPerComboPoint[2]
@@ -3776,7 +3774,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration, and Shadow Word: Pain and Devouring Plague last 50% less time.", // 170 Description[0]
+        "Active: Spirit of Redemption\r\nStep beyond the veil for 8 sec. You are rooted and invulnerable, your health cannot change, and you may cast Holy spells on allies without spending mana. 5 min cooldown.\r\n\r\nPassive: Inner Light\r\nIncreases your Holy spell critical strike chance by 5%.\r\n\r\nPassive: Dwindling Shadow\r\nYour Fear spells fade 2 sec sooner and take 3 sec longer to recover. Shadow Word: Pain and Devouring Plague last half as long.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -3793,7 +3791,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration, and Shadow Word: Pain and Devouring Plague last 50% less time.", // 187 ToolTip[0]
+        "Active: Spirit of Redemption\r\nStep beyond the veil for 8 sec. You are rooted and invulnerable, your health cannot change, and you may cast Holy spells on allies without spending mana. 5 min cooldown.\r\n\r\nPassive: Inner Light\r\nIncreases your Holy spell critical strike chance by 5%.\r\n\r\nPassive: Dwindling Shadow\r\nYour Fear spells fade 2 sec sooner and take 3 sec longer to recover. Shadow Word: Pain and Devouring Plague last half as long.", // 187 ToolTip[0]
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]
@@ -3912,23 +3910,23 @@
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
         6, // 71 Effect[0]
-        6, // 72 Effect[1]
-        6, // 73 Effect[2]
+        0, // 72 Effect[1]
+        0, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
-        1, // 75 EffectDieSides[1]
-        1, // 76 EffectDieSides[2]
+        0, // 75 EffectDieSides[1]
+        0, // 76 EffectDieSides[2]
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        6, // 80 EffectBasePoints[0]
-        -2001, // 81 EffectBasePoints[1] - -2000 ms Fear duration (ADD_FLAT_MODIFIER)
-        2999, // 82 EffectBasePoints[2] - +3000 ms Fear cooldown (ADD_FLAT_MODIFIER)
+        4, // 80 EffectBasePoints[0] - +5% Holy crit
+        0, // 81 EffectBasePoints[1]
+        0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
         1, // 86 EffectImplicitTargetA[0]
-        1, // 87 EffectImplicitTargetA[1]
-        1, // 88 EffectImplicitTargetA[2]
+        0, // 87 EffectImplicitTargetA[1]
+        0, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
         0, // 91 EffectImplicitTargetB[2]
@@ -3936,8 +3934,8 @@
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
         71, // 95 EffectApplyAuraName[0]
-        107, // 96 EffectApplyAuraName[1] - SPELL_AURA_ADD_FLAT_MODIFIER
-        107, // 97 EffectApplyAuraName[2] - SPELL_AURA_ADD_FLAT_MODIFIER
+        0, // 96 EffectApplyAuraName[1]
+        0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
         0, // 100 EffectAmplitude[2]
@@ -3951,8 +3949,8 @@
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
         2, // 110 EffectMiscValue[0]
-        1, // 111 EffectMiscValue[1] - SPELLMOD_DURATION
-        11, // 112 EffectMiscValue[2] - SPELLMOD_COOLDOWN
+        0, // 111 EffectMiscValue[1]
+        0, // 112 EffectMiscValue[2]
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
         0, // 115 EffectMiscValueB[2]
@@ -3965,10 +3963,10 @@
         0, // 122 EffectSpellClassMask[0]
         0, // 123 EffectSpellClassMask[1]
         0, // 124 EffectSpellClassMask[2]
-        66560, // 125 EffectSpellClassMask[3] - Fear 0x400 | Psychic Scream 0x10000
+        0, // 125 EffectSpellClassMask[3]
         0, // 126 EffectSpellClassMask[4]
         0, // 127 EffectSpellClassMask[5]
-        66560, // 128 EffectSpellClassMask[6] - Fear 0x400 | Psychic Scream 0x10000
+        0, // 128 EffectSpellClassMask[6]
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
@@ -3976,7 +3974,7 @@
         1654, // 133 SpellIconID
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
-        "Holy Affinity", // 136 SpellName[0]
+        "Inner Light", // 136 SpellName[0]
         0, // 137 SpellName[1]
         0, // 138 SpellName[2]
         0, // 139 SpellName[3]
@@ -4010,7 +4008,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration.", // 170 Description[0]
+        "Increases your Holy spell critical strike chance by 5%.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -4027,7 +4025,7 @@
         0, // 184 Description[14]
         0, // 185 Description[15]
         0, // 186 unused
-        "Increases your Holy critical strike chance by 7%.\r\n\r\nYour knowledge of the Shadow dwindles: your Fear spells have a 3 sec longer cooldown and a 2 sec shorter duration.", // 187 ToolTip[0]
+        "Increases your Holy spell critical strike chance by 5%.", // 187 ToolTip[0]
         0, // 188 ToolTip[1]
         0, // 189 ToolTip[2]
         0, // 190 ToolTip[3]
@@ -4146,23 +4144,23 @@
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
         6, // 71 Effect[0]
-        0, // 72 Effect[1]
-        0, // 73 Effect[2]
+        6, // 72 Effect[1]
+        6, // 73 Effect[2]
         1, // 74 EffectDieSides[0]
-        0, // 75 EffectDieSides[1]
-        0, // 76 EffectDieSides[2]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
         -51, // 80 EffectBasePoints[0]
-        0, // 81 EffectBasePoints[1]
-        0, // 82 EffectBasePoints[2]
+        -2001, // 81 EffectBasePoints[1] - -2000 ms Fear duration
+        2999, // 82 EffectBasePoints[2] - +3000 ms Fear cooldown
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
         1, // 86 EffectImplicitTargetA[0]
-        0, // 87 EffectImplicitTargetA[1]
-        0, // 88 EffectImplicitTargetA[2]
+        1, // 87 EffectImplicitTargetA[1]
+        1, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
         0, // 91 EffectImplicitTargetB[2]
@@ -4170,8 +4168,8 @@
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
         108, // 95 EffectApplyAuraName[0]
-        0, // 96 EffectApplyAuraName[1]
-        0, // 97 EffectApplyAuraName[2]
+        107, // 96 EffectApplyAuraName[1] - SPELL_AURA_ADD_FLAT_MODIFIER
+        107, // 97 EffectApplyAuraName[2] - SPELL_AURA_ADD_FLAT_MODIFIER
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
         0, // 100 EffectAmplitude[2]
@@ -4185,8 +4183,8 @@
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
         1, // 110 EffectMiscValue[0]
-        0, // 111 EffectMiscValue[1]
-        0, // 112 EffectMiscValue[2]
+        1, // 111 EffectMiscValue[1] - SPELLMOD_DURATION
+        11, // 112 EffectMiscValue[2] - SPELLMOD_COOLDOWN
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
         0, // 115 EffectMiscValueB[2]
@@ -4199,10 +4197,10 @@
         33587200, // 122 EffectSpellClassMask[0]
         0, // 123 EffectSpellClassMask[1]
         0, // 124 EffectSpellClassMask[2]
-        0, // 125 EffectSpellClassMask[3]
+        66560, // 125 EffectSpellClassMask[3] - Fear 0x400 | Psychic Scream 0x10000
         0, // 126 EffectSpellClassMask[4]
         0, // 127 EffectSpellClassMask[5]
-        0, // 128 EffectSpellClassMask[6]
+        66560, // 128 EffectSpellClassMask[6] - Fear 0x400 | Psychic Scream 0x10000
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
         0, // 131 SpellVisual[0]
@@ -4210,7 +4208,7 @@
         234, // 133 SpellIconID
         0, // 134 ActiveIconID
         0, // 135 SpellPriority
-        "Shadow Weakness", // 136 SpellName[0]
+        "Dwindling Shadow", // 136 SpellName[0]
         0, // 137 SpellName[1]
         0, // 138 SpellName[2]
         0, // 139 SpellName[3]
@@ -4244,7 +4242,7 @@
         0, // 167 Rank[14]
         0, // 168 Rank[15]
         0, // 169 unused
-        "Your Shadow Word: Pain and Devouring Plague last 50% less time.", // 170 Description[0]
+        "Your Fear spells fade 2 sec sooner and take 3 sec longer to recover. Shadow Word: Pain and Devouring Plague last half as long.", // 170 Description[0]
         0, // 171 Description[1]
         0, // 172 Description[2]
         0, // 173 Description[3]
@@ -21972,5 +21970,67 @@
         "", // 168
         16712190, // 169
         "Increases your Dodge chance by $s1% and gives you $s2% melee haste. While Feint is active you also take 10% less damage", // 170
+    },
+    // Spirit of Redemption (91145): on-use version of the stock priest form (27827).
+    // The form's normal boosts supply the root, non-attackable flag and free Holy casts.
+    .{
+        91145, // 0 ID
+        0, 0, 0, // 1-3 Category, Dispel, Mechanic
+        0x80100000, // 4 Attributes: NO_AURA_CANCEL | CANCELS_AUTO_ATTACK_COMBAT
+        0, 0, 0, 0, 0, 0, 0, // 5-11 AttributesEx
+        0, 0, 0, 0, // 12-15 Stances and StancesNot (low/high)
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 16-27 Target and aura-state requirements
+        1, // 28 CastingTimeIndex: instant
+        300000, // 29 RecoveryTime: 5 min
+        0, 0, 0, // 30-32 CategoryRecoveryTime, InterruptFlags, AuraInterruptFlags
+        0, 0, 0, 0, 0, 0, 0, // 33-39 Proc flags, charges and level requirements
+        31, // 40 DurationIndex: 8 sec
+        0, 0, 0, 0, 0, // 41-45 PowerType and costs
+        1, // 46 RangeIndex: self
+        0.0, // 47 Speed
+        0, 0, // 48-49
+        0, 0, // 50-51 Totems
+        0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item requirements
+        6, 6, 0, // 71-73 Effects: APPLY_AURA
+        0, 0, 0, // 74-76 EffectDieSides
+        0.0, 0.0, 0.0, // 77-79 EffectRealPointsPerLevel
+        0, 0, 0, // 80-82 EffectBasePoints
+        0, 0, 0, // 83-85 EffectMechanic
+        1, 1, 0, // 86-88 EffectImplicitTargetA: caster
+        0, 0, 0, // 89-91 EffectImplicitTargetB
+        0, 0, 0, // 92-94 EffectRadiusIndex
+        36, 40, 0, // 95-97 EffectApplyAuraName: MOD_SHAPESHIFT, DAMAGE_IMMUNITY
+        0, 0, 0, // 98-100 EffectAmplitude
+        0.0, 0.0, 0.0, // 101-103 EffectMultipleValue
+        0, 0, 0, // 104-106 EffectChainTarget
+        0, 0, 0, // 107-109 EffectItemType
+        32, 127, 0, // 110-112 EffectMiscValue: FORM_SPIRITOFREDEMPTION, all damage schools
+        0, 0, 0, // 113-115 EffectMiscValueB
+        0, 0, 0, // 116-118 EffectTriggerSpell
+        0.0, 0.0, 0.0, // 119-121 EffectPointsPerComboPoint
+        0, 0, 0, 0, 0, 0, 0, 0, 0, // 122-130 EffectSpellClassMask
+        0, 0, // 131-132 SpellVisual: model comes from the form
+        1654, // 133 SpellIconID: matches Holy Affinity
+        0, 50, // 134-135 ActiveIconID, SpellPriority
+        "Spirit of Redemption", // 136
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 137-151
+        16712190, // 152 Name flags
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 153-168 Rank
+        16712172, // 169 Rank flags
+        "Step beyond the veil for $d and take the form of a Spirit of Redemption. Bound to the place where you stand, you are invulnerable and your health cannot change. You may cast Holy spells on allies without spending mana.", // 170
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 171-185
+        16712190, // 186 Description flags
+        "The Light holds you between worlds. You cannot move, take damage, or be healed. Holy spells on allies cost no mana.", // 187
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 188-202
+        16712190, // 203 Tooltip flags
+        0, 0, 0, 0, // 204-207 ManaCostPercentage, GCD category/time, MaxTargetLevel
+        6, // 208 SpellFamilyName: Priest
+        0, 0, 0, // 209-211 SpellFamilyFlags
+        0, 0, 1, 0, // 212-215 MaxAffectedTargets, DmgClass, PreventionType (silence), StanceBarOrder
+        0.0, 0.0, 0.0, // 216-218 EffectDamageMultiplier
+        0, 0, 0, 0, 0, 0, // 219-224
+        2, // 225 SchoolMask: Holy
     },
 }

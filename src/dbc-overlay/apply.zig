@@ -59,43 +59,66 @@ pub fn applyOverlays(
         };
         defer allocator.free(original);
 
-        var data = dbc.Dbc.parse(allocator, original) catch |err| {
-            report("dbc-overlay: cannot parse '{s}': {s}", .{ file_name, @errorName(err) });
-            return err;
-        };
-        defer data.deinit(allocator);
+        const patched = try applyFile(allocator, file_name, original, overlay.rows);
+        defer allocator.free(patched.bytes);
 
-        var updated: usize = 0;
-        var inserted: usize = 0;
-        for (overlay.rows, 0..) |row, index| {
-            const outcome = data.upsert(allocator, row) catch |err| {
-                report("dbc-overlay: {s}: row {d}: {s}", .{
-                    file_name, index + 1, @errorName(err),
-                });
-                return err;
-            };
-            switch (outcome) {
-                .updated => updated += 1,
-                .inserted => inserted += 1,
-            }
-        }
-
-        const patched = try data.serialize(allocator);
-        defer allocator.free(patched);
-
-        const changed = !std.mem.eql(u8, patched, original);
-        if (changed) try writeAtomically(io, dir, file_name, patched);
+        const changed = !std.mem.eql(u8, patched.bytes, original);
+        if (changed) try writeAtomically(io, dir, file_name, patched.bytes);
 
         std.log.info("dbc-overlay: {s}: {d} updated, {d} inserted{s}", .{
-            file_name, updated, inserted, if (changed) "" else " (unchanged)",
+            file_name, patched.updated, patched.inserted, if (changed) "" else " (unchanged)",
         });
 
         summary.files += 1;
-        summary.updated += updated;
-        summary.inserted += inserted;
+        summary.updated += patched.updated;
+        summary.inserted += patched.inserted;
     }
 
     return summary;
+}
+
+/// Applies the binary's overlay to an archive input without touching the source file.
+/// Returns owned bytes if the file has an overlay, or null otherwise.
+pub fn applyToBytes(allocator: std.mem.Allocator, file_name: []const u8, original: []const u8) !?[]u8 {
+    const stem = std.mem.cutSuffix(u8, file_name, ".dbc") orelse return null;
+    for (overlays.all) |overlay| {
+        if (overlay.rows.len != 0 and std.mem.eql(u8, stem, overlay.name))
+            return (try applyFile(allocator, file_name, original, overlay.rows)).bytes;
+    }
+    return null;
+}
+
+const PatchedFile = struct {
+    bytes: []u8,
+    updated: usize = 0,
+    inserted: usize = 0,
+};
+
+fn applyFile(
+    allocator: std.mem.Allocator,
+    file_name: []const u8,
+    original: []const u8,
+    rows: []const []const overlays.Value,
+) !PatchedFile {
+    var data = dbc.Dbc.parse(allocator, original) catch |err| {
+        report("dbc-overlay: cannot parse '{s}': {s}", .{ file_name, @errorName(err) });
+        return err;
+    };
+    defer data.deinit(allocator);
+
+    var patched: PatchedFile = .{ .bytes = undefined };
+    for (rows, 0..) |row, index| {
+        const outcome = data.upsert(allocator, row) catch |err| {
+            report("dbc-overlay: {s}: row {d}: {s}", .{ file_name, index + 1, @errorName(err) });
+            return err;
+        };
+        switch (outcome) {
+            .updated => patched.updated += 1,
+            .inserted => patched.inserted += 1,
+        }
+    }
+    patched.bytes = try data.serialize(allocator);
+    return patched;
 }
 
 /// Finds exactly `<stem>.dbc` in `dir`. The overlay file name is the target
@@ -210,6 +233,28 @@ test "empty overlays do not require the DBC to exist" {
     };
     const summary = try applyOverlays(io, allocator, tmp.dir, "tmp", &list);
     try std.testing.expectEqual(@as(usize, 0), summary.files);
+}
+
+test "launcher inputs receive compiled overlays even if their source has no custom rows" {
+    const allocator = std.testing.allocator;
+    var source: dbc.Dbc = .{ .field_count = 14 };
+    defer source.deinit(allocator);
+    try source.strings.append(allocator, 0);
+
+    const original = try source.serialize(allocator);
+    defer allocator.free(original);
+    const patched = (try applyToBytes(allocator, "SkillLineAbility.dbc", original)).?;
+    defer allocator.free(patched);
+
+    var result = try dbc.Dbc.parse(allocator, patched);
+    defer result.deinit(allocator);
+    try std.testing.expect(result.recordCount() > 0);
+    try std.testing.expectEqual(@as(usize, 0), source.recordCount());
+
+    const repeated = (try applyToBytes(allocator, "SkillLineAbility.dbc", patched)).?;
+    defer allocator.free(repeated);
+    try std.testing.expectEqualSlices(u8, patched, repeated);
+    try std.testing.expect((try applyToBytes(allocator, "SpellDuration.dbc", original)) == null);
 }
 
 test "missing target DBC is an error" {

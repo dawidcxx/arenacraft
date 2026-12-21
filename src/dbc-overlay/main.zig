@@ -6,7 +6,7 @@
 
 const std = @import("std");
 
-const apply = @import("apply.zig");
+const apply = @import("dbc_overlay");
 
 /// Applies all compiled-in overlays to `target_directory`. Returns 0 on
 /// success, 1 on an I/O/format error and 2 when called without a directory.

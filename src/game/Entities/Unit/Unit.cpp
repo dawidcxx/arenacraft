@@ -848,6 +848,9 @@ uint32 Unit::DealDamage(Unit* attacker, Unit* victim, uint32 damage, CleanDamage
                         DamageEffectType damagetype, SpellSchoolMask damageSchoolMask, SpellInfo const* spellProto,
                         bool durabilityLoss, bool /*allowGM*/, Spell const* damageSpell /*= nullptr*/)
 {
+  if (victim->HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
+    return 0;
+
   // Xinef: initialize damage done for rage calculations
   // Xinef: its rare to modify damage in hooks, however training dummy's sets damage to 0
   uint32 rage_damage = damage + ((cleanDamage != nullptr) ? cleanDamage->absorbed_damage : 0);
@@ -10678,8 +10681,8 @@ bool Unit::Attack(Unit* victim, bool meleeAttack)
       return false;
   }
 
-  // Unit with SPELL_AURA_SPIRIT_OF_REDEMPTION can not attack
-  if (HasSpiritOfRedemptionAura())
+  // Neither Spirit of Redemption form can attack.
+  if (HasSpiritOfRedemptionAura() || HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
     return false;
 
   // remove SPELL_AURA_MOD_UNATTACKABLE at attack (in case non-interruptible spells stun aura applied also that not let
@@ -13369,6 +13372,11 @@ bool Unit::IsImmunedToSpell(SpellInfo const* spellInfo, Spell const* spell)
   if (!spellInfo)
     return false;
 
+  // Like the stock spirit, the active form cannot be affected by outside spells.
+  if ((!spell || spell->GetCaster() != this) && spellInfo->Id != arenacraft::priest::SpiritOfRedemptionFormBoostId &&
+      HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
+    return true;
+
   // Single spell immunity.
   SpellImmuneList const& idList = m_spellImmune[IMMUNITY_ID];
   for (SpellImmuneList::const_iterator itr = idList.begin(); itr != idList.end(); ++itr)
@@ -14583,7 +14591,7 @@ int32 Unit::ModifyHealth(int32 dVal)
 {
   int32 gain = 0;
 
-  if (dVal == 0)
+  if (dVal == 0 || HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
     return 0;
 
   int32 curHealth = (int32)GetHealth();
@@ -15944,6 +15952,8 @@ void Unit::SetHealth(uint32 val)
   else
   {
     uint32 maxHealth = GetMaxHealth();
+    if (HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
+      val = GetHealth();
     if (maxHealth < val)
       val = maxHealth;
   }
@@ -19816,6 +19826,8 @@ uint32 Unit::GetModelForForm(ShapeshiftForm form, uint32 spellId) const
     return 29414;
   case 35200: // Roc form
     return 4877;
+  case arenacraft::priest::SpiritOfRedemptionSpellId:
+    return 32800; // 75% scale display from CreatureDisplayInfo.zon
   default:
     break;
   }

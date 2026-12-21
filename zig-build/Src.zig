@@ -237,8 +237,8 @@ pub const Src = struct {
         try self.buildTools(b);
         try self.buildGame(b);
         try self.buildWorldserver(b);
-        try self.buildLauncherServer(b);
-        try self.buildDbcOverlay(b);
+        const dbc_apply = try self.buildDbcOverlay(b);
+        try self.buildLauncherServer(b, dbc_apply);
     }
 
     //
@@ -716,7 +716,7 @@ pub const Src = struct {
     /// root module because a Zig root source would bring in Zig's `main` and
     /// startup code; the server exports a C ABI function instead and the `ac`
     /// router keeps its C++ `main`.
-    fn buildLauncherServer(self: *Self, build_request: BuildRequest) !void {
+    fn buildLauncherServer(self: *Self, build_request: BuildRequest, dbc_apply: *Build.Module) !void {
         const b = build_request[0];
         const target = build_request[1];
         const optimize = build_request[2];
@@ -726,6 +726,7 @@ pub const Src = struct {
             .optimize = optimize,
             .root_source_file = b.path("src/launcher-server/main.zig"),
             .link_libc = true,
+            .imports = &.{.{ .name = "dbc_overlay", .module = dbc_apply }},
         });
 
         self.launcher_server.module = module;
@@ -742,6 +743,7 @@ pub const Src = struct {
             .optimize = optimize,
             .root_source_file = b.path("src/launcher-server/tests.zig"),
             .link_libc = true,
+            .imports = &.{.{ .name = "dbc_overlay", .module = dbc_apply }},
         });
         // MPQ payloads are compressed with system zlib (mpq.zig). The `ac`
         // executable already links it; the standalone test binary needs it too.
@@ -762,21 +764,23 @@ pub const Src = struct {
 
     /// Zig-only module (`src/dbc-overlay/main.zig`). The `*.zon` overlays under
     /// `src/dbc-overlay/zon` are pasted into a generated module at build time.
-    fn buildDbcOverlay(self: *Self, build_request: BuildRequest) !void {
+    fn buildDbcOverlay(self: *Self, build_request: BuildRequest) !*Build.Module {
         const b = build_request[0];
         const target = build_request[1];
         const optimize = build_request[2];
 
         const generated = try generateOverlaysModule(b, self.back_reference.pure_configure);
+        const apply = b.createModule(.{
+            .root_source_file = b.path("src/dbc-overlay/apply.zig"),
+            .imports = &.{.{ .name = "overlay_data", .module = generated }},
+        });
 
         const module = b.createModule(.{
             .target = target,
             .optimize = optimize,
             .root_source_file = b.path("src/dbc-overlay/main.zig"),
             .link_libc = true,
-            .imports = &.{
-                .{ .name = "overlay_data", .module = generated },
-            },
+            .imports = &.{.{ .name = "dbc_overlay", .module = apply }},
         });
 
         self.dbc_overlay.module = module;
@@ -801,6 +805,7 @@ pub const Src = struct {
 
         const test_step = b.step("dbc-overlay-test", "Run the dbc-overlay tests");
         test_step.dependOn(&test_run.step);
+        return apply;
     }
 };
 

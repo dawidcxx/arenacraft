@@ -184,9 +184,9 @@ public:
 
     Player* playerTarget = target->GetConnectedPlayer();
 
-    if (target)
+    if (playerTarget)
     {
-      playerTarget->resetSpells(/* bool myClassOnly */);
+      playerTarget->resetSpells();
 
       ChatHandler(playerTarget->GetSession()).SendSysMessage(LANG_RESET_SPELLS);
       if (!handler->GetSession() || handler->GetSession()->GetPlayer() != playerTarget)
@@ -196,7 +196,7 @@ public:
     {
       CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_ADD_AT_LOGIN_FLAG);
       stmt->SetData(0, uint16(AT_LOGIN_RESET_SPELLS));
-      stmt->SetData(1, playerTarget->GetGUID().GetCounter());
+      stmt->SetData(1, target->GetGUID().GetCounter());
       CharacterDatabase.Execute(stmt);
 
       handler->PSendSysMessage(LANG_RESET_SPELLS_OFFLINE, target->GetName());

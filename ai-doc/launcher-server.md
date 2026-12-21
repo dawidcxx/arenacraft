@@ -135,7 +135,7 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently `GlyphProperties.dbc`,
+directory (`dbc_files` in `patches.zig`; currently `CreatureDisplayInfo.dbc`, `GlyphProperties.dbc`,
 `Item.dbc`, `SkillLineAbility.dbc`, `SoundEntries.dbc`, `Spell.dbc`,
 `SpellIcon.dbc`, `SpellVisual.dbc`, `SpellVisualEffectName.dbc`, `SpellVisualKit.dbc`,
 `SpellVisualKitModelAttach.dbc` and `Talent.dbc`). The
@@ -151,9 +151,9 @@ which is the path the 3.3.5a client uses (see
 a name to the whitelist when the client should receive it; files not listed are
 ignored.
 
-The DBCs are packed as they are on disk. To apply the repository's server-hosted
-overrides first, run `ac dbc-overlay <DataDir>/dbc` (or a staging copy) before
-starting the server; see [dbc-overlay](dbc-overlay.md).
+The launcher server applies its compiled-in DBC overlays to the archive inputs
+in memory. It does not write to `<DataDir>/dbc` or depend on the worldserver
+applying the overlays first. See [dbc-overlay](dbc-overlay.md).
 
 ### `patch-R.mpq`
 
@@ -270,9 +270,9 @@ AC_DATA_DIR="$PWD/data" \
 ```
 
 One launcher serves both realms. It follows the PTR image and applies that
-image's overlays to a private copy of `~/ptr/data/dbc` before building
-`patch-D`. `./scripts/sync_resources` publishes local `resources/` to
-`~/resources` and restarts the launcher, rebuilding `patch-R` for both realms.
+image's overlays while building `patch-D`. `./scripts/sync_resources`
+publishes local `resources/` to `~/resources` and restarts the launcher,
+rebuilding `patch-R` for both realms.
 Coordinate incompatible client patch changes with a live promotion.
 
 `ping` and `echo`:

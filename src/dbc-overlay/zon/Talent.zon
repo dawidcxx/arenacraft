@@ -67,9 +67,9 @@
 // ---------------------------------------------------------------------------
 //
 // Row 1561 (tier 4, col 1) shipped Spirit of Redemption (20711). It becomes
-// Holy Affinity (91100), a learn-spell wrapper that grants two passive buffs:
-// +7% Holy crit with a 3 sec Fear cooldown penalty and a 2 sec Fear duration
-// cut, plus a 50% Shadow Word: Pain / Devouring Plague duration cut.
+// Holy Affinity (91100), which teaches active Spirit of Redemption and two passive buffs:
+// Inner Light (+5% Holy crit) and Dwindling Shadow (Fear cooldown +3 sec,
+// Fear duration -2 sec, and Shadow Word: Pain / Devouring Plague duration -50%).
 // Row 1637 (tier 6, col 1) shipped Lightwell (724). It becomes Leap of Faith
 // (91003). Its stock prereq (talent 1561) is kept, now Holy Affinity.
 // Row 1815 (tier 8, col 1) shipped Circle of Healing (34861). It becomes
