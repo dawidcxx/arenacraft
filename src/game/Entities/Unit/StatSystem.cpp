@@ -883,10 +883,9 @@ void Player::UpdateAllSpellCritChances()
   for (int i = SPELL_SCHOOL_NORMAL; i < MAX_SPELL_SCHOOL; ++i)
     UpdateSpellCritChance(i);
 
-  // PTR Spiritual Guidance turns spell crit into spell power, so the
-  // client-visible bonus has to follow every spell-crit source change.
+  // Spiritual Guidance mana regeneration follows Holy spell crit.
   if (arenacraft::spiritualGuidance::isReworked(this))
-    UpdateSpellDamageAndHealingBonus();
+    UpdateManaRegen();
 }
 
 void Player::UpdateExpertise(WeaponAttackType attack)
@@ -951,6 +950,12 @@ void Player::UpdateManaRegen()
   // Mana regen from SPELL_AURA_MOD_POWER_REGEN aura
   float power_regen_mp5 =
       (GetTotalAuraModifierByMiscValue(SPELL_AURA_MOD_POWER_REGEN, POWER_MANA) + m_baseManaRegen) / 5.0f;
+
+  for (AuraEffect const* effect : GetAuraEffectsByType(SPELL_AURA_MOD_SPELL_DAMAGE_OF_STAT_PERCENT))
+    if (arenacraft::spiritualGuidance::isRankSpell(effect->GetSpellInfo()->Id))
+      power_regen_mp5 += arenacraft::spiritualGuidance::manaPerFive(
+                             GetFloatValue(PLAYER_SPELL_CRIT_PERCENTAGE1 + SPELL_SCHOOL_HOLY), effect->GetAmount()) /
+                         5.0f;
 
   // Get bonus from SPELL_AURA_MOD_MANA_REGEN_FROM_STAT aura
   AuraEffectList const& regenAura = GetAuraEffectsByType(SPELL_AURA_MOD_MANA_REGEN_FROM_STAT);

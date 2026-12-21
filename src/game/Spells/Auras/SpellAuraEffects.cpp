@@ -4639,6 +4639,12 @@ void AuraEffect::HandleModSpellDamagePercentFromStat(AuraApplication const* aurA
   if (!target->IsPlayer())
     return;
 
+  if (arenacraft::spiritualGuidance::isRankSpell(GetSpellInfo()->Id))
+  {
+    target->ToPlayer()->UpdateManaRegen();
+    return;
+  }
+
   // Magic damage modifiers implemented in Unit::SpellDamageBonus
   // This information for client side use only
   // Recalculate bonus
@@ -5101,9 +5107,9 @@ void AuraEffect::HandleModSpellCritChanceShool(AuraApplication const* aurApp, ui
     if (GetMiscValue() & (1 << school))
       target->ToPlayer()->UpdateSpellCritChance(school);
 
-  // PTR Spiritual Guidance: spell power follows school-specific crit auras.
+  // Spiritual Guidance mana regeneration follows Holy spell crit.
   if (arenacraft::spiritualGuidance::isReworked(target))
-    target->ToPlayer()->UpdateSpellDamageAndHealingBonus();
+    target->ToPlayer()->UpdateManaRegen();
 }
 
 void AuraEffect::HandleAuraModCritPct(AuraApplication const* aurApp, uint8 mode, bool apply) const

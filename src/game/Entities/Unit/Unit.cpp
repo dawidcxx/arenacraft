@@ -12364,17 +12364,8 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
     {
       if ((*i)->GetMiscValue() & schoolMask)
       {
-        // PTR Spiritual Guidance: convert spell crit into spell power instead
-        // of Spirit (see SpiritualGuidance.hpp and the Spell.dbc overlay).
         if (arenacraft::spiritualGuidance::isRankSpell((*i)->GetSpellInfo()->Id))
-        {
-          SpellSchools critSchool = GetFirstSchoolInMask(schoolMask);
-          if (critSchool == SPELL_SCHOOL_NORMAL)
-            critSchool = SPELL_SCHOOL_HOLY;
-          float critPercent = GetFloatValue(static_cast<uint16>(PLAYER_SPELL_CRIT_PERCENTAGE1) + critSchool);
-          DoneAdvertisedBenefit += int32(arenacraft::spiritualGuidance::spellPower(critPercent, (*i)->GetAmount()));
           continue;
-        }
         // stat used stored in miscValueB for this aura
         Stats usedStat = Stats((*i)->GetMiscValueB());
         DoneAdvertisedBenefit += int32(CalculatePct(GetStat(usedStat), (*i)->GetAmount()));
@@ -13158,16 +13149,8 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
     for (AuraEffectList::const_iterator i = mHealingDoneOfStatPercent.begin(); i != mHealingDoneOfStatPercent.end();
          ++i)
     {
-      // PTR Spiritual Guidance: same crit conversion as the damage aura.
       if (arenacraft::spiritualGuidance::isRankSpell((*i)->GetSpellInfo()->Id))
-      {
-        SpellSchools critSchool = GetFirstSchoolInMask(schoolMask);
-        if (critSchool == SPELL_SCHOOL_NORMAL)
-          critSchool = SPELL_SCHOOL_HOLY;
-        float critPercent = GetFloatValue(static_cast<uint16>(PLAYER_SPELL_CRIT_PERCENTAGE1) + critSchool);
-        AdvertisedBenefit += int32(arenacraft::spiritualGuidance::spellPower(critPercent, (*i)->GetAmount()));
         continue;
-      }
       // stat used dependent from misc value (stat index)
       Stats usedStat = Stats((*i)->GetSpellInfo()->Effects[(*i)->GetEffIndex()].MiscValue);
       AdvertisedBenefit += int32(CalculatePct(GetStat(usedStat), (*i)->GetAmount()));

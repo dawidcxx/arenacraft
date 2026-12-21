@@ -74,10 +74,10 @@ fields 81+ keep the base DBC values.
 
 The same file rewrites the five Spiritual Guidance rank spells
 (14901/15028/15029/15030/15031) for the PTR rework: `EffectBasePoints` go
-4/9/14/19/24 -> 1/3/5/7/9 and `Description[0]` (field 170) becomes "Increases
-spell power by $s1 for every 1% of your total spell critical strike chance."
+4/9/14/19/24 -> 0/1/2/3/4 and `Description[0]` (field 170) describes
+mana per 5 seconds for each 1% Holy spell critical strike chance, including while casting.
 `$s1` renders as `EffectBasePoints + 1`, so each rank's tooltip states its exact
-rate (2/4/6/8/10 spell power per 1% crit). Because the description is field
+rate (1/2/3/4/5 mp5 per 1% Holy crit). Because the description is field
 170, each row reproduces fields 0-170.
 The server-side conversion lives in
 `src/game/Arenacraft/SpiritualGuidance.cpp` (see [server_side_balance](server_side_balance.md)).
@@ -375,9 +375,9 @@ and the Combat rogue talent rework):
 
 | Row | Tier/Col | Stock talent | Replacement |
 |-----|----------|--------------|-------------|
-| 1561 | 4 / 1 | Spirit of Redemption (20711) | Holy Affinity (91100) |
+| 1561 | 8 / 1 | Spirit of Redemption (20711) | Holy Affinity (91100) |
 | 1637 | 6 / 1 | Lightwell (724) | Leap of Faith (91003) |
-| 1815 | 8 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
+| 1815 | 4 / 1 | Circle of Healing (34861) | Archangel's Prayer (91110) |
 | 301 | 2 / 1 | Riposte (14251) | Execution Mastery (30919/30920) |
 | 206 | 3 / 0 | Improved Kick (13754/13867) | Subterfuge (91316/91317) |
 | 1703 | 5 / 1 | Weapon Expertise (30919/30920) | Fleshripper (91311) |

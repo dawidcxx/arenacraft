@@ -18,10 +18,9 @@ bool isRankSpell(uint32_t spellId)
   return false;
 }
 
-float spellPower(float spellCritPercent, int32_t effectAmount)
+float manaPerFive(float spellCritPercent, int32_t effectAmount)
 {
-  // EffectBasePoints are 1/3/5/7/9, so the DBC effect value already is the
-  // spell power per 1% crit (2/4/6/8/10). 20% crit at 5/5 -> 10 * 20 = 200.
+  // EffectBasePoints are 0/1/2/3/4; 20% crit at 5/5 gives 100 mp5.
   return (spellCritPercent > 0.0f ? spellCritPercent : 0.0f) * float(effectAmount);
 }
 

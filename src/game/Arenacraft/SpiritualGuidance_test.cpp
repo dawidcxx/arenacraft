@@ -5,7 +5,7 @@
 namespace
 {
 using arenacraft::spiritualGuidance::isRankSpell;
-using arenacraft::spiritualGuidance::spellPower;
+using arenacraft::spiritualGuidance::manaPerFive;
 } // namespace
 
 TEST_CASE("spiritual guidance rank spells")
@@ -18,17 +18,12 @@ TEST_CASE("spiritual guidance rank spells")
   CHECK_FALSE(isRankSpell(15031 + 1));
 }
 
-TEST_CASE("spiritual guidance converts spell crit into spell power")
+TEST_CASE("spiritual guidance converts spell crit into mana per 5 seconds")
 {
-  // 5/5 advertises 10 spell power per 1% crit: 20% crit -> +200 spell power.
-  CHECK(spellPower(20.0f, 10) == doctest::Approx(200.0f));
-  // Each rank is a fifth of that, so rank 1 is +40 at the same crit chance.
-  CHECK(spellPower(20.0f, 2) == doctest::Approx(40.0f));
-  CHECK(spellPower(20.0f, 4) == doctest::Approx(80.0f));
-  CHECK(spellPower(20.0f, 6) == doctest::Approx(120.0f));
-  CHECK(spellPower(20.0f, 8) == doctest::Approx(160.0f));
-  // Fractional crit chance is kept; the call site truncates to an int.
-  CHECK(spellPower(20.34f, 10) == doctest::Approx(203.4f));
-  // No crit, no bonus.
-  CHECK(spellPower(0.0f, 10) == doctest::Approx(0.0f));
+  // Each rank grants 1 mp5 per 1% Holy crit, up to 5 at rank 5.
+  for (int32_t rank = 1; rank <= 5; ++rank)
+    CHECK(manaPerFive(20.0f, rank) == doctest::Approx(20.0f * rank));
+  CHECK(manaPerFive(20.34f, 5) == doctest::Approx(101.7f));
+  CHECK(manaPerFive(0.0f, 5) == doctest::Approx(0.0f));
+  CHECK(manaPerFive(-1.0f, 5) == doctest::Approx(0.0f));
 }
