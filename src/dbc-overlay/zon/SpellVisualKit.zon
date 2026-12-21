@@ -295,19 +295,15 @@
         -1, // 20 CharProc[3]
         0.0, // 21 CharParamZero[0]
     },
-    // Fleshripper visual aura kit: played on the primary victim through the
-    // StateKit of the hidden 2 sec aura 91313. The ChestEffect slot attaches
-    // the backported BFA cone to the victim's torso; this is the same kit-slot
-    // mechanism stock unit-attached spell models use, so it works on any unit
-    // model. The SpellVisualKitModelAttach row additionally puts a copy on the
-    // upper back (attachment 16, ChestBloodBack).
+    // Marker 91313: BaseEffect keeps the splash level as the victim recoils.
+    // Use a distinct kit so older overlays attaching a model to 6363 cannot replay it.
     .{
-        6363, // 0 Id
+        19991, // 0 Id
         -1, // 1 StartAnimID
         -1, // 2 AnimID
         0, // 3 HeadEffect
-        6371, // 4 ChestEffect -> backported BFA blood cone on the victim
-        0, // 5 BaseEffect
+        0, // 4 ChestEffect
+        19990, // 5 BaseEffect -> Fleshripper splash
         0, // 6 LeftHandEffect
         0, // 7 RightHandEffect
         0, // 8 BreathEffect
@@ -327,8 +323,7 @@
     // Fleshripper impact (spell 91311): sound only. SoundEntries 19001 is the
     // downported RunThrough take shipped through patch-R. SpellVisual 6368
     // uses this kit as its ImpactKit, so the sound plays once on the rogue
-    // when the finisher lands; the blood cone's own kit (6363) stays silent so
-    // a shared StateKit/TargetImpactKit cannot double the impact audio.
+    // when the finisher lands. The victim splash is silent.
     .{
         6377, // 0 Id
         -1, // 1 StartAnimID
@@ -355,9 +350,7 @@
     // Fleshripper (spell 91311) cast: Shockwave's kit 9854 skeleton with
     // Mutilate's AnimID 212, CharProc[0] 8, and RendTarget's sound 3134
     // instead of Shockwave's 12981. BaseEffect 6376 adds the downported
-    // BackStab_Cast_Base crescent slashes in front of the caster. The blood
-    // cone is NOT drawn on the caster: kit 6363 (TargetImpactKit / aura
-    // StateKit) renders it on each victim's body instead.
+    // BackStab_Cast_Base crescent slashes in front of the caster.
     .{
         6368, // 0 Id
         -1, // 1 StartAnimID

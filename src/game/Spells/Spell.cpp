@@ -1242,11 +1242,7 @@ void Spell::SelectImplicitConeTargets(SpellEffIndex effIndex, SpellImplicitTarge
   float                   coneAngle     = M_PI / 2;
   float                   radius        = m_spellInfo->Effects[effIndex].CalcRadius(m_caster) * m_spellValue->RadiusMod;
 
-  // Fleshripper's spawned blood cone is drawn at 0.15 scale, which covers
-  // ~8 yd at 80 degrees. Keep the server-side cone identical to the model
-  // instead of using the generic 90 degree / DBC-radius cone. The cone is
-  // cast on the primary victim, which is its source, so it is not hit by its
-  // own spray.
+  // Fleshripper uses an 80 degree / 8 yd cone. Exclude its source, the primary victim.
   if (m_spellInfo->Id == arenacraft::rogue::FleshripperConeSpellId)
   {
     coneAngle = arenacraft::rogue::FleshripperConeAngle;

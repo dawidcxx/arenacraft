@@ -55,9 +55,7 @@ inline constexpr uint32 FleshripperConeSpellId = 91315;
 // Spell::EffectSchoolDMG.
 inline constexpr float FleshripperConeApScalePerCombo = 0.07f;
 
-// The spawned blood-cone model is drawn at 0.15 scale (SpellVisualEffectName
-// 6371). Its raw mesh reaches ~53 yd at ~80 degrees, so 0.15 covers ~8 yd at
-// 80 degrees; these values keep the server-side cone identical to the visual.
+// Gameplay footprint of the spray from the primary victim.
 inline constexpr float FleshripperConeAngle  = 1.3962634f; // 80 degrees
 inline constexpr float FleshripperConeRadius = 8.0f;
 

@@ -18122,8 +18122,7 @@
     // SPELL_ATTR0_CU_REQ_TARGET_FACING_CASTER to 91311.
     //
     // Effect 1 triggers hidden visual aura 91313 on the spell's primary target
-    // only (TARGET_UNIT_TARGET_ENEMY, not a cone), so the backported BFA blood
-    // cone shows up on the victim Fleshripper was used on.
+    // only (TARGET_UNIT_TARGET_ENEMY), so the splash plays once per finisher.
     //
     // Spell::EffectSchoolDMG casts the shadow-damage blood spray (91315) on
     // the same primary victim. That spell rolls its own cone targets and is
@@ -18264,7 +18263,7 @@
         0, // 128
         0, // 129
         0, // 130
-        6368, // 131 SpellVisual[0] - Mutilate animation + impact sound + blood cone
+        6368, // 131 SpellVisual[0] - Mutilate animation + impact sound
         0, // 132
         4403, // 133 SpellIconID - inv_misc_head_tuskarr
         0, // 134
@@ -18862,8 +18861,7 @@
     // ---------------------------------------------------------------------------
     //
     // Hidden 2 sec dummy aura triggered by Fleshripper on the primary target.
-    // SpellVisual 6369 uses StateKit 6363, whose SpellVisualKitModelAttach row
-    // puts the backported BFA blood cone on the target's back. DO_NOT_DISPLAY
+    // SpellVisual 6369 plays the splash once on impact. DO_NOT_DISPLAY
     // keeps the marker out of the target's buff bar.
 
     .{
@@ -19289,7 +19287,7 @@
     //
     // Triggered by Fleshripper (91311) on its primary victim. Effect 0 is a
     // shadow-damage cone; the server calculates its targets with the 8 yd /
-    // 80 degree footprint that matches the 0.15-scale blood-cone model, and
+    // 80 degree footprint of the spray and
     // removes the primary victim from the target list (the spray starts from
     // their body, it does not hit them a second time). Damage is Eviscerate
     // rank 12, exactly half of Fleshripper (126 base / 255 die sides / 370 per

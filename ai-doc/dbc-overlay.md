@@ -26,7 +26,7 @@ are left alone. Today `Spell.zon`, `SpellIcon.zon`, `SoundEntries.zon`,
 `Item.zon` and `GlyphProperties.zon` exist
 (the visual ones add Smoke Bomb's friendly/hostile cloud, its launch sound and projectile models,
 Stampeding Roar's roar burst/Sprint trail, Leap of Faith's downported wings,
-Archangel's back-attached wings, and Fleshripper's downported BFA blood cone;
+Archangel's back-attached wings, and Fleshripper's generated splash;
 `SoundEntries.zon` adds the MoP Smoke Bomb impact sound and the Fleshripper
 impact take;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral
@@ -483,7 +483,7 @@ Surprise Attacks (`32601`) also prevents Fleshripper from being dodged:
 dodge-ignore aura explicitly, since the spell deliberately has no rogue family
 flags. It uses
 `SpellVisual` 6368 (Mutilate animation, RendTarget cast sound, Fleshripper
-impact sound, blood cone) and the stock `inv_misc_head_tuskarr` icon through
+impact sound) and the stock `inv_misc_head_tuskarr` icon through
 `SpellIcon` 4403.
 
 Fleshripper's damage handler casts a spawned shadow cone (`Spell.zon` 91315)
@@ -491,28 +491,24 @@ on the primary victim. That spell deals half of Fleshripper's damage
 (Eviscerate rank 12 values: 126 base / 255 die sides / 370 per combo point,
 plus 0.07 attack power per point) as Shadow damage. It is a normal magic spell:
 `DmgClass` is magic and `SchoolMask` is Shadow, so a fully resisted cast never
-runs the hit effect. Its cone is 8 yd / 80 degrees, matching the 0.15-scale
-visual; `Spell::SelectImplicitConeTargets` uses `FleshripperConeAngle` /
+runs the hit effect. Its cone is 8 yd / 80 degrees; `Spell::SelectImplicitConeTargets` uses `FleshripperConeAngle` /
 `FleshripperConeRadius` for spell 91315 and removes the primary victim from the
 target list. Every enemy the cone lands on gets Smeared in Blood (91314).
 
-The backported BFA Nazmir blood-troll cone (`SpellVisualEffectName` 6371 ->
-`spells\8fx_nazmir_bloodtroll_basickit_cone.mdx`) is drawn **on the primary
-target only, not on the caster and not on every cone target**: kit 6363 carries
-it as a `ChestEffect` (the same kit-slot mechanism stock unit-attached spell
-models use) and a `SpellVisualKitModelAttach` row also puts a copy on attachment
-16 (`ChestBloodBack`). Kit 6363 is used only by the hidden 2 sec marker aura
-(`91313`) as both `StateKit` and `TargetImpactKit`, and Fleshripper's second
-effect triggers that aura with `TARGET_UNIT_TARGET_ENEMY` rather than a cone
-target, so only the unit the finisher was used on gets it. `SpellVisual` 6368
-has no `TargetImpactKit` (which would replay on every cone target), no
-`InstantAreaKit`, and the cast kit has no `WorldEffect`, so the cone never
-renders on the player or on incidental cone targets. The model
-reaches ~53 yd from its origin at ~80 degrees wide, so it is drawn at 0.15 scale
-to cover the same 8 yd / 80 degree footprint the server uses for the shadow
-cone. It was converted from MD21 v274 to MD20 v264 with a separate 3.3.5 skin;
-its particle emitters are stripped because the air particles render as green
-artifacts in 3.3.5, leaving only the cone mesh.
+The finisher triggers hidden marker 91313 only on the primary victim.
+`SpellVisual` 6369 plays `TargetImpactKit` 19991 once. Its `BaseEffect`
+19990 (`spells\ac_fleshripper_splash_low.mdx`) launches the spray 1.08 yd
+above the victim's base and keeps it level during upper-body recoil. There
+is no looping `StateKit` or extra chest attachment. The independent damage
+cone 91315 has no visual, so secondary targets never repeat the splash.
+
+Run `python3 .opencode/skills/custom_spell_animation/scripts/fleshripper_splash.py` to regenerate the world-scale
+M2, skin and texture under `resources/Spells/` for patch-R. The generator
+uses only Python's standard library. See the
+[custom spell animation skill](../.opencode/skills/custom_spell_animation/SKILL.md).
+Build patch-D from a clean extraction: an in-place upsert retains old PTR
+spells, the retired attachment and the old override of stock effect 6371
+(Soul missile). Resource sync is additive; remove retired files separately.
 
 The cast itself also plays the downported BFA `BackStab_Cast_Base` crescent
 slashes (`SpellVisualEffectName` 6376 ->
@@ -532,9 +528,8 @@ The finisher's hit sound is the downported `RunThrough` cast take
 gitignored). `SoundEntries.zon` adds row 19001 and the new sound-only kit 6377
 carries it as `SoundID`; `SpellVisual` 6368 uses that kit as its `ImpactKit`.
 `TargetImpactKit` stays empty, so the impact plays once on the rogue when the
-finisher lands instead of on every shadow-cone target, and kit 6363 (the
-victim's cone) stays silent so the shared `StateKit`/`TargetImpactKit` cannot
-double it. The mp3 was transcoded from `Spell_RO_RunThrough_Cast_04.ogg` with
+finisher lands instead of on every shadow-cone target, and victim kit 19991
+stays silent. The mp3 was transcoded from `Spell_RO_RunThrough_Cast_04.ogg` with
 `ffmpeg` (`-codec:a libmp3lame -b:a 128k -ac 1 -ar 44100`), the same
 single-take layout as the Smoke Bomb takes.
 

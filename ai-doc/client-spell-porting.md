@@ -127,12 +127,13 @@ Use 3.3.5 IDs/fields for the actual overlay, not MoP IDs/fields.
    can change unrelated stock effects. See the [tool reference](../scripts/README.md#m2_downport)
    and [visual research](research/spell-visual-retroporting.md) for unsupported
    models, LODs, and particle limits. BFA v274 `MD21` files are outside those
-   routes: the Fleshripper blood cone was rebuilt with a one-off `wowlib-py`
+   routes: the retired Fleshripper cone used a one-off `wowlib-py`
    script that reads the `MD21` body plus the `SFID` skin, writes
    `M2RootWotlk`/`SkinWotlk`, patches `num_skin_profiles` at `0x44`, resolves
    the `TXID` file IDs to texture paths, and applies the same particle/skin
    fixes as the Cata/MoP route. Fetch missing skins/textures by file data ID
-   from wago.tools for the source build.
+   from wago.tools for the source build. For an original effect like the current
+   Fleshripper splash, follow the [custom spell animation skill](../.opencode/skills/custom_spell_animation/SKILL.md).
 2. **Wire the chain:** `SpellVisualEffectName` stores the model path, a
    `SpellVisualKit` slot references the effect, `SpellVisual` picks the kit's
    stage, and the spell references the visual. A back attachment needs a
