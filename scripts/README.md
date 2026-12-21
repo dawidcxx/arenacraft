@@ -85,6 +85,10 @@ makes a model/texture/icon change reach clients.
 
 # list what a push/pull would move, without transferring anything
 ./scripts/sync_resources --diff
+
+# preview the exact mirror, then push and remove PTR-only entries
+./scripts/sync_resources --delete --diff
+./scripts/sync_resources --delete
 ```
 
 Push (the default) always does the same two things:
@@ -104,12 +108,14 @@ sorted lists, without touching either side:
 - `changed` — present on both sides with different content;
 - `missing` — local but not on the PTR.
 
-`--pull` and `--diff` are mutually exclusive.
+`--pull` cannot be combined with `--diff` or `--delete`. Pushes and pulls are
+additive by default. Only use `--delete` with a complete local resource tree:
+it removes **all** PTR-only entries after transfers. Review `*deleting` lines
+in `--delete --diff` first. The script refuses to mirror an empty checkout.
 
 Neither direction touches `data/` or runs `ac dbc-overlay`; DBCs, maps and the
 rest of the base data are deployed separately. rsync runs with `--checksum`, so
-unchanged files are not rewritten under the running launcher, and it is
-additive (nothing is deleted). The restart needs the `NOPASSWD` rule for that
+unchanged files are not rewritten under the running launcher. The restart needs the `NOPASSWD` rule for that
 unit in `arenacraft-infra` (`hosts/netcupbox/arenacraft/default.nix`).
 
 ## restore_local_backup

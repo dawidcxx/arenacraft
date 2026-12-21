@@ -27,12 +27,12 @@
  *
  *   ./scripts/sync_resources --diff
  *
- * A pull does not restart anything. All modes are additive (nothing is
- * deleted) and use `--checksum`; `data/` (DBCs, maps, vmaps, mmaps) is never
- * touched.
+ * Pushes are additive unless --delete is requested. Preview the exact mirror
+ * with --delete --diff. Pulls never delete or restart. All modes use
+ * `--checksum` and leave `data/` alone.
  */
 import { $ } from "bun";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { Command } from "commander";
 import { repoRoot } from "./lib/repo.ts";
@@ -42,11 +42,13 @@ program
   .name("sync_resources")
   .description("Publish resources/ to the PTR host, pull it back down, or diff the two trees.")
   .option("--pull", "copy ~/ptr/resources down into the local resources/ tree instead of pushing")
+  .option("--delete", "mirror local resources/ to PTR, deleting remote-only entries (preview with --diff)")
   .option("--diff", "list changed/added/missing files against the PTR host without transferring anything")
   .parse(process.argv);
 
-const { pull, diff } = program.opts<{ pull: boolean; diff: boolean }>();
+const { pull, diff, delete: mirror } = program.opts<{ pull: boolean; diff: boolean; delete: boolean }>();
 if (pull && diff) fail("--pull and --diff are mutually exclusive");
+if (pull && mirror) fail("--delete is only available for pushes");
 
 const host = "arenacraft@logon.arenacraft.fun";
 const remoteRoot = "ptr";
@@ -57,8 +59,7 @@ const resourcesDir = join(repoRoot, "resources");
 const remoteUrl = `${host}:${remoteResources}/`;
 
 // `-c` (checksum) instead of rsync's size+mtime quick check: the PTR serves
-// this tree read-only, so identical files must not be rewritten. The sync is
-// additive (nothing is deleted).
+// this tree read-only, so identical files must not be rewritten.
 const rsyncFlags = [
   "-a",
   "-c",
@@ -139,7 +140,21 @@ if (!Bun.which("ssh")) fail("ssh not found in PATH");
 console.log(`repo: ${repoRoot}`);
 console.log(`host: ${host}:~/${remoteRoot}`);
 
-if (diff) {
+if (mirror) {
+  // A fresh checkout contains only .gitkeep. Never mirror that over PTR.
+  if (!existsSync(resourcesDir)) fail(`missing local directory: ${resourcesDir}`);
+  const entries = readdirSync(resourcesDir, { recursive: true, withFileTypes: true });
+  if (!entries.some((entry) => entry.isFile() && entry.name !== ".gitkeep")) {
+    fail("refusing --delete: local resources/ contains no assets");
+  }
+  await requireRemote();
+  rsyncFlags.push("--delete-delay", "--itemize-changes");
+}
+
+if (diff && mirror) {
+  await step("preview PTR mirror (dry run)", () =>
+    $`rsync ${diffFlags} --delete-delay ${resourcesDir}/ ${remoteUrl}`);
+} else if (diff) {
   await requireRemote();
   mkdirSync(resourcesDir, { recursive: true });
 
@@ -166,7 +181,9 @@ if (diff) {
 } else {
   if (!existsSync(resourcesDir)) fail(`missing local directory: ${resourcesDir}`);
 
-  await step(`create ~/${remoteResources} on ${host}`, () => $`ssh ${host} mkdir -p ${remoteResources}`);
+  if (!mirror) {
+    await step(`create ~/${remoteResources} on ${host}`, () => $`ssh ${host} mkdir -p ${remoteResources}`);
+  }
 
   const sizes = await $`du -sh ${resourcesDir}`.text();
   console.log("\nlocal: ", sizes.trim());

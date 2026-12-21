@@ -166,7 +166,8 @@ display-only tests, point launcher-server at `$stage` via `AC_DATA_DIR` and
 at the resource tree via `AC_RESOURCES_DIR`. Enable the launcher's PTR assets.
 
 `patch-R` mirrors the gitignored resource tree. `./scripts/sync_resources`
-copies assets to PTR and restarts launcher-server; it does not deploy DBCs and
-does not remove stale remote assets. Don't assume a rename or local deletion
-has removed a shipped file. Likewise, reverting a `.zon` change doesn't undo
+copies assets to PTR and restarts launcher-server. It leaves DBCs and stale
+remote assets alone by default. To remove PTR-only assets, review
+`./scripts/sync_resources --delete --diff` before pushing with `--delete`
+from a complete local tree. Reverting a `.zon` change doesn't undo
 an in-place upsert: restore clean DBCs before reapplying the desired overlays.

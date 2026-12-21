@@ -78,5 +78,7 @@ the original spell, remove preview rows and exceptions, and check references
 before retiring old skins or textures. Keep the approved binary appearance.
 
 Review changes before publishing. `patch-D` carries DBCs and `patch-R` carries
-resources. `scripts/sync_resources` is additive and restarts the PTR launcher.
+resources. `scripts/sync_resources` pushes additively by default and restarts
+the PTR launcher. Review `--delete --diff` before using `--delete` to mirror
+a complete local tree and remove all PTR-only entries.
 Get explicit approval before syncing, deploying or deleting remote files.
