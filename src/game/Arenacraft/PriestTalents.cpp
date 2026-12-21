@@ -2,7 +2,6 @@
 
 #include <cstddef>
 
-#include "DevRealm.hpp"
 #include "SharedDefines.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
@@ -103,12 +102,12 @@ bool isSmite(uint32_t spellId) { return contains(SmiteSpells, spellId); }
 
 bool prayerOfHealingAppliesArchangel(uint32_t spellId, Unit const* caster)
 {
-  return isDevRealm() && caster && isPrayerOfHealing(spellId) && caster->HasAura(ArchangelsPrayerSpellId);
+  return caster && isPrayerOfHealing(spellId) && caster->HasAura(ArchangelsPrayerSpellId);
 }
 
 int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spellInfo)
 {
-  if (!isDevRealm() || !caster || !isEmpoweredHealingHeal(spellInfo))
+  if (!caster || !isEmpoweredHealingHeal(spellInfo))
     return 0;
 
   for (uint32_t rankSpell : EmpoweredHealingRankSpells)
@@ -129,7 +128,7 @@ int32_t empoweredHealingManaRefundPct(Unit const* caster, SpellInfo const* spell
 
 void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo, int32_t effectiveHeal)
 {
-  if (!isDevRealm() || !caster || !target || !spellInfo || effectiveHeal <= 0)
+  if (!caster || !target || !spellInfo || effectiveHeal <= 0)
     return;
 
   if (caster->GetTypeId() != TYPEID_PLAYER || !target->IsAlive())
@@ -164,7 +163,7 @@ void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo,
   target->CastRolledPeriodicSpell(caster, HealingRemnantSpellId, SPELL_AURA_PERIODIC_HEAL, perTick, EFFECT_0);
 }
 
-bool isSurgeOfLightTalent(uint32_t spellId) { return isDevRealm() && contains(SurgeOfLightTalentSpells, spellId); }
+bool isSurgeOfLightTalent(uint32_t spellId) { return contains(SurgeOfLightTalentSpells, spellId); }
 
 uint32_t surgeOfLightBuff(uint32_t procSpellId)
 {

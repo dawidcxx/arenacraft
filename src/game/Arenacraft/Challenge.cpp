@@ -122,7 +122,7 @@ private:
       for (Player* member : *side)
         if (!member->GetSession()->CanQueueWithPatches())
         {
-          handler->SendErrorMessage("All players must finish PTR patch verification before a challenge.");
+          handler->SendErrorMessage("All players must finish client patch verification before a challenge.");
           return false;
         }
 

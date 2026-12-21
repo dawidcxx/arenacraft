@@ -1,6 +1,5 @@
 #include "Challenge.hpp"
 #include "CosmeticVendor.hpp"
-#include "DevRealm.hpp"
 #include "Doomclaw.hpp"
 #include "GeneralGoodsVendor.hpp"
 #include "ItemVendor.hpp"
@@ -15,7 +14,6 @@
 
 void AddArenacraftScripts()
 {
-  new arenacraft::DevRealmWorldScript();
   new arenacraft::ItemVendor();
   new arenacraft::ItemVendorStock();
   new arenacraft::GeneralGoodsVendor();

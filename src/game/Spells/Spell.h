@@ -662,7 +662,7 @@ protected:
   bool  m_autoRepeat;
   uint8 m_runesState;
 
-  // Arenacraft PTR priest talents: once-per-cast bookkeeping.
+  // Arenacraft priest talents: once-per-cast bookkeeping.
   bool m_prayerOfHealingArchangelApplied;
   bool m_empoweredHealingRefunded;
 

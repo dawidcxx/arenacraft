@@ -158,16 +158,15 @@ new ID, query the staged file directly. Spell diffs compare localized strings
 by their text, not their offsets; other tables need an explicit `:str` for
 string columns.
 
-The dev worldserver applies overlays before loading DBCs; launcher-server
-packs `patch-D` from the DBCs already on disk, filtered by `dbc_files` in
-`src/launcher-server/patches.zig`. Start worldserver first when they share the
-directory, then restart launcher-server to rebuild **both** archives. For
-display-only tests, point launcher-server at `$stage` via `AC_DATA_DIR` and
-at the resource tree via `AC_RESOURCES_DIR`. Enable the launcher's PTR assets.
+Worldservers apply overlays before loading DBCs. The deployed launcher applies
+the overlays to a private DBC copy and packs `patch-D` from the files listed
+in `src/launcher-server/patches.zig`. For display-only tests, point
+launcher-server at `$stage` via `AC_DATA_DIR` and at the resource tree via
+`AC_RESOURCES_DIR`, then launch with Arenacraft selected.
 
 `patch-R` mirrors the gitignored resource tree. `./scripts/sync_resources`
-copies assets to PTR and restarts launcher-server. It leaves DBCs and stale
-remote assets alone by default. To remove PTR-only assets, review
+copies assets to the shared launcher and restarts it. It leaves DBCs and stale
+remote assets alone by default. To remove remote-only assets, review
 `./scripts/sync_resources --delete --diff` before pushing with `--delete`
 from a complete local tree. Reverting a `.zon` change doesn't undo
 an in-place upsert: restore clean DBCs before reapplying the desired overlays.

@@ -9383,7 +9383,7 @@ bool Unit::HandleProcTriggerSpell(Unit* victim, uint32 damage, AuraEffect* trigg
     }
     case SPELLFAMILY_PRIEST:
     {
-      // Arenacraft PTR: Surge of Light is split into two independent procs.
+      // Arenacraft: Surge of Light is split into two independent procs.
       // The talent keeps its crit-only proc from `spell_proc_event` -33150,
       // but only Flash Heal and Smite criticals are valid: Flash Heal grants
       // the instant/free Smite, Smite grants the instant/free Flash Heal, and
@@ -12363,7 +12363,7 @@ int32 Unit::SpellBaseDamageBonusDone(SpellSchoolMask schoolMask)
       {
         // PTR Spiritual Guidance: convert spell crit into spell power instead
         // of Spirit (see SpiritualGuidance.hpp and the Spell.dbc overlay).
-        if (arenacraft::spiritualGuidance::isReworkedSpell((*i)->GetSpellInfo()->Id))
+        if (arenacraft::spiritualGuidance::isRankSpell((*i)->GetSpellInfo()->Id))
         {
           SpellSchools critSchool = GetFirstSchoolInMask(schoolMask);
           if (critSchool == SPELL_SCHOOL_NORMAL)
@@ -13156,7 +13156,7 @@ int32 Unit::SpellBaseHealingBonusDone(SpellSchoolMask schoolMask)
          ++i)
     {
       // PTR Spiritual Guidance: same crit conversion as the damage aura.
-      if (arenacraft::spiritualGuidance::isReworkedSpell((*i)->GetSpellInfo()->Id))
+      if (arenacraft::spiritualGuidance::isRankSpell((*i)->GetSpellInfo()->Id))
       {
         SpellSchools critSchool = GetFirstSchoolInMask(schoolMask);
         if (critSchool == SPELL_SCHOOL_NORMAL)

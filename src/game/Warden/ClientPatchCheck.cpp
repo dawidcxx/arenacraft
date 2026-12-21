@@ -1,7 +1,6 @@
-#include "PtrPatchCheck.h"
+#include "ClientPatchCheck.h"
 #include "Chat.h"
 #include "CryptoConstants.h"
-#include "DevRealm.hpp"
 #include "Log.h"
 #include "Opcodes.h"
 #include "Player.h"
@@ -34,7 +33,7 @@ std::optional<ClientManifests> parseManifestResults(std::span<uint8 const> bytes
   return result;
 }
 
-bool PtrPatchCheck::AcceptOpcode(uint8 opcode)
+bool ClientPatchCheck::AcceptOpcode(uint8 opcode)
 {
   if (stage == Stage::Module && opcode == WARDEN_CMSG_MODULE_MISSING)
     stage = Stage::Transfer;
@@ -53,13 +52,13 @@ bool PtrPatchCheck::AcceptOpcode(uint8 opcode)
   return true;
 }
 
-void PtrPatchCheck::Fail(std::string reason)
+void ClientPatchCheck::Fail(std::string reason)
 {
   error = std::move(reason);
   stage = Stage::Failed;
 }
 
-void PtrPatchCheck::HandleData(ByteBuffer& packet)
+void ClientPatchCheck::HandleData(ByteBuffer& packet)
 {
   if (packet.size() - packet.rpos() >= 6)
   {
@@ -81,13 +80,12 @@ void PtrPatchCheck::HandleData(ByteBuffer& packet)
   Fail("Invalid patch verification reply");
 }
 
-bool PtrPatchCheck::CanQueue() const { return stage == Stage::Passed; }
+bool ClientPatchCheck::CanQueue() const { return stage == Stage::Passed; }
 
-void PtrPatchCheck::Update(Warden& warden, uint32 diff)
+void ClientPatchCheck::Update(Warden& warden, uint32 diff)
 {
   auto session = warden._session;
-  if (stage == Stage::Passed || stage == Stage::Done || !isDevRealm() || !session->GetPlayer() ||
-      !session->GetPlayer()->IsInWorld())
+  if (stage == Stage::Passed || stage == Stage::Done || !session->GetPlayer() || !session->GetPlayer()->IsInWorld())
     return;
 
   if (stage == Stage::Warned)
@@ -97,7 +95,7 @@ void PtrPatchCheck::Update(Warden& warden, uint32 diff)
     else
     {
       stage = Stage::Done;
-      session->KickPlayer("PTR patch verification failed");
+      session->KickPlayer("Client patch verification failed");
     }
     return;
   }
@@ -122,7 +120,7 @@ void PtrPatchCheck::Update(Warden& warden, uint32 diff)
   {
     if (client[0] && client[1])
     {
-      LOG_INFO("server", "PTR patch: account {} verified D and R", session->GetAccountId());
+      LOG_INFO("server", "Client patch: account {} verified D and R", session->GetAccountId());
       stage = Stage::Passed;
       return;
     }
@@ -140,10 +138,10 @@ void PtrPatchCheck::Update(Warden& warden, uint32 diff)
     }
     Fail(stage == Stage::Requested ? "Patch verification timed out" : "Windows verification handshake timed out");
   }
-  LOG_INFO("server", "PTR patch: account {} {} (disconnect in 20s)", session->GetAccountId(), error);
+  LOG_INFO("server", "Client patch: account {} {} (disconnect in 20s)", session->GetAccountId(), error);
   ChatHandler chat(session);
-  chat.SendNotification("Arenacraft PTR: patch check failed. See chat for help. Disconnecting in 20 seconds.");
-  chat.PSendSysMessage("|cffffcc00Arenacraft PTR|r  |cffff6666{}|r", error);
+  chat.SendNotification("Arenacraft: patch check failed. See chat for help. Disconnecting in 20 seconds.");
+  chat.PSendSysMessage("|cffffcc00Arenacraft|r  |cffff6666{}|r", error);
   chat.SendSysMessage(
       "Close WoW and start the game through the |cffffcc00Arenacraft Launcher|r to install both patches.");
   chat.SendSysMessage("Need the launcher? Ask in our Discord: |cff66ccffdiscord.gg/tj2DVNQmj2|r");

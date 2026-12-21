@@ -3040,7 +3040,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     unitTarget->getHostileRefMgr().threatAssist(caster, float(gain) * 0.5f, m_spellInfo);
     m_healing = gain;
 
-    // Arenacraft PTR: Empowered Healing refunds mana on a critical Greater Heal
+    // Arenacraft: Empowered Healing refunds mana on a critical Greater Heal
     // / Flash Heal / Binding Heal. Binding Heal can crit on both targets, so
     // refund at most once per cast.
     if (crit && !m_empoweredHealingRefunded)
@@ -3053,7 +3053,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
       }
     }
 
-    // Arenacraft PTR: Archangel's Prayer makes Prayer of Healing hand Archangel
+    // Arenacraft: Archangel's Prayer makes Prayer of Healing hand Archangel
     // to every ally it heals, and to the priest once per cast (even when the
     // priest is outside the heal radius).
     if (arenacraft::priest::prayerOfHealingAppliesArchangel(m_spellInfo->Id, caster))
@@ -3068,7 +3068,7 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
       }
     }
 
-    // Arenacraft PTR: Divine Providence leaves a Healing Remnant on the target,
+    // Arenacraft: Divine Providence leaves a Healing Remnant on the target,
     // based on the health actually restored by Flash Heal / Greater Heal.
     arenacraft::priest::applyHealingRemnant(caster, unitTarget, m_spellInfo, m_healing);
 

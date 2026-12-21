@@ -40,4 +40,5 @@ void GrantStartingDeathKnightSpells(Player* player);
 // carry (hunter pet commands, druid forms, warlock summons, warrior stances,
 // ...). Mage teleports/portals are intentionally omitted (PvP-only server).
 void GrantStartingSpells(Player* player);
+void GrantCustomStartingSpells(Player* player);
 } // namespace arenacraft

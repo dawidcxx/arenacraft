@@ -13,17 +13,13 @@ class Unit;
 // SpellBaseHealingBonusDone.
 namespace arenacraft::spiritualGuidance
 {
-// The five rank spells of the talent, regardless of realm.
+// The five rank spells of the talent.
 [[nodiscard]] bool isRankSpell(uint32_t spellId);
-
-// True on the PTR realm (AC_IS_DEV_REALM=1) for the rank spells: the server
-// then uses the crit conversion above instead of the DBC Spirit behaviour.
-[[nodiscard]] bool isReworkedSpell(uint32_t spellId);
 
 // Spell power granted by one rank effect. `effectAmount` is the DBC effect
 // value (2/4/6/8/10 for ranks 1-5), i.e. spell power per 1% crit.
 [[nodiscard]] float spellPower(float spellCritPercent, int32_t effectAmount);
 
-// True when the unit carries a Spiritual Guidance rank aura on the PTR realm.
+// True when the unit carries a Spiritual Guidance rank aura.
 [[nodiscard]] bool isReworked(Unit const* unit);
 } // namespace arenacraft::spiritualGuidance

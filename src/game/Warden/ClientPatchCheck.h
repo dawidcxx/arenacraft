@@ -14,7 +14,7 @@ namespace arenacraft
 using ClientManifests = std::array<bool, 2>;
 std::optional<ClientManifests> parseManifestResults(std::span<uint8 const> bytes);
 
-class PtrPatchCheck
+class ClientPatchCheck
 {
 public:
   bool AcceptOpcode(uint8 opcode);

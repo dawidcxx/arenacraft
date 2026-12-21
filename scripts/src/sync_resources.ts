@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
 /**
- * sync_resources - sync the local `resources/` tree with the PTR host.
+ * sync_resources - sync the local `resources/` tree with the shared launcher.
  *
- * Push (default) publishes `resources/` to the PTR host and restarts the
+ * Push (default) publishes `resources/` to the host and restarts the
  * launcher so it rebuilds `patch-R.mpq`:
  *
- *   1. rsync `resources/` into `~/ptr/resources` on the host;
+ *   1. rsync `resources/` into `~/resources` on the host;
  *   2. restart `podman-arenacraft-launcher` through the sudo rule in
  *      arenacraft-infra.
  *
- * The PTR launcher container mounts the deploy user's home read-only:
+ * The launcher container mounts the resource directory read-only:
  *
- *   ~/ptr/resources -> AC_RESOURCES_DIR (launcher-server, patch-R)
+ *   ~/resources -> AC_RESOURCES_DIR (launcher-server, patch-R)
  *
  * `ac launcher-server` packs patch-R once at startup, so the restart at the end
  * is what makes a new model/texture/icon reach clients; without it the new
@@ -40,26 +40,24 @@ import { repoRoot } from "./lib/repo.ts";
 const program = new Command();
 program
   .name("sync_resources")
-  .description("Publish resources/ to the PTR host, pull it back down, or diff the two trees.")
-  .option("--pull", "copy ~/ptr/resources down into the local resources/ tree instead of pushing")
-  .option("--delete", "mirror local resources/ to PTR, deleting remote-only entries (preview with --diff)")
-  .option("--diff", "list changed/added/missing files against the PTR host without transferring anything")
+  .description("Publish resources/ for both Arenacraft realms, pull it back down, or diff the two trees.")
+  .option("--pull", "copy ~/resources down into the local resources/ tree instead of pushing")
+  .option("--delete", "mirror local resources/, deleting remote-only entries (preview with --diff)")
+  .option("--diff", "list changed/added/missing files without transferring anything")
   .parse(process.argv);
 
 const { pull, diff, delete: mirror } = program.opts<{ pull: boolean; diff: boolean; delete: boolean }>();
 if (pull && diff) fail("--pull and --diff are mutually exclusive");
 if (pull && mirror) fail("--delete is only available for pushes");
 
-const host = "arenacraft@logon.arenacraft.fun";
-const remoteRoot = "ptr";
-const remoteResources = `${remoteRoot}/resources`;
+const host = process.env.ARENACRAFT_HOST ?? "arenacraft@logon.arenacraft.fun";
+const remoteResources = "resources";
 const service = "podman-arenacraft-launcher";
 
 const resourcesDir = join(repoRoot, "resources");
 const remoteUrl = `${host}:${remoteResources}/`;
 
-// `-c` (checksum) instead of rsync's size+mtime quick check: the PTR serves
-// this tree read-only, so identical files must not be rewritten.
+// `-c` compares content, so identical files are not rewritten.
 const rsyncFlags = [
   "-a",
   "-c",
@@ -138,10 +136,10 @@ if (!Bun.which("rsync")) fail("rsync not found in PATH");
 if (!Bun.which("ssh")) fail("ssh not found in PATH");
 
 console.log(`repo: ${repoRoot}`);
-console.log(`host: ${host}:~/${remoteRoot}`);
+console.log(`host: ${host}:~/${remoteResources}`);
 
 if (mirror) {
-  // A fresh checkout contains only .gitkeep. Never mirror that over PTR.
+  // A fresh checkout contains only .gitkeep. Never mirror that over the server.
   if (!existsSync(resourcesDir)) fail(`missing local directory: ${resourcesDir}`);
   const entries = readdirSync(resourcesDir, { recursive: true, withFileTypes: true });
   if (!entries.some((entry) => entry.isFile() && entry.name !== ".gitkeep")) {
@@ -152,20 +150,20 @@ if (mirror) {
 }
 
 if (diff && mirror) {
-  await step("preview PTR mirror (dry run)", () =>
+  await step("preview resource mirror (dry run)", () =>
     $`rsync ${diffFlags} --delete-delay ${resourcesDir}/ ${remoteUrl}`);
 } else if (diff) {
   await requireRemote();
   mkdirSync(resourcesDir, { recursive: true });
 
-  // remote -> local: newly created files are on the PTR only, the rest differ.
+  // remote -> local: newly created files are on the host only, the rest differ.
   const down = await scan(remoteUrl, `${resourcesDir}/`);
-  // local -> remote: newly created files exist locally only (missing on PTR).
+  // local -> remote: newly created files exist locally only.
   const up = await scan(`${resourcesDir}/`, remoteUrl);
 
-  printList("added (on PTR, not local)", down.filter((t) => t.created).map((t) => t.path));
+  printList("added (on host, not local)", down.filter((t) => t.created).map((t) => t.path));
   printList("changed (different content)", down.filter((t) => !t.created).map((t) => t.path));
-  printList("missing (local, not on PTR)", up.filter((t) => t.created).map((t) => t.path));
+  printList("missing (local, not on host)", up.filter((t) => t.created).map((t) => t.path));
 } else if (pull) {
   await requireRemote();
 

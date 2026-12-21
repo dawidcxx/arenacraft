@@ -78,8 +78,7 @@ spell power by $s1 for every 1% of your total spell critical strike chance."
 rate (2/4/6/8/10 spell power per 1% crit). Because the description is field
 170, each row reproduces fields 0-170.
 The server-side conversion lives in
-`src/game/Arenacraft/SpiritualGuidance.cpp` and is gated on
-`AC_IS_DEV_REALM` (see [server_side_balance](server_side_balance.md)).
+`src/game/Arenacraft/SpiritualGuidance.cpp` (see [server_side_balance](server_side_balance.md)).
 
 The same file rewrites the two Improved Sinister Strike ranks
 (13732/13863, fields 0-170) so the Combat talent tooltip describes the live
@@ -696,9 +695,8 @@ AC_DATA_DIR=/tmp/stage ./zig-out/bin/ac launcher-server
 Pointing the tool directly at `data/dbc` also works, but leaves the working tree
 modified; prefer a staging copy when the server reads the same directory.
 
-On the dev realm (`AC_IS_DEV_REALM=1`) a manual run is not required: `worldserver`
+On both realms, a manual run is unnecessary: `worldserver`
 calls the same pipeline on `<DataDir>/dbc` just before `LoadDBCStores`, so a
 forgotten overlay cannot leave the server on stale rows (and it aborts startup
-if the overlay cannot be applied). Start `worldserver` before `launcher-server`
-if the latter packs `patch-D` from the same directory, so it sees the patched
-files.
+if the overlay cannot be applied). The deployed launcher applies the overlays
+to its own copy of the DBCs before packing `patch-D`.

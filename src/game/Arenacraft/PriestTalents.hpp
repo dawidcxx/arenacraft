@@ -67,9 +67,8 @@ inline constexpr uint8_t  HealingRemnantTicks           = 4;
 // ticks of an older remnant into the new one (Deep Wounds-style stacking).
 void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo, int32_t effectiveHeal);
 
-// PTR Surge of Light: the talent ranks (33150/33154) dispatch to one of the two
-// replacement buffs from Unit::HandleProcTriggerSpell. Returns false outside
-// the dev realm so production keeps the stock 33151 behavior.
+// Surge of Light ranks (33150/33154) dispatch to one of the two
+// replacement buffs from Unit::HandleProcTriggerSpell.
 [[nodiscard]] bool isSurgeOfLightTalent(uint32_t spellId);
 
 // Buff granted by a Surge of Light critical: Flash Heal criticals grant the
@@ -78,7 +77,7 @@ void applyHealingRemnant(Unit* caster, Unit* target, SpellInfo const* spellInfo,
 [[nodiscard]] uint32_t surgeOfLightBuff(uint32_t procSpellId);
 [[nodiscard]] uint32_t surgeOfLightBuff(SpellInfo const* procSpell);
 
-// PTR Surge of Light: charge cap for one of the two buffs, given the aura's
+// Surge of Light: charge cap for one of the two buffs, given the aura's
 // current charges. Returns 0 for unrelated spells (callers keep the DBC value).
 // A fresh aura (0 charges) has a cap of 1; every refresh adds one, capped at 2.
 [[nodiscard]] uint32_t surgeOfLightMaxCharges(uint32_t spellId, uint8_t currentCharges);

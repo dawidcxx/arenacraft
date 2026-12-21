@@ -72,13 +72,14 @@ different facings and victim sizes, recoil, fade, and repeat casts. Report
 which checks ran and which still need a client.
 
 For comparison, prefer a staged visual swap. If a separate test spell is
-needed, restrict it to the dev realm, keep it out of talents, and record
+needed, keep it out of player talents and record
 every temporary ID and gameplay exception. On approval, wire the effect to
 the original spell, remove preview rows and exceptions, and check references
 before retiring old skins or textures. Keep the approved binary appearance.
 
 Review changes before publishing. `patch-D` carries DBCs and `patch-R` carries
 resources. `scripts/sync_resources` pushes additively by default and restarts
-the PTR launcher. Review `--delete --diff` before using `--delete` to mirror
-a complete local tree and remove all PTR-only entries.
+the shared launcher. Review `--delete --diff` before using `--delete` to mirror
+a complete local tree and remove remote-only entries. Coordinate incompatible
+client changes with a live promotion.
 Get explicit approval before syncing, deploying or deleting remote files.

@@ -113,12 +113,6 @@ pub const App = struct {
     /// other view or state.
     update_progress: ?*gui.Progress = null,
     update_status: ?*gui.Label = null,
-    /// PTR checkbox of the home view; null in every other view.
-    ptr_checkbox: ?*gui.Checkbox = null,
-    /// Opt-in for the work-in-progress PTR assets. Only honoured on an
-    /// Arenacraft realm, where it starts ticked; off everywhere else so the WIP
-    /// DBCs/resources never follow a player to another server.
-    ptr_selected: bool = false,
     /// Tagline under the title, chosen once per start by `pickTagline`.
     tagline: []const u8,
     /// Controls of the realm view; reset by `showView` since the switch
@@ -137,7 +131,6 @@ pub const App = struct {
         self.view = view;
         self.update_progress = null;
         self.update_status = null;
-        self.ptr_checkbox = null;
 
         // The switcher must not mutate the committed list while the player is
         // still deciding, so it starts from a deep copy.
@@ -171,10 +164,6 @@ pub const App = struct {
         self.realms.deinit();
         self.realms.* = committed;
 
-        // PTR assets are an Arenacraft-realm feature: selecting our realm
-        // ticks the box again (it is the default there), leaving it clears it
-        // so the WIP assets can never follow a player to another server.
-        self.ptr_selected = patcher.isArenacraftRealm(self.realms.activeHost());
         return true;
     }
 
@@ -192,16 +181,13 @@ pub const App = struct {
             std.Io.Dir.cwd().openDir(self.io, path, .{ .iterate = true });
     }
 
-    /// Rename the patch files to match the current realm and PTR choice: enabled
-    /// only on an Arenacraft realm with the PTR checkbox ticked, disabled for
-    /// every other realm (so the client does not load our custom DBCs/assets).
+    /// Activate the patch files for Arenacraft and disable them for other realms.
     /// Returns false after showing the reason when the rename fails.
     pub fn syncPatchState(self: *App) bool {
-        const enabled = patcher.isArenacraftRealm(self.realms.activeHost()) and self.ptr_selected;
-        std.log.info("patch state: {s} (realm {s}, PTR {s})", .{
+        const enabled = patcher.isArenacraftRealm(self.realms.activeHost());
+        std.log.info("patch state: {s} (realm {s})", .{
             if (enabled) "enabled" else "disabled",
             self.realms.activeHost(),
-            if (self.ptr_selected) "on" else "off",
         });
         const dir = self.openDataDir() catch |err| {
             patchStateError(err);
@@ -214,16 +200,6 @@ pub const App = struct {
             return false;
         };
         return true;
-    }
-
-    /// Toggle the work-in-progress PTR assets. The patch files are renamed right
-    /// away, like a realm switch, so a direct `Wow.exe` start follows the choice.
-    pub fn setPtrSelected(self: *App, selected: bool) void {
-        if (self.ptr_selected == selected) return;
-
-        self.ptr_selected = selected;
-        std.log.info("PTR assets: {s}", .{if (selected) "on" else "off"});
-        _ = self.syncPatchState();
     }
 
     pub fn beginUpdate(self: *App) void {

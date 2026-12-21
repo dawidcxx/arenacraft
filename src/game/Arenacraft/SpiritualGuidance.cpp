@@ -1,6 +1,5 @@
 #include "SpiritualGuidance.hpp"
 
-#include "DevRealm.hpp"
 #include "Unit.h"
 
 namespace arenacraft::spiritualGuidance
@@ -19,8 +18,6 @@ bool isRankSpell(uint32_t spellId)
   return false;
 }
 
-bool isReworkedSpell(uint32_t spellId) { return isDevRealm() && isRankSpell(spellId); }
-
 float spellPower(float spellCritPercent, int32_t effectAmount)
 {
   // EffectBasePoints are 1/3/5/7/9, so the DBC effect value already is the
@@ -30,7 +27,7 @@ float spellPower(float spellCritPercent, int32_t effectAmount)
 
 bool isReworked(Unit const* unit)
 {
-  if (!isDevRealm() || !unit)
+  if (!unit)
     return false;
 
   for (uint32_t rankSpell : RankSpells)

@@ -50,8 +50,7 @@ tightly.
    the client. Add any other new DBC the same way.
 
 4. **Stock it** – add the item id to the code-defined vendor lists
-   (`ItemVendorItems.cpp`, `GlyphVendorItems.cpp`, ...). Work-in-progress items
-   should only be stocked when `arenacraft::isDevRealm()` is true.
+    (`ItemVendorItems.cpp`, `GlyphVendorItems.cpp`, ...).
 
 5. **Apply and test**:
 
@@ -60,8 +59,7 @@ tightly.
    ./zig-out/bin/ac db-update
    ```
 
-   `worldserver` does the overlay step by itself on the dev realm
-   (`AC_IS_DEV_REALM=1`) before `LoadDBCStores`.
+    `worldserver` applies the overlays before `LoadDBCStores` on both realms.
 
 ## Glyphs
 
@@ -115,6 +113,4 @@ item_template.spellid_1
   cast bar even though the server-side timer is 5 sec. Without the glyph the
   packet timer is zero, so the forced bar is empty/instant.
 
-The item is stocked in the Hunter glyph list only on the dev realm. Its DBC
-rows are part of the PTR overlay; on a realm without them the item template
-still loads but the item has no working on-use spell.
+Both realms stock the item in the Hunter glyph list and ship its DBC rows.

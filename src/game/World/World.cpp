@@ -42,7 +42,6 @@
 #include "DBCStores.h"
 #include "DatabaseEnv.h"
 #include "DbcOverlay.h"
-#include "DevRealm.hpp"
 #include "DisableMgr.h"
 #include "DynamicVisibility.h"
 #include "GameEventMgr.h"
@@ -1746,20 +1745,13 @@ void World::SetInitialWorldSettings()
   ///- Custom Hook for loading DB items
   sScriptMgr->OnLoadCustomDatabaseTable();
 
-  // Arenacraft: on the dev realm, re-apply the compiled-in DBC overlays before
-  // any DBC is read. This makes a forgotten `ac dbc-overlay data/dbc` harmless:
-  // the worldserver itself upserts src/dbc-overlay/zon/*.zon into `<DataDir>/dbc`.
-  // `dbcOverlayRun` only writes files whose bytes change, so a clean startup is
-  // still a no-op.
-  if (arenacraft::isDevRealm())
+  // Apply the release's DBC overlays before loading any DBC stores.
+  std::string const dbcDir = _dataPath + "dbc";
+  LOG_INFO("server.loading", "Applying DBC overlays to {}", dbcDir);
+  if (dbcOverlayRun(dbcDir.c_str()) != 0)
   {
-    std::string const dbcDir = _dataPath + "dbc";
-    LOG_INFO("server.loading", "Dev realm: applying DBC overlays to {}", dbcDir);
-    if (dbcOverlayRun(dbcDir.c_str()) != 0)
-    {
-      LOG_ERROR("server.loading", "Dev realm: DBC overlay failed for {}", dbcDir);
-      exit(1);
-    }
+    LOG_ERROR("server.loading", "DBC overlay failed for {}", dbcDir);
+    exit(1);
   }
 
   ///- Load the DBC files

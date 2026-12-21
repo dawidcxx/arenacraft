@@ -731,7 +731,7 @@ void WorldSession::HandleBattlemasterJoinArena(WorldPacket& recvData)
                                          { verified &= member->GetSession()->CanQueueWithPatches(); });
   if (!verified)
   {
-    ChatHandler(this).SendSysMessage("All players must finish PTR patch verification before queueing.");
+    ChatHandler(this).SendSysMessage("All players must finish client patch verification before queueing.");
     return;
   }
 

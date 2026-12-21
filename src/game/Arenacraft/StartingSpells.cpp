@@ -1,6 +1,5 @@
 #include "CharacterCreation.hpp"
 
-#include "DevRealm.hpp"
 #include "Player.h"
 #include "SharedDefines.h"
 
@@ -2122,10 +2121,8 @@ std::unordered_map<uint8, std::vector<uint32>> const ClassSpells = {
      }},
 };
 
-// PTR-only starting spells, keyed the same way as ClassSpells. This is the
-// single list to look at for "what is a dev-realm experiment"; the entries are
-// only granted when AC_IS_DEV_REALM is on, so the live realm never learns them.
-std::unordered_map<uint8, std::vector<uint32>> const DevClassSpells = {
+// Also grant these abilities when loading existing level-80 characters.
+std::unordered_map<uint8, std::vector<uint32>> const CustomClassSpells = {
     {CLASS_DRUID, {91002, 91013}}, // Stampeding Roar (bear/cat variants, MoP 106898 backport)
     {CLASS_PRIEST, {91003}},       // Leap of Faith (MoP 73325); Archangel comes from Archangel's Prayer
 };
@@ -2134,19 +2131,19 @@ std::unordered_map<uint8, std::vector<uint32>> const DevClassSpells = {
 
 void GrantStartingSpells(Player* player)
 {
-  auto learnAll = [player](std::vector<uint32> const& spells)
-  {
-    for (uint32 spellId : spells)
+  if (auto itr = ClassSpells.find(player->getClass()); itr != ClassSpells.end())
+    for (uint32 spellId : itr->second)
       if (!player->HasSpell(spellId))
         player->addSpell(spellId, SPEC_MASK_ALL, true);
-  };
 
-  if (auto itr = ClassSpells.find(player->getClass()); itr != ClassSpells.end())
-    learnAll(itr->second);
+  GrantCustomStartingSpells(player);
+}
 
-  if (!arenacraft::isDevRealm())
-    return;
-  if (auto itr = DevClassSpells.find(player->getClass()); itr != DevClassSpells.end())
-    learnAll(itr->second);
+void GrantCustomStartingSpells(Player* player)
+{
+  if (auto itr = CustomClassSpells.find(player->getClass()); itr != CustomClassSpells.end())
+    for (uint32 spellId : itr->second)
+      if (!player->HasSpell(spellId))
+        player->addSpell(spellId, SPEC_MASK_ALL, true);
 }
 } // namespace arenacraft

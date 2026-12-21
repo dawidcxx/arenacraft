@@ -70,47 +70,47 @@ in `nix develop` for WDBC and ZON queries.
 
 ## sync_resources
 
-Publishes the local `resources/` working tree to the PTR host (or pulls it back
-down) and, when pushing, restarts the launcher container. The PTR launcher
-mounts that tree read-only (`~/ptr/resources` -> `AC_RESOURCES_DIR`), and
+Publishes the local `resources/` working tree to the shared launcher host (or
+pulls it back down) and, when pushing, restarts the launcher container. The
+launcher mounts that tree read-only (`~/resources` -> `AC_RESOURCES_DIR`), and
 `ac launcher-server` packs `patch-R` once at startup, so the restart is what
 makes a model/texture/icon change reach clients.
 
 ```bash
-# push local resources/ to the PTR host and restart the launcher
+# push local resources/ and restart the launcher for both realms
 ./scripts/sync_resources
 
-# pull ~/ptr/resources from the PTR host into the local resources/
+# pull ~/resources from the host into the local resources/
 ./scripts/sync_resources --pull
 
 # list what a push/pull would move, without transferring anything
 ./scripts/sync_resources --diff
 
-# preview the exact mirror, then push and remove PTR-only entries
+# preview the exact mirror, then push and remove remote-only entries
 ./scripts/sync_resources --delete --diff
 ./scripts/sync_resources --delete
 ```
 
 Push (the default) always does the same two things:
 
-1. rsyncs `resources/` to `~/ptr/resources` on
+1. rsyncs `resources/` to `~/resources` on
    `arenacraft@logon.arenacraft.fun`;
 2. restarts `podman-arenacraft-launcher` via `sudo`.
 
-Pull (`--pull`) rsyncs `~/ptr/resources/` back into the local `resources/`
+Pull (`--pull`) rsyncs `~/resources/` back into the local `resources/`
 (creating it if needed) and restarts nothing — use it to recover files that
 only exist on the server.
 
 Diff (`--diff`) runs a checksumming dry run in both directions and prints three
 sorted lists, without touching either side:
 
-- `added` — on the PTR but not local;
+- `added` — on the host but not local;
 - `changed` — present on both sides with different content;
-- `missing` — local but not on the PTR.
+- `missing` — local but not on the host.
 
 `--pull` cannot be combined with `--diff` or `--delete`. Pushes and pulls are
 additive by default. Only use `--delete` with a complete local resource tree:
-it removes **all** PTR-only entries after transfers. Review `*deleting` lines
+it removes **all** remote-only entries after transfers. Review `*deleting` lines
 in `--delete --diff` first. The script refuses to mirror an empty checkout.
 
 Neither direction touches `data/` or runs `ac dbc-overlay`; DBCs, maps and the

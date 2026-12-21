@@ -309,7 +309,7 @@ blend overrides, multi-texture particles/ribbons and geoset remapping.
 - Cost note: `Spell.dbc` is ~47 MB uncompressed — only whitelist it when an overlay
   really changes it (e.g. setting `SpellVisual[0]` for a new spell). Setting the
   visual via `spell_dbc`/SQL is not an option — client must see the DBC.
-- PTR-only experiments: gate with `arenacraft::isDevRealm()` (`src/game/Arenacraft/DevRealm.hpp`).
+- Test on PTR before promoting live. Client assets are shared by both realms.
 
 ---
 

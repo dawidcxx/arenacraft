@@ -26,9 +26,7 @@ pub const patches = [_]Patch{ .d, .r };
 /// never see our patch set.
 pub const arenacraft_hosts = [_][]const u8{ "logon.arenacraft.fun", "127.0.0.1" };
 
-/// True when `host` is one of our realms. This is the one place that decides
-/// what counts as "ours": the PTR checkbox (home view) and the patch gate
-/// (`App.syncPatchState`, the update path) both use it.
+/// True when the launcher should install and enable Arenacraft assets.
 pub fn isArenacraftRealm(host: []const u8) bool {
     for (arenacraft_hosts) |ours| {
         if (std.ascii.eqlIgnoreCase(host, ours)) return true;

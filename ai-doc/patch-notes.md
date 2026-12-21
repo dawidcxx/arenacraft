@@ -48,11 +48,9 @@ behind each row; the comments are the source of truth for what the change does.
    - `ai-doc/dbc-overlay.md` — the full overlay reference, talent replacement
      workflow, id allocation.
    - `ai-doc/custom-items.md` — items and glyph chains.
-   - `ai-doc/server_side_balance.md` — server-side tweaks and the PTR/dev-realm
-     notes. If a change is documented as PTR-only there, keep `ptr: true` in
-     the entry (metadata only; the page does not render a PTR badge).
-   - `src/game/Arenacraft/DevRealm.hpp`, `StartingSpells.cpp` and
-     `Arenacraft/npcs/ItemVendor.cpp` — the actual `isDevRealm()` gates.
+    - `ai-doc/server_side_balance.md` — server-side tweaks.
+    - `StartingSpells.cpp` and `Arenacraft/npcs/ItemVendor.cpp` — learned
+      abilities and vendor availability.
 6. `ai-doc/spell-backport-playbook.md` and `ai-doc/client-spell-porting.md` —
    background only. Do not copy their internal ids into the page.
 
@@ -126,11 +124,8 @@ Rules:
 - `status`: `new` for an added spell/item/glyph, `changed` for a value/text
   tweak to something that already existed, `reworked` for a redesign or a
   talent-slot replacement.
-- `ptr`: set only when the content is limited to the PTR/dev realm, either
-  because it is gated on `arenacraft::isDevRealm()` or because the docs call it
-  PTR-only. The page keeps this as metadata and does not render a badge; remove
-  the flag when the change reaches production. Do not guess: check the code
-  paths named above.
+- `ptr`: optional release metadata for a change that has reached PTR but whose
+  build has not yet been promoted to live. Remove after promotion.
 - `ids`: sort ascending, deduplicate, and include every id a reader would need
   to find the change in the DBC overlay. For a glyph include the item id, the
   `GlyphProperties` id and the effect/on-use spell ids.
@@ -163,13 +158,11 @@ Rules:
 ## Worked example: a new custom spell
 
 Suppose `Spell.zon` gains a new Shaman ability `91202` with a buff `91203`, is
-added to the Restoration tab by `SkillLineAbility.zon`, and is gated on the dev
-realm.
+added to the Restoration tab by `SkillLineAbility.zon`.
 
 1. Add one `ability` entry, not two: the buff is part of the same feature.
 2. Set `ids: [91202, 91203]`, `wowClass: "Shaman"`, `spec: "Restoration"`.
-3. Set `ptr: true` if the `isDevRealm()` gate is real; it is metadata only,
-   `status: "new"`.
+3. Use `status: "new"`.
 4. Write the summary from the block comment in `Spell.zon`, with the cast time,
    cooldown, duration and any percentages.
 5. Fold the `SkillLineAbility` row and any icon/visual row into the same entry;

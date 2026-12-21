@@ -52,7 +52,7 @@ bool EnterArenaQueue(Player* player)
 
   if (!player->GetSession()->CanQueueWithPatches())
   {
-    Notify(player, "Finish PTR patch verification before queueing.");
+    Notify(player, "Finish client patch verification before queueing.");
     return false;
   }
 

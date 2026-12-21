@@ -115,8 +115,7 @@ from a small list at each start, then full-width **Launch Game**,
 **Change Realm** and **Quit** buttons down the column, like a phone home
 screen: one action per row, no side-by-side buttons. The realm the launch will
 use sits in the bottom-left corner as small secondary text (`realm: host`, with
-the host in semibold), with the **PTR** opt-in for the work-in-progress assets
-at the right edge of the same row; see [Asset updates](#asset-updates).
+the host in semibold).
 Nothing is written at startup, so a fresh installation gets its `realmlist.wtf`
 when the game is launched or a realm changes.
 
@@ -177,12 +176,8 @@ a message box explains why and the launcher stays open.
 
 ### Asset updates
 
-The custom DBCs/resources are the work-in-progress PTR set, so they are opt-in:
-the **PTR** checkbox at the right of the footer, next to `realm:`. It is only
-clickable on an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) but
-starts ticked there; switching realm ticks or clears it to match the realm.
-
-With PTR ticked and an Arenacraft realm selected, Launch compares the manifest
+When an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) is selected,
+Launch compares the manifest
 embedded in each local `Data/patch-*.mpq` with the server's manifest; if either
 differs it downloads the stale archive(s) to `Data/Download-patch-*.mpq`,
 verifies the embedded manifest, and only then renames them into place. The launch
@@ -190,11 +185,10 @@ button becomes a progress bar with a **Cancel Download** action while this runs;
 Change Realm is unavailable and the window close button still quits. A failed
 update keeps the old files, explains the reason, and does not start the game.
 
-With PTR unticked - or on any other realm - the launcher does not contact the
+On any other realm, the launcher does not contact the
 backend at all: the patch files are renamed to `Data/Arenacraft-D.disabled` /
 `Data/Arenacraft-R.disabled` so the client does not load Arenacraft's custom
-DBCs and assets. Ticking the box renames them back immediately, since the game
-is not running at that point.
+DBCs and assets. Switching back to Arenacraft reactivates them.
 
 ## Modules
 

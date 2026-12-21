@@ -25,7 +25,6 @@
 #include "CharacterPackets.h"
 #include "Common.h"
 #include "DatabaseEnv.h"
-#include "DevRealm.hpp"
 #include "FingerprintScripts.hpp"
 #include "GameTime.h"
 #include "Group.h"
@@ -1314,8 +1313,7 @@ void WorldSession::InitWarden(SessionKey const& k, std::string const& os)
   if (os == "Win")
   {
     _warden = std::make_unique<WardenWin>();
-    if (arenacraft::isDevRealm())
-      _warden->patchCheck.emplace();
+    _warden->patchCheck.emplace();
     _warden->Init(this, k);
   }
   else if (os == "OSX")
@@ -1328,7 +1326,7 @@ void WorldSession::InitWarden(SessionKey const& k, std::string const& os)
 
 bool WorldSession::CanQueueWithPatches() const
 {
-  return !arenacraft::isDevRealm() || (_warden && _warden->patchCheck && _warden->patchCheck->CanQueue());
+  return _warden && _warden->patchCheck && _warden->patchCheck->CanQueue();
 }
 
 Warden* WorldSession::GetWarden() { return &(*_warden); }

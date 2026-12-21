@@ -1,11 +1,11 @@
-#include "PtrPatchCheck.h"
+#include "ClientPatchCheck.h"
 #include "Warden.h"
 #include <doctest/doctest.h>
 #include <vector>
 
 using namespace arenacraft;
 
-TEST_CASE("PTR patch: missing files consume only a status byte")
+TEST_CASE("Client patch: missing files consume only a status byte")
 {
   for (bool d : {false, true})
     for (bool r : {false, true})
@@ -28,11 +28,11 @@ TEST_CASE("PTR patch: missing files consume only a status byte")
     }
 }
 
-TEST_CASE("PTR patch: module transfer is optional and early replies cannot grant access")
+TEST_CASE("Client patch: module transfer is optional and early replies cannot grant access")
 {
   for (bool cached : {false, true})
   {
-    PtrPatchCheck check;
+    ClientPatchCheck check;
     CHECK_FALSE(check.AcceptOpcode(WARDEN_CMSG_HASH_RESULT));
     if (!cached)
     {

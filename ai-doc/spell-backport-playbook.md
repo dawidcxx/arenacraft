@@ -48,11 +48,10 @@ See [query and field reference](client-spell-porting.md#spelldbc-field-map).
 
    `91999` is an example, not a reservation. The generated row is a starting point,
    not a spell design; increase the last field only if later fields are needed.
-3. If gameplay needs C++, change the core path in `src/game/` directly. Gate
-   work-in-progress behavior with `arenacraft::isDevRealm()`. Use
-   `DevClassSpells` in `src/game/Arenacraft/StartingSpells.cpp` only if PTR
-   characters should learn it automatically; use `.learn <id>` for a quick
-   test. For a class spellbook tab, mirror a relevant `SkillLineAbility` row.
+3. If gameplay needs C++, change the core path in `src/game/` directly. Use
+   `StartingSpells.cpp` for class abilities players should learn automatically,
+   or `.learn <id>` for a quick test. For a class spellbook tab, mirror a
+   relevant `SkillLineAbility` row.
 
 ## Verify and ship
 
@@ -60,8 +59,8 @@ Build `zig build ac`. Apply an overlay to a **clean staged copy of all DBCs**
 and check the exact ID or [diff the changed row](client-spell-porting.md#verification-and-delivery).
 For a client-visible edit, make sure the table is in `dbc_files`, then test the
 tooltip/visual and actual server behavior on PTR. Test hostile area effects with
-`.gm off`. If using the shared PTR DBC directory, deploy/start worldserver
-before restarting launcher-server. Only sync `resources/` if assets changed.
+`.gm off`. Only sync `resources/` if assets changed. Coordinate client changes
+that are incompatible with the deployed live build with a manual live promotion.
 
 For original MoP values, see [MoP source data](client-spell-porting.md#mop-source-data).
 For new M2s, see [Custom spell models](client-spell-porting.md#custom-spell-models-backported-visuals).

@@ -112,20 +112,12 @@ Worth knowing when reading a report:
 
 ## Asset updates
 
-Custom assets are the work-in-progress PTR set and are opt-in per launch: the
-**PTR** checkbox in the home footer. Launching with it ticked on an Arenacraft
-realm brings the local patch set up to date; launching with it unticked, or on
-any other realm, disables ours and never contacts the backend.
+Launching on Arenacraft brings the local patch set up to date. Launching on
+any other realm disables the patches and never contacts the backend.
 
 - **One realm predicate**: `patcher.isArenacraftRealm(host)` is the only place
   that decides what is "ours" (`logon.arenacraft.fun` or `127.0.0.1`,
-  case-insensitive). The checkbox's enabled state and the patch gate both use
-  it, so they cannot disagree.
-- **Patch gate**: patches are enabled only when
-  `isArenacraftRealm(realms.activeHost()) and app.ptr_selected`. The checkbox
-  starts ticked on our realm (`main` initialises it from the realmlist) and is
-  re-derived on Apply, so switching to a foreign realm clears it and switching
-  back ticks it again.
+  case-insensitive). Both patch activation and the update path use it.
 - **Version check**: the local archive's embedded `patch-X.sum.txt` is read
   with `mpq.zig` and compared with the server's `get_manifest` body. This is
   O(manifest), not O(archive), so a multi-GB patch costs the same as today's
@@ -133,9 +125,9 @@ any other realm, disables ours and never contacts the backend.
   line is an archive-format marker (`# arenacraft-patch v2`), so changing the
   MPQ layout forces a re-download even when every input checksum is unchanged.
 - **Patch files**: `Data/patch-D.mpq` + `Data/patch-R.mpq` while our realm is
-  active and PTR is ticked; `Data/Arenacraft-D.disabled` +
+  active; `Data/Arenacraft-D.disabled` +
   `Data/Arenacraft-R.disabled` otherwise. `patcher.setEnabled` performs the
-  renames; startup, a checkbox toggle and Apply sync immediately so a direct
+  renames; startup and Apply sync immediately so a direct
   `Wow.exe` start cannot load our custom DBCs on a foreign realm.
 - **Download**: stage into `Data/Download-patch-X.mpq`, verify the embedded
   manifest in the temp archive, then rename it over the active file and delete

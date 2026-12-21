@@ -187,9 +187,9 @@ patch archive; the launcher does exactly that instead of hashing the whole MPQ
 on every start. MD5 is used for cheap comparison, not authentication; the
 launcher transport is not a trust boundary.
 
-### PTR client verification
+### Client patch verification
 
-With `AC_IS_DEV_REALM=1`, worldserver asks the Windows Warden module to
+On both realms, worldserver asks the Windows Warden module to
 open `patch-D.sum.txt` and `patch-R.sum.txt` once per session after entering
 the world. **Any release with both readable manifests passes.** The server
 ignores the digest values. No launcher service, network lookup, data mount
@@ -197,9 +197,9 @@ or version synchronization is required for verification. A marker only
 proves that WoW can read that path; it cannot detect stale or damaged assets
 or authenticate the archive that supplied the file.
 
-Leave general `Warden.Enabled` off. The PTR path sends only two MPQ checks.
-Enforcement is automatic on dev realms. Filter worldserver logs for
-`PTR patch:`. Expect `verified D and R` with both installed. Close
+The client patch check sends only two MPQ checks, independently of general
+Warden settings. Filter worldserver logs for `Client patch:`. Expect
+`verified D and R` with both installed. Close
 WoW, move either MPQ out of Data, then start WoW directly and check that the
 log names the missing file. Repeat with both missing and with older patches.
 Run the launcher to restore the files.
@@ -269,11 +269,11 @@ AC_DATA_DIR="$PWD/data" \
   ./zig-out/bin/ac launcher-server --root ./launcher-files
 ```
 
-The PTR deployment mounts these two trees from `~/ptr` on the host; after a
-local resource change, `./scripts/sync_resources` rsyncs `resources/` there and
-restarts the launcher container so it rebuilds `patch-R` (see
-`scripts/README.md`). DBCs and the other `data/` trees are deployed separately,
-not by this script.
+One launcher serves both realms. It follows the PTR image and applies that
+image's overlays to a private copy of `~/ptr/data/dbc` before building
+`patch-D`. `./scripts/sync_resources` publishes local `resources/` to
+`~/resources` and restarts the launcher, rebuilding `patch-R` for both realms.
+Coordinate incompatible client patch changes with a live promotion.
 
 `ping` and `echo`:
 
