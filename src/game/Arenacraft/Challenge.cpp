@@ -11,6 +11,7 @@
 #include "Player.h"
 #include "SharedDefines.h"
 #include "SocialMgr.h"
+#include "WorldSession.h"
 
 #include <cstddef>
 #include <string>
@@ -116,6 +117,14 @@ private:
       handler->SendErrorMessage("Both sides must have the same number of players (1v1 or 2v2).");
       return false;
     }
+
+    for (auto const* side : {&mySide, &enemySide})
+      for (Player* member : *side)
+        if (!member->GetSession()->CanQueueWithPatches())
+        {
+          handler->SendErrorMessage("All players must finish PTR patch verification before a challenge.");
+          return false;
+        }
 
     for (Player* member : mySide)
       if (!Ready(member))

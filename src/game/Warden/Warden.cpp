@@ -95,6 +95,9 @@ void Warden::RequestModule()
 
 void Warden::Update(uint32 const diff)
 {
+  if (patchCheck)
+    return patchCheck->Update(*this, diff);
+
   if (!_initialized)
   {
     return;
@@ -317,6 +320,12 @@ void WorldSession::HandleWardenDataOpcode(WorldPacket& recvData)
   LOG_DEBUG("warden", "Got packet, opcode {:02X}, size {}", opcode, uint32(recvData.size()));
   recvData.hexlike();
 
+  if (_warden->patchCheck && !_warden->patchCheck->AcceptOpcode(opcode))
+  {
+    recvData.rfinish();
+    return;
+  }
+
   switch (opcode)
   {
   case WARDEN_CMSG_MODULE_MISSING:
@@ -333,7 +342,8 @@ void WorldSession::HandleWardenDataOpcode(WorldPacket& recvData)
     break;
   case WARDEN_CMSG_HASH_RESULT:
     _warden->HandleHashResult(recvData);
-    _warden->InitializeModule();
+    if (_warden->IsInitialized())
+      _warden->InitializeModule();
     break;
   case WARDEN_CMSG_MODULE_FAILED:
     LOG_DEBUG("warden", "NYI WARDEN_CMSG_MODULE_FAILED received!");

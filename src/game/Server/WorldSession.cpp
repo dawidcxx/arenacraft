@@ -25,6 +25,7 @@
 #include "CharacterPackets.h"
 #include "Common.h"
 #include "DatabaseEnv.h"
+#include "DevRealm.hpp"
 #include "FingerprintScripts.hpp"
 #include "GameTime.h"
 #include "Group.h"
@@ -993,8 +994,8 @@ void WorldSession::ReadMovementInfo(WorldPacket& data, MovementInfo* mi)
   if (mi->HasMovementFlag(MOVEMENTFLAG_SPLINE_ELEVATION))
     data >> mi->splineElevation;
 
-    //! Anti-cheat checks. Please keep them in seperate if () blocks to maintain a clear overview.
-    //! Might be subject to latency, so just remove improper flags.
+  //! Anti-cheat checks. Please keep them in seperate if () blocks to maintain a clear overview.
+  //! Might be subject to latency, so just remove improper flags.
 #ifdef ACORE_DEBUG
 #define REMOVE_VIOLATING_FLAGS(check, maskToRemove)                                                                    \
   {                                                                                                                    \
@@ -1313,6 +1314,8 @@ void WorldSession::InitWarden(SessionKey const& k, std::string const& os)
   if (os == "Win")
   {
     _warden = std::make_unique<WardenWin>();
+    if (arenacraft::isDevRealm())
+      _warden->patchCheck.emplace();
     _warden->Init(this, k);
   }
   else if (os == "OSX")
@@ -1321,6 +1324,11 @@ void WorldSession::InitWarden(SessionKey const& k, std::string const& os)
     // _warden = new WardenMac();
     // _warden->Init(this, k);
   }
+}
+
+bool WorldSession::CanQueueWithPatches() const
+{
+  return !arenacraft::isDevRealm() || (_warden && _warden->patchCheck && _warden->patchCheck->CanQueue());
 }
 
 Warden* WorldSession::GetWarden() { return &(*_warden); }

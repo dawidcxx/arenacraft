@@ -15,6 +15,7 @@
 #include "SoloqService.hpp"
 #include "SoloqTeam.hpp"
 #include "WorldPacket.h"
+#include "WorldSession.h"
 
 #include <array>
 #include <cstddef>
@@ -48,6 +49,12 @@ bool EnterArenaQueue(Player* player)
 {
   if (!player || player->InBattleground() || player->InBattlegroundQueue() || !player->HasFreeBattlegroundQueueId())
     return false;
+
+  if (!player->GetSession()->CanQueueWithPatches())
+  {
+    Notify(player, "Finish PTR patch verification before queueing.");
+    return false;
+  }
 
   Battleground* bgTemplate = sBattlegroundMgr->GetBattlegroundTemplate(BATTLEGROUND_AA);
   if (!bgTemplate)

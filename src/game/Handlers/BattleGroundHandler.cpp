@@ -725,6 +725,16 @@ void WorldSession::HandleBattlemasterJoinArena(WorldPacket& recvData)
 
   recvData >> guid >> arenaslot >> asGroup >> isRated;
 
+  bool verified = CanQueueWithPatches();
+  if (asGroup && _player->GetGroup())
+    _player->GetGroup()->DoForAllMembers([&](Player* member)
+                                         { verified &= member->GetSession()->CanQueueWithPatches(); });
+  if (!verified)
+  {
+    ChatHandler(this).SendSysMessage("All players must finish PTR patch verification before queueing.");
+    return;
+  }
+
   // can't queue for rated without a group
   if (isRated && !asGroup)
     return;
@@ -879,11 +889,11 @@ void WorldSession::HandleBattlemasterJoinArena(WorldPacket& recvData)
           return;
         }
 
-        uint32                  ratingSum = 0;
-        uint32                  mmrs[2]   = {0, 0};
-        uint32                  count     = 0;
-        ArenaTeam*              leaderTeam = nullptr;
-        bool                    missing    = false;
+        uint32     ratingSum  = 0;
+        uint32     mmrs[2]    = {0, 0};
+        uint32     count      = 0;
+        ArenaTeam* leaderTeam = nullptr;
+        bool       missing    = false;
         for (GroupReference* itr = grp->GetFirstMember(); itr != nullptr && count < 2; itr = itr->next())
         {
           Player* member = itr->GetSource();
@@ -893,7 +903,7 @@ void WorldSession::HandleBattlemasterJoinArena(WorldPacket& recvData)
             break;
           }
 
-          ArenaTeam*       team   = arenacraft::solo2v2::EnsureTeam(member->GetGUID());
+          ArenaTeam*       team    = arenacraft::solo2v2::EnsureTeam(member->GetGUID());
           ArenaTeamMember* tMember = team ? team->GetMember(member->GetGUID()) : nullptr;
           if (!tMember)
           {

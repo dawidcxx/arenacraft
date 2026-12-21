@@ -239,9 +239,12 @@ void WardenWin::HandleHashResult(ByteBuffer& buff)
   buff.rpos(buff.wpos());
 
   // Verify key
-  if (memcmp(buff.contents() + 1, Module.ClientKeySeedHash, Acore::Crypto::Constants::SHA1_DIGEST_LENGTH_BYTES) != 0)
+  if (buff.size() != 1 + Acore::Crypto::Constants::SHA1_DIGEST_LENGTH_BYTES ||
+      memcmp(buff.contents() + 1, Module.ClientKeySeedHash, Acore::Crypto::Constants::SHA1_DIGEST_LENGTH_BYTES) != 0)
   {
     LOG_DEBUG("warden", "Request hash reply: failed");
+    if (patchCheck)
+      return patchCheck->Fail("Windows verification module handshake failed");
     ApplyPenalty(0, "Request hash reply: failed");
     return;
   }
@@ -280,6 +283,8 @@ void WardenWin::ForceChecks()
 
 void WardenWin::RequestChecks()
 {
+  if (patchCheck)
+    return;
   LOG_DEBUG("warden", "Request data");
 
   _checkInProgress = true;
@@ -566,6 +571,8 @@ void WardenWin::RequestChecks()
 
 void WardenWin::HandleData(ByteBuffer& buff)
 {
+  if (patchCheck)
+    return patchCheck->HandleData(buff);
   LOG_DEBUG("warden", "Handle data");
 
   _dataSent            = false;

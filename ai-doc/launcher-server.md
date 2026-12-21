@@ -187,6 +187,28 @@ patch archive; the launcher does exactly that instead of hashing the whole MPQ
 on every start. MD5 is used for cheap comparison, not authentication; the
 launcher transport is not a trust boundary.
 
+### PTR client verification
+
+With `AC_IS_DEV_REALM=1`, worldserver asks the Windows Warden module to
+open `patch-D.sum.txt` and `patch-R.sum.txt` once per session after entering
+the world. **Any release with both readable manifests passes.** The server
+ignores the digest values. No launcher service, network lookup, data mount
+or version synchronization is required for verification. A marker only
+proves that WoW can read that path; it cannot detect stale or damaged assets
+or authenticate the archive that supplied the file.
+
+Leave general `Warden.Enabled` off. The PTR path sends only two MPQ checks.
+Enforcement is automatic on dev realms. Filter worldserver logs for
+`PTR patch:`. Expect `verified D and R` with both installed. Close
+WoW, move either MPQ out of Data, then start WoW directly and check that the
+log names the missing file. Repeat with both missing and with older patches.
+Run the launcher to restore the files.
+
+Non-Windows logins are rejected. Arena parties, solo queue
+and challenges require every participant to pass. Client failure or timeout
+(30 seconds in world per handshake/check) shows a notification and chat
+instructions, then disconnects after 20 seconds in world. No bans.
+
 ### MPQ details
 
 `mpq.zig` is a small MPQ v1 writer, not a general-purpose library:

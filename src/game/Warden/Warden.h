@@ -22,6 +22,7 @@
 #include "ARC4.h"
 #include "AuthDefines.h"
 #include "ByteBuffer.h"
+#include "PtrPatchCheck.h"
 #include "WardenPayloadMgr.h"
 #include <array>
 
@@ -113,9 +114,11 @@ class WorldSession;
 class Warden
 {
   friend class WardenWin;
+  friend class arenacraft::PtrPatchCheck;
   friend class WardenMac;
 
 public:
+  std::optional<arenacraft::PtrPatchCheck> patchCheck;
   Warden();
   virtual ~Warden();
 

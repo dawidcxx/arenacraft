@@ -21,6 +21,7 @@
 #include "CryptoHash.h"
 #include "CryptoRandom.h"
 #include "DatabaseEnv.h"
+#include "DevRealm.hpp"
 #include "GameTime.h"
 #include "IPLocation.h"
 #include "Opcodes.h"
@@ -624,7 +625,7 @@ void WorldSocket::HandleAuthSessionCallback(std::shared_ptr<AuthSessionData> aut
   }
 
   // Must be done before WorldSession is created
-  bool wardenActive = sWorld->getBoolConfig(CONFIG_WARDEN_ENABLED);
+  bool wardenActive = arenacraft::isDevRealm() || sWorld->getBoolConfig(CONFIG_WARDEN_ENABLED);
 
   // Check that Key and account name are the same on client and server
   uint8 t[4] = {0x00, 0x00, 0x00, 0x00};
@@ -714,6 +715,13 @@ void WorldSocket::HandleAuthSessionCallback(std::shared_ptr<AuthSessionData> aut
     return;
   }
 
+  if (arenacraft::isDevRealm() && account.OS != "Win")
+  {
+    SendAuthResponseError(AUTH_VERSION_MISMATCH);
+    DelayedCloseSocket();
+    return;
+  }
+
   LOG_DEBUG("network", "WorldSocket::HandleAuthSession: Client '{}' authenticated successfully from {}.",
             authSession->Account, address);
 
@@ -737,7 +745,7 @@ void WorldSocket::HandleAuthSessionCallback(std::shared_ptr<AuthSessionData> aut
 
   _worldSession->ReadAddonsInfo(authSession->AddonInfo);
 
-  // Initialize Warden system only if it is enabled by config
+  // PTR uses only the manifest check, independently of the general Warden setting.
   if (wardenActive)
   {
     _worldSession->InitWarden(account.SessionKey, account.OS);

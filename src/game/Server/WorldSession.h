@@ -397,6 +397,7 @@ public:
 
   void    InitWarden(SessionKey const&, std::string const& os);
   Warden* GetWarden();
+  bool    CanQueueWithPatches() const;
 
   /// Session in auth.queue currently
   void SetInQueue(bool state) { m_inQueue = state; }

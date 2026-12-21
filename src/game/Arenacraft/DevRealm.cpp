@@ -2,13 +2,14 @@
 
 #include "Config.h"
 #include "Log.h"
+#include <atomic>
 
 namespace arenacraft
 {
 namespace
 {
-bool gIsDevRealm = false;
-}
+std::atomic_bool gIsDevRealm = false;
+} // namespace
 
 bool isDevRealm() { return gIsDevRealm; }
 
