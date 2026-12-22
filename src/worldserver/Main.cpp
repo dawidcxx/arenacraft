@@ -524,7 +524,7 @@ static bool StartDB()
 
   MySQL::Library_Init();
 
-  if (sConfigMgr->GetOption<bool>("DbUpdate.OnStartup", false) && !RunStartupDatabaseUpdates())
+  if (sConfigMgr->GetOption<bool>("DbUpdate.OnStartup", true) && !RunStartupDatabaseUpdates())
     return false;
 
   // Load databases

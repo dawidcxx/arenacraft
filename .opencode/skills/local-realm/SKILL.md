@@ -30,7 +30,10 @@ before restarting anything. Leave unrelated listeners alone.
    DBC iterations. Restart it when auth code or config changes, or to recover an
    unhealthy instance.
 3. Start or restart **worldserver** to pick up gameplay or DBC overlay changes.
-   At startup it applies its embedded overlays to `<AC_DATA_DIR>/dbc` before
+   By default it applies pending auth, character, and world database updates
+   before opening its database pools; use `ac db-update --dry-run` to review
+   pending updates before starting. At startup it also applies its embedded
+   overlays to `<AC_DATA_DIR>/dbc` before
    loading DBC stores, so a separate `ac dbc-overlay` run is unnecessary for
    routine local startup. Check the current invocation's journal: `Initialize
    Data Stores...` marks successful completion of the overlay pass;

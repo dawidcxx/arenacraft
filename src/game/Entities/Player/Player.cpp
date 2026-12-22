@@ -12084,6 +12084,10 @@ void Player::resetSpells()
     removeSpell(iter->first, SPEC_MASK_ALL, false);
 
   LearnDefaultSkills();
+  // Existing skills are not re-added by LearnDefaultSkills, so restore the
+  // human racial's skill-taught spells after removing the old spellbook.
+  if (HasSkill(SKILL_RACIAL_HUMAN))
+    learnSkillRewardedSpells(SKILL_RACIAL_HUMAN, GetSkillValue(SKILL_RACIAL_HUMAN));
   LearnCustomSpells();
   learnQuestRewardedSpells();
 

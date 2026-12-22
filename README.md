@@ -14,8 +14,8 @@ Needs `nix`, `podman` (or docker), and a 3.3.5a client.
 6. `scripts/extract_assets --client-dir <client>` writes `data/{dbc,maps,vmaps}`;
    add `--with-mmaps` to also build mmaps (slow, needs the ReleaseFast build
    because the extractors abort in debug)
-7. `./zig-out/bin/ac db-update` applies pending `data/sql/updates`
-8. `./zig-out/bin/ac authserver` or `./zig-out/bin/ac worldserver`
+7. `./zig-out/bin/ac authserver` or `./zig-out/bin/ac worldserver` — worldserver
+   applies pending `data/sql/updates` before opening its database pools
 
 `.env` is loaded automatically; set `AC_DATA_DIR` if `data/` isn't next to the binary.
 
@@ -59,10 +59,11 @@ scripts/restart_world   # restart the world service there + prune old images
 ```
 
 The runtime image carries only `data/sql/updates`; base seeding stays a
-one-time development operation. Deployments without a separate migration step
-can set `AC_DB_UPDATE_ON_STARTUP=1` so `worldserver` applies pending updates
-before opening its DB pools. An empty `updates` table is refused instead of
-replaying history; a schema-only restore must include its update tracking.
+one-time development operation. `worldserver` applies pending updates before
+opening its DB pools by default; the database user needs DDL privileges. Set
+`AC_DB_UPDATE_ON_STARTUP=0` to disable this when using a separate migration
+step. An empty `updates` table is refused instead of replaying history; a
+schema-only restore must include its update tracking.
 
 `scripts/deploy` only builds and ships the image (as `arenacraft:local`); the
 running systemd-managed containers pick it up on their next restart, which

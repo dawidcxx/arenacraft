@@ -29,6 +29,7 @@
 #include "Group.h"
 #include "Guild.h"
 #include "GuildMgr.h"
+#include "HumanResolve.hpp"
 #include "InstanceSaveMgr.h"
 #include "Language.h"
 #include "Log.h"
@@ -2221,6 +2222,16 @@ void WorldSession::HandleCharFactionOrRaceChangeCallback(std::shared_ptr<Charact
 
   if (oldRace != factionChangeInfo->Race)
   {
+    // The human racial is normally taught by its racial skill. Remove any
+    // persisted copy when a human changes race (including migrated characters).
+    if (oldRace == RACE_HUMAN)
+    {
+      stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_SPELL_BY_SPELL);
+      stmt->SetData(0, lowGuid);
+      stmt->SetData(1, arenacraft::HumanResolveSpellId);
+      trans->Append(stmt);
+    }
+
     // Switch Languages
     // delete all languages first
     stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_SKILL_LANGUAGES);

@@ -41,5 +41,4 @@ void GrantStartingDeathKnightSpells(Player* player);
 // ...). Mage teleports/portals are intentionally omitted (PvP-only server).
 void GrantStartingSpells(Player* player);
 void GrantCustomStartingSpells(Player* player);
-void GrantHumanRacial(Player* player);
 } // namespace arenacraft

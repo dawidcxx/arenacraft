@@ -17,15 +17,6 @@ guarded as needed). Reach for the script registry only when the core already
 exposes the right hook; otherwise change the core. This fork is ours — there is
 no upstream to protect.
 
-**Static C++ over SQL/DB data.** Server behavior the user dictates (arena
-rotation, disabled features, balance tweaks, ...) belongs in C++ as a static
-change — hardcode or inline it in the core, even if it feels crude. Do NOT
-implement such rules as SQL migrations, `disables`/`battleground_template` rows,
-or other DB/config content. `data/sql` is for schema and upstream content
-parity only; new migrations are for real content fixes, not gameplay rules.
-If a DB table mechanism exists for something (e.g. `DisableMgr`), ignore it and
-patch the code path instead when the rule is ours.
-
 ## Build & run
 
 - `nix develop` (or direnv) for the toolchain: zig 0.17.1, clang-tools, bun,
@@ -116,8 +107,8 @@ patch the code path instead when the rule is ours.
   normal `AC_*_DATABASE_INFO` config and applies `data/sql/updates/*`
   forward-only. The runtime image carries only `data/sql/updates` under
   `/app/sql/updates` (`AC_SQL_DIR=/app/sql`).
-- `AC_DB_UPDATE_ON_STARTUP=1` makes `worldserver` apply pending updates before
-  opening its DB pools (opt-in; the DB user needs DDL privileges).
+- `worldserver` applies pending updates before opening its DB pools by default;
+  the DB user needs DDL privileges. `AC_DB_UPDATE_ON_STARTUP=0` opts out.
 - An empty `updates` table is refused instead of replaying the full migration
   history. Restoring a schema-only database must restore its update tracking too.
 - No rollbacks; the AC in-core updater was replaced by our native
