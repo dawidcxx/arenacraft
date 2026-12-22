@@ -274,6 +274,11 @@ std::vector<ItemEntry> const& AllItems()
       {Trinkets, 50362}, // Deathbringer's Will
       {Trinkets, 51377}, // Medallion of the Alliance (PvP)
       {Trinkets, 51378}, // Medallion of the Horde (PvP)
+      {Trinkets, 46081}, // Titan-Forged Rune of Audacity (PvP, scaled to ilvl 264)
+      {Trinkets, 46082}, // Titan-Forged Rune of Determination (PvP, scaled to ilvl 264)
+      {Trinkets, 46083}, // Titan-Forged Rune of Accuracy (PvP, scaled to ilvl 264)
+      {Trinkets, 46084}, // Titan-Forged Rune of Cruelty (PvP, scaled to ilvl 264)
+      {Trinkets, 46085}, // Titan-Forged Rune of Alacrity (PvP, scaled to ilvl 264)
       // Battlemaster (PvP), ilvl 245: resilience + one secondary stat
       {Trinkets, 42133}, // Battlemaster's Fury (crit)
       {Trinkets, 42134}, // Battlemaster's Precision (hit)

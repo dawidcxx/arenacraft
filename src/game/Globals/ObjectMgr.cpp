@@ -3034,6 +3034,21 @@ void ObjectMgr::LoadItemTemplates()
       itemTemplate.ItemStat[i].ItemStatValue = fields[29 + i * 2].Get<int32>();
     }
 
+    // Scale the Titan-Forged PvP runes for the arena gear vendor.
+    switch (entry)
+    {
+    case 46081: // Audacity: spell power
+    case 46082: // Determination: attack power
+    case 46083: // Accuracy: hit
+    case 46084: // Cruelty: critical strike
+    case 46085: // Alacrity: haste
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = entry == 46081 ? 175 : entry == 46082 ? 312 : 153;
+      break;
+    default:
+      break;
+    }
+
     itemTemplate.ScalingStatDistribution = uint32(fields[48].Get<uint16>());
     itemTemplate.ScalingStatValue        = fields[49].Get<int32>();
 

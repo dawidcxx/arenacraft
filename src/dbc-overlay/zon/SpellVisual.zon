@@ -301,13 +301,13 @@
         0, // 22 MissileTargetingKit
         0, // 23 InstantAreaKit
     },
-    // Human Resolve (91015): tournament shield centered on the chest during the buff.
+    // Human Resolve (91015): base-attached tournament shield during the buff.
     .{
         17007, // 0 Id
         0, // 1 PrecastKit
         0, // 2 CastKit
         0, // 3 ImpactKit
-        17008, // 4 StateKit -> gold tournament shield at the chest
+        17008, // 4 StateKit -> gold tournament shield at the unit base
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 5-15 No missile or secondary effects
         -1, // 16 MissileAttachment
     },

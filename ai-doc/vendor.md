@@ -201,7 +201,9 @@ Current lists: Wrathful Set & Weapons (270 set + 277 weapons, plus the ilvl-251
 Wintergrasp Titan-Forged shoulders 51572-51581), Wrathful Offparts
 (264 belts/feet/wrists/rings/necks/cloaks, plus the two Relentless Gladiator
 rings), Trinkets (264 ICC + 258/245 ToC + the five ilvl-245 Battlemaster PvP
-trinkets), ICC Set & Weapons (264 tier + 277
+trinkets and the five Titan-Forged runes, scaled to ilvl 264 in
+`ObjectMgr::LoadItemTemplates` (175 spell power, 312 attack power, or 153 hit,
+crit, or haste respectively)), ICC Set & Weapons (264 tier + 277
 weapons; the lower-ilvl relics moved to the speciality vendor's "Minor Relic /
 Sigil and Idols" list; the weaker
 264/271 PvE weapon drops are not stocked, except the 264 thrown Gluth's
