@@ -301,4 +301,26 @@
         0, // 22 MissileTargetingKit
         0, // 23 InstantAreaKit
     },
+    // Human Resolve (91015): tournament shield centered on the chest during the buff.
+    .{
+        17007, // 0 Id
+        0, // 1 PrecastKit
+        0, // 2 CastKit
+        0, // 3 ImpactKit
+        17008, // 4 StateKit -> gold tournament shield at the chest
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 5-15 No missile or secondary effects
+        -1, // 16 MissileAttachment
+    },
+    // Holy Ward (91130): copy Aegis of Dalaran (7977), replacing only its aura.
+    .{
+        17008, // 0 Id
+        185, // 1 PrecastKit
+        165, // 2 CastKit
+        6838, // 3 ImpactKit
+        13221, // 4 StateKit -> stock Holy Ward chest glow
+        0, 0, 0, 0, // 5-8 StateDoneKit, ChannelKit, HasMissile, MissileModel
+        1, // 9 MissilePathType
+        0, 0, 0, 0, 0, 0, // 10-15
+        -1, // 16 MissileAttachment
+    },
 }

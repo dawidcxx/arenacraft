@@ -1,5 +1,6 @@
 #include "CharacterCreation.hpp"
 
+#include "HumanResolve.hpp"
 #include "Player.h"
 #include "SharedDefines.h"
 
@@ -2137,6 +2138,19 @@ void GrantStartingSpells(Player* player)
         player->addSpell(spellId, SPEC_MASK_ALL, true);
 
   GrantCustomStartingSpells(player);
+  GrantHumanRacial(player);
+}
+
+void GrantHumanRacial(Player* player)
+{
+  if (player->getRace() == RACE_HUMAN)
+  {
+    player->removeSpell(59752, SPEC_MASK_ALL, false);
+    if (!player->HasSpell(HumanResolveSpellId))
+      player->addSpell(HumanResolveSpellId, SPEC_MASK_ALL, true);
+  }
+  else
+    player->removeSpell(HumanResolveSpellId, SPEC_MASK_ALL, false);
 }
 
 void GrantCustomStartingSpells(Player* player)

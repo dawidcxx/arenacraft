@@ -31,6 +31,7 @@
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "Group.h"
+#include "HumanResolve.hpp"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "LootMgr.h"
@@ -6074,6 +6075,13 @@ void Spell::HandleEffects(Unit* pUnitTarget, Item* pItemTarget, GameObject* pGOT
 
 SpellCastResult Spell::CheckCast(bool strict)
 {
+  if (Player const* player = m_caster->ToPlayer())
+  {
+    if ((m_spellInfo->Id == arenacraft::HumanResolveSpellId && player->getRace() != RACE_HUMAN) ||
+        m_spellInfo->Id == 59752)
+      return SPELL_FAILED_SPELL_UNAVAILABLE;
+  }
+
   // check death state
   if (!m_caster->IsAlive() && !m_spellInfo->HasAttribute(SPELL_ATTR0_PASSIVE) &&
       !(m_spellInfo->HasAttribute(SPELL_ATTR0_ALLOW_CAST_WHILE_DEAD) || (IsTriggered() && !m_triggeredByAuraSpell)))

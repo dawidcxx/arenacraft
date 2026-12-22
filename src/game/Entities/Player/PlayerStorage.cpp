@@ -5567,6 +5567,7 @@ bool Player::LoadFromDB(ObjectGuid playerGuid, CharacterDatabaseQueryHolder cons
   LearnCustomSpells();
 
   _LoadSpells(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_SPELLS));
+  arenacraft::GrantHumanRacial(this);
   if (GetLevel() == 80)
     arenacraft::GrantCustomStartingSpells(this);
   _LoadTalents(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_TALENTS));

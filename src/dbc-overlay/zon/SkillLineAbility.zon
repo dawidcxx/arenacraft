@@ -12,6 +12,19 @@
 // Stampeding Roar (bear 91002 / cat 91013) gets the same shape as Challenging
 // Roar (5209, row 3306): Feral Combat (134), Druid only (ClassMask 1 << 10).
 .{
+    // Replace the stock human racial in the General spellbook and racial skill.
+    .{
+        20205, // 0 ID: stock Every Man for Himself row
+        754, // 1 SkillLine: Racials (Human)
+        91015, // 2 Spell: Human Resolve
+        1, // 3 RaceMask: Human
+        0, // 4 ClassMask
+        0, 0, // 5-6 ExcludeRace, ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        2, // 9 AcquireMethod
+        0, 0, 0, 0, // 10-13
+    },
     .{
         90000, // 0 ID (unused by the client, must be unique)
         134, // 1 SkillLine: Feral Combat (Druid)

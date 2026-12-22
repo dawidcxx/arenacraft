@@ -73,6 +73,12 @@ patch the code path instead when the rule is ours.
 - Services: `podman compose up -d db valkey` (mysql 8.0 + valkey).
 - Config is env-only, no .conf files: `./.env` auto-loaded (template
   `.env.example`); `AC_DATA_DIR` resolves relative to the binary.
+- Keep the local `authserver`, `worldserver`, and `launcher-server` ports free
+  by default. Stop temporary instances you started once verification is done;
+  leave a managed stack up when the user asks for an in-game test handoff.
+  Leave existing processes alone unless you are asked to manage them. Use the
+  [local-realm skill](.opencode/skills/local-realm/SKILL.md) for startup,
+  selective restarts, and shutdown.
 
 ## Tests
 

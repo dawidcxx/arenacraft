@@ -225,8 +225,9 @@ casting." The core special-cases `91130` in
 DBC effect itself is a `SPELL_AURA_MECHANIC_IMMUNITY` aura.
 `Spell::EffectInterruptCast` (`src/game/Spells/SpellEffects.cpp`) skips a target
 that has the aura, so its casts cannot be interrupted either. Its
-`SpellVisual[0]` is `7977` (Aegis of Dalaran, the Sindragosa's
-Flawless Fang on-use animation), and the icon is
+`SpellVisual[0]` is `17008`, which keeps the activation from Aegis of Dalaran
+(`7977`, Sindragosa's Flawless Fang) and uses the stock Holy Ward chest glow
+(`StateKit` `13221`) for the aura. The icon is
 `ability_priest_soulwarding` (the icon Legion's Holy Ward uses, shipped in
 `resources/Interface/Icons` via SpellIcon `4405`). `SkillLineAbility.zon` row
 `90003` places it in the Priest Holy spellbook tab (SkillLine `56`, ClassMask

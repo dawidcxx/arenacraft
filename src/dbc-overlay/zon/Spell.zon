@@ -11936,8 +11936,8 @@
     // SPELL_ATTR1_IMMUNITY_PURGES_EFFECT attribute removes existing CC on use.
     // Spell::EffectInterruptCast also skips interrupting a unit that has this
     // aura, so the warded target's casts cannot be interrupted. The aura lasts
-    // 1.1 s and copies SpellVisual 7977 (Aegis of Dalaran, the Sindragosa's
-    // Flawless Fang on-use) for its animation.
+    // 1.1 s. The visual keeps Aegis of Dalaran's activation and uses the
+    // stock Holy Ward chest glow for the aura.
     .{
         91130, // 0 Id
         0, // 1 Category
@@ -12070,7 +12070,7 @@
         0, // 128 EffectSpellClassMask[6]
         0, // 129 EffectSpellClassMask[7]
         0, // 130 EffectSpellClassMask[8]
-        7977, // 131 SpellVisual[0] (Aegis of Dalaran)
+        17008, // 131 SpellVisual[0] (Holy Ward)
         0, // 132 SpellVisual[1]
         4405, // 133 SpellIconID - SpellIcon 4405 (ability_priest_soulwarding)
         0, // 134 ActiveIconID
@@ -22032,5 +22032,68 @@
         0.0, 0.0, 0.0, // 216-218 EffectDamageMultiplier
         0, 0, 0, 0, 0, 0, // 219-224
         2, // 225 SchoolMask: Holy
+    },
+    // Human Resolve (91015): human racial replacing Every Man for Himself.
+    // Stun mechanic and aura immunity cover both tagged and untagged stuns.
+    .{
+        91015, // 0 Id
+        0, 0, 0, // 1-3 Category, Dispel, Mechanic
+        262160, // 4 Attributes: IS_ABILITY | DO_NOT_SHEATH
+        0, 0, 0, 0, 0, 0, 0, // 5-11 AttributesEx[1..7]
+        0, 0, 0, 0, // 12-15 Stance masks
+        0, 0, 0, // 16-18 Targets, creature type, focus
+        0, 0, 0, 0, 0, 0, 0, 0, 0, // 19-27 Aura state and aura spell restrictions
+        1, // 28 CastingTimeIndex: instant
+        180000, 0, // 29-30 RecoveryTime, CategoryRecoveryTime
+        0, 0, 0, // 31-33 InterruptFlags, AuraInterruptFlags, ChannelInterruptFlags
+        0, 0, 0, // 34-36 ProcFlags, ProcChance, ProcCharges
+        0, 0, 0, // 37-39 MaxLevel, BaseLevel, SpellLevel
+        39, // 40 DurationIndex: 2 seconds
+        1, 0, 0, 0, 0, // 41-45 PowerType and costs
+        1, // 46 RangeIndex: self
+        0.0, 0, 0, // 47-49 Speed, ModalNextSpell, StackAmount
+        0, 0, // 50-51 Totems
+        0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item restrictions
+        6, 6, 0, // 71-73 APPLY_AURA
+        1, 1, 0, // 74-76 EffectDieSides
+        0.0, 0.0, 0.0, // 77-79 EffectRealPointsPerLevel
+        0, 0, 0, // 80-82 EffectBasePoints
+        0, 0, 0, // 83-85 EffectMechanic
+        1, 1, 0, // 86-88 TARGET_UNIT_CASTER
+        0, 0, 0, // 89-91 EffectImplicitTargetB
+        0, 0, 0, // 92-94 EffectRadiusIndex
+        77, 38, 0, // 95-97 SPELL_AURA_MECHANIC_IMMUNITY, SPELL_AURA_STATE_IMMUNITY
+        0, 0, 0, // 98-100 EffectAmplitude
+        0.0, 0.0, 0.0, // 101-103 EffectValueMultiplier
+        0, 0, 0, // 104-106 EffectChainTarget
+        0, 0, 0, // 107-109 EffectItemType
+        12, 12, 0, // 110-112 MECHANIC_STUN, SPELL_AURA_MOD_STUN
+        0, 0, 0, // 113-115 EffectMiscValueB
+        0, 0, 0, // 116-118 EffectTriggerSpell
+        0.0, 0.0, 0.0, // 119-121 EffectPointsPerComboPoint
+        0, 0, 0, 0, 0, 0, 0, 0, 0, // 122-130 EffectSpellClassMask
+        17007, 0, // 131-132 SpellVisual: tournament shield
+        3800, // 133 SpellIconID: Human tournament symbol
+        0, 50, // 134-135 ActiveIconID, SpellPriority
+        "Human Resolve", // 136
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 137-151
+        16712190, // 152 Name flags
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 153-168 Rank
+        16712188, // 169 Rank flags
+        "Grants immunity to stun effects for $d.", // 170
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 171-185
+        16712190, // 186 Description flags
+        "Immune to stun effects.", // 187
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 188-202
+        16712190, // 203 Tooltip flags
+        0, 0, 0, 0, // 204-207 ManaCostPercentage, GCD category/time, MaxTargetLevel
+        0, // 208 SpellFamilyName: generic
+        0, 0, 0, // 209-211 SpellFamilyFlags
+        0, 0, 0, 0, // 212-215 MaxAffectedTargets, DmgClass, PreventionType, StanceBarOrder
+        0.0, 0.0, 0.0, // 216-218 EffectDamageMultiplier
+        0, 0, 0, 0, 0, 0, // 219-224
+        1, // 225 SchoolMask: Physical
     },
 }
