@@ -17,6 +17,22 @@ type PatchNoteSection = {
 // Hand-authored from the spell and talent overlays. See ai-doc/patch-notes.md.
 export const PATCH_NOTES: readonly PatchNoteSection[] = [
   {
+    id: "rogue",
+    title: "Rogue",
+    wowClass: "Rogue",
+    groups: [
+      {
+        title: "General changes",
+        changes: [
+          {
+            name: "Cloak of Shadows",
+            text: "Now gives a 100% chance to resist spells while active, up from 90%.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "combat-rogue",
     title: "Combat Rogue",
     wowClass: "Rogue",
@@ -294,6 +310,25 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
           {
             name: "Weapon imbues",
             text: "Earthliving, Flametongue, Frostbrand, and Windfury Weapon last 7 days instead of 30 min.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "druid",
+    title: "Druid",
+    wowClass: "Druid",
+    groups: [
+      {
+        title: "New ability",
+        changes: [
+          {
+            name: "Stampeding Roar",
+            text: "Breaks roots and slows and grants 30% increased movement speed for 8 sec to you and party or raid members within 10 yards.",
+            details: [
+              "Costs 20 Energy in Cat Form or 10 Rage in Bear or Dire Bear Form. Both versions share a 3 min cooldown.",
+            ],
           },
         ],
       },

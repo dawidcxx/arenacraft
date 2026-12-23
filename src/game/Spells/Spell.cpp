@@ -6105,6 +6105,10 @@ SpellCastResult Spell::CheckCast(bool strict)
 
   if (!IsTriggered() && !m_spellInfo->IsPassive() && m_caster->HasAura(arenacraft::priest::SpiritOfRedemptionSpellId))
   {
+    // Divine Hymn channels on the caster, so reject it before the channel starts.
+    if (m_spellInfo->Id == 64843)
+      return SPELL_FAILED_NOT_SHAPESHIFT;
+
     if (m_CastItem || !(m_spellInfo->GetSchoolMask() & SPELL_SCHOOL_MASK_HOLY))
       return SPELL_FAILED_NOT_SHAPESHIFT;
 
