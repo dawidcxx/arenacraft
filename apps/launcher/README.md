@@ -176,7 +176,8 @@ a message box explains why and the launcher stays open.
 
 ### Asset updates
 
-When an Arenacraft realm (`logon.arenacraft.fun` or `127.0.0.1`) is selected,
+When an Arenacraft realm (`logon.arenacraft.fun`, `127.0.0.1`, or any
+`192.168.0.*` LAN address) is selected,
 Launch compares the manifest
 embedded in each local `Data/patch-*.mpq` with the server's manifest; if either
 differs it downloads the stale archive(s) to `Data/Download-patch-*.mpq`,

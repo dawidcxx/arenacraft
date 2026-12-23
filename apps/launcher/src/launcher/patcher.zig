@@ -22,8 +22,9 @@ pub const Patch = client.Patch;
 pub const patches = [_]Patch{ .d, .r };
 
 /// Hosts that serve Arenacraft. The production logon host and the development
-/// loopback backend are both ours; anything else is a foreign realm that must
-/// never see our patch set.
+/// loopback backend are both ours, as is the `192.168.0.*` LAN range used for
+/// cross-machine testing; anything else is a foreign realm that must never see
+/// our patch set.
 pub const arenacraft_hosts = [_][]const u8{ "logon.arenacraft.fun", "127.0.0.1" };
 
 /// True when the launcher should install and enable Arenacraft assets.
@@ -31,7 +32,20 @@ pub fn isArenacraftRealm(host: []const u8) bool {
     for (arenacraft_hosts) |ours| {
         if (std.ascii.eqlIgnoreCase(host, ours)) return true;
     }
-    return false;
+    return isLanHost(host);
+}
+
+/// True for `192.168.0.0` through `192.168.0.255`.
+fn isLanHost(host: []const u8) bool {
+    const prefix = "192.168.0.";
+    if (!std.mem.startsWith(u8, host, prefix)) return false;
+    const octet = host[prefix.len..];
+    if (octet.len == 0 or octet.len > 3) return false;
+    for (octet) |ch| {
+        if (!std.ascii.isDigit(ch)) return false;
+    }
+    _ = std.fmt.parseInt(u8, octet, 10) catch return false;
+    return true;
 }
 
 pub fn activeName(patch: Patch) []const u8 {
@@ -218,11 +232,19 @@ test "only Arenacraft hosts are our realm" {
     try std.testing.expect(isArenacraftRealm("logon.arenacraft.fun"));
     try std.testing.expect(isArenacraftRealm("LOGON.ARENACRAFT.FUN"));
     try std.testing.expect(isArenacraftRealm("127.0.0.1"));
+    try std.testing.expect(isArenacraftRealm("192.168.0.1"));
+    try std.testing.expect(isArenacraftRealm("192.168.0.0"));
+    try std.testing.expect(isArenacraftRealm("192.168.0.255"));
 
     try std.testing.expect(!isArenacraftRealm("logon.warmane.com"));
     try std.testing.expect(!isArenacraftRealm("localhost"));
     try std.testing.expect(!isArenacraftRealm(""));
     try std.testing.expect(!isArenacraftRealm("logon.arenacraft.fun.example"));
+    try std.testing.expect(!isArenacraftRealm("192.168.0."));
+    try std.testing.expect(!isArenacraftRealm("192.168.0.256"));
+    try std.testing.expect(!isArenacraftRealm("192.168.0.12a"));
+    try std.testing.expect(!isArenacraftRealm("192.168.0.1000"));
+    try std.testing.expect(!isArenacraftRealm("192.168.1.1"));
 }
 
 test "disabling and re-enabling moves both archives" {
