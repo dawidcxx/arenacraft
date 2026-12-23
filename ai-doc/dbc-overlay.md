@@ -156,8 +156,8 @@ its cooldown drops by 60/120 sec. The rank spells become two passive flat
 spellmods on Sprint (`SPELLMOD_COOLDOWN` + `SPELLMOD_DURATION`) plus a percent
 spellmod on Sprint's speed (`SPELLMOD_EFFECT1`, rogue family flag `0x40`), and
 the description spells it out. Sprint also has a 50%/100% chance to break
-roots and slowing effects: all three 3.3.5 effect slots are already spent on
-the spellmods, so the roll is not an `ADD_TARGET_TRIGGER` aura but lives in
+harmful roots and slowing effects without removing Stealth. All three 3.3.5
+effect slots are already spent on the spellmods, so the roll lives in
 `Spell::EffectApplyAura` (see [server_side_balance](server_side_balance.md)).
 The overlay is still the only definition of the spellmod part of the rework;
 there is no `SpellInfoCorrections.cpp` fallback for these ranks.
