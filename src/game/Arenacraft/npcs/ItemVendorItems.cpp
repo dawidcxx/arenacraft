@@ -272,6 +272,12 @@ std::vector<ItemEntry> const& AllItems()
       {Trinkets, 50360}, // Phylactery of the Nameless Lich
       {Trinkets, 50361}, // Sindragosa's Flawless Fang
       {Trinkets, 50362}, // Deathbringer's Will
+      {Trinkets, 45518}, // Flare of the Heavens (scaled to ilvl 264)
+      {Trinkets, 45609}, // Comet's Trail (scaled to ilvl 264)
+      {Trinkets, 46038}, // Dark Matter (scaled to ilvl 264)
+      {Trinkets, 45931}, // Mjolnir Runestone (scaled to ilvl 264)
+      {Trinkets, 45466}, // Scale of Fates (scaled to ilvl 264)
+      {Trinkets, 40371}, // Bandit's Insignia (scaled to ilvl 264)
       {Trinkets, 51377}, // Medallion of the Alliance (PvP)
       {Trinkets, 51378}, // Medallion of the Horde (PvP)
       {Trinkets, 46081}, // Titan-Forged Rune of Audacity (PvP, scaled to ilvl 264)

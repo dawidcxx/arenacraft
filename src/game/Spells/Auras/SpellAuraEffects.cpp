@@ -23,6 +23,7 @@
 #include "Common.h"
 #include "GameTime.h"
 #include "GridNotifiers.h"
+#include "HunterPowershot.hpp"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -5587,6 +5588,17 @@ void AuraEffect::HandleAuraDummy(AuraApplication const* aurApp, uint8 mode, bool
 
   if (mode & AURA_EFFECT_HANDLE_REAL)
   {
+    if (GetId() == arenacraft::hunter::PowershotGlyphAuraId)
+    {
+      if (Player* hunter = target->ToPlayer(); hunter && hunter->IsClass(CLASS_HUNTER, CLASS_CONTEXT_ABILITY))
+      {
+        if (apply)
+          hunter->_addSpell(arenacraft::hunter::PowershotSpellId, SPEC_MASK_ALL, true);
+        else
+          hunter->removeSpell(arenacraft::hunter::PowershotSpellId, SPEC_MASK_ALL, true);
+      }
+    }
+
     // pet auras
     if (PetAura const* petSpell = sSpellMgr->GetPetAura(GetId(), m_effIndex))
     {

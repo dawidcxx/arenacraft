@@ -79,9 +79,8 @@ feature they support:
 | `91131`, `91132` | Holy Affinity |
 | `91140`, `91141` | Archangel's Prayer / Archangel |
 | `91142` | Divine Providence (Healing Remnant) |
-| `91143`, `91144`, `1000`, `57000` | Glyph of Powershot (one entry) |
+| `91143`, `91144`, `91323`, `1000`, `57000` | Glyph of Powershot (one entry) |
 | `91200`, `91201` | Ancestral Winds (one entry) |
-| `19434`, `20900`-`20904`, `27065`, `49049`, `49050` | Aimed Shot cast-bar fix supporting Glyph of Powershot |
 
 Do not list `SpellVisual`, `SpellVisualKit`, `SpellVisualEffectName`,
 `SpellVisualKitModelAttach` or `SpellIcon` rows as their own notes. They are

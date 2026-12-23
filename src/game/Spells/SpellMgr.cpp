@@ -22,6 +22,7 @@
 #include "Chat.h"
 #include "DBCStores.h"
 #include "GameGraveyard.h"
+#include "HunterPowershot.hpp"
 #include "InstanceScript.h"
 #include "MapMgr.h"
 #include "ObjectMgr.h"
@@ -3292,8 +3293,8 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
       {
         spellInfo->AttributesCu |= SPELL_ATTR0_CU_NO_INITIAL_THREAT;
       }
-      // Aimed Shot
-      if (spellInfo->SpellFamilyFlags[0] & 0x00020000)
+      // Aimed Shot and Powershot share a category cooldown.
+      if ((spellInfo->SpellFamilyFlags[0] & 0x00020000) || spellInfo->Id == arenacraft::hunter::PowershotSpellId)
       {
         spellInfo->AttributesCu |= SPELL_ATTR0_CU_FORCE_SEND_CATEGORY_COOLDOWNS;
       }

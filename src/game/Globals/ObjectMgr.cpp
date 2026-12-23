@@ -3034,9 +3034,33 @@ void ObjectMgr::LoadItemTemplates()
       itemTemplate.ItemStat[i].ItemStatValue = fields[29 + i * 2].Get<int32>();
     }
 
-    // Scale the Titan-Forged PvP runes for the arena gear vendor.
+    // Scale selected trinkets for the arena gear vendor.
     switch (entry)
     {
+    case 45518: // Flare of the Heavens: critical strike
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 152;
+      break;
+    case 45609: // Comet's Trail: attack power
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 304;
+      break;
+    case 46038: // Dark Matter: attack power
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 317;
+      break;
+    case 45931: // Mjolnir Runestone: critical strike
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 145;
+      break;
+    case 45466: // Scale of Fates: spell power
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 178;
+      break;
+    case 40371: // Bandit's Insignia: attack power
+      itemTemplate.ItemLevel                 = 264;
+      itemTemplate.ItemStat[0].ItemStatValue = 307;
+      break;
     case 46081: // Audacity: spell power
     case 46082: // Determination: attack power
     case 46083: // Accuracy: hit

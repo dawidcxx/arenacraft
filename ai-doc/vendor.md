@@ -205,7 +205,16 @@ Wintergrasp Titan-Forged shoulders 51572-51581), Wrathful Offparts
 rings), Trinkets (264 ICC + 258/245 ToC + the five ilvl-245 Battlemaster PvP
 trinkets and the five Titan-Forged runes, scaled to ilvl 264 in
 `ObjectMgr::LoadItemTemplates` (175 spell power, 312 attack power, or 153 hit,
-crit, or haste respectively)), ICC Set & Weapons (264 tier + 277
+crit, or haste respectively), and Flare of the Heavens (45518, scaled to ilvl
+264 with 152 critical strike and a 1074 spell power proc), and Comet's Trail
+(45609, scaled to ilvl 264 with 304 attack power and a 917 haste proc), Dark
+Matter (46038, scaled to ilvl 264 with 317 attack power and an 875 critical
+strike proc), and Mjolnir Runestone (45931, scaled to ilvl 264 with 145
+critical strike and a 949 armor penetration proc), Scale of Fates (45466,
+scaled to ilvl 264 with 178 spell power and 617 haste on use), and Bandit's
+Insignia (40371, scaled to ilvl 264 with 307 attack power and a 2426-3639
+Arcane damage proc)),
+ICC Set & Weapons (264 tier + 277
 weapons; the lower-ilvl relics moved to the speciality vendor's "Minor Relic /
 Sigil and Idols" list; the weaker
 264/271 PvE weapon drops are not stocked, except the 264 thrown Gluth's

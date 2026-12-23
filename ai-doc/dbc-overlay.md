@@ -72,6 +72,12 @@ as base points + 1, so the buff goes from 5% to 10% damage. Because only a
 leading prefix is written, changing field 80 means reproducing fields 0-79;
 fields 81+ keep the base DBC values.
 
+Cloak of Shadows (`31224`) changes only `EffectBasePoints[0]` from `-91` to
+`-101`, giving a `-100` spell hit modifier. The spell and buff tooltips both
+read `$s1` from this effect and display a 100% resist chance. Only `31224` is
+granted to rogues; the duplicate records `39666` and `65961` keep their stock
+values.
+
 The same file rewrites the five Spiritual Guidance rank spells
 (14901/15028/15029/15030/15031) for the PTR rework: `EffectBasePoints` go
 4/9/14/19/24 -> 0/1/2/3/4 and `Description[0]` (field 170) describes
@@ -654,13 +660,11 @@ hunter glyph **Glyph of Powershot** (item `57000`):
 - `GlyphProperties.zon` row `1000` (`SpellId` `91144`, major glyph, icon
   `3125`).
 
-`91144` carries two spellmods on the Aimed Shot family flag (`0x20000`):
-`SPELLMOD_DAMAGE` at +300% and `SPELLMOD_CASTING_TIME` at +5000 ms. Aimed Shot
-is instant through the negative `SpellCastTimes` sentinel, so
-`Unit::ModSpellCastTime` now treats a negative cast time as a zero base before
-applying flat cast-time spellmods. `Item.dbc` and `GlyphProperties.dbc` are in
-the `patch-D.mpq` whitelist. See [custom-items](custom-items.md) for the full
-workflow and id-allocation rules.
+The passive dummy aura grants Powershot (`91323`), placed in the Hunter
+Marksmanship tab by `SkillLineAbility.zon` row `90013`. The Aimed Shot rows
+explicitly restore stock cast-bar flags in already-overlaid DBCs.
+`Item.dbc` and `GlyphProperties.dbc` are in the `patch-D.mpq` whitelist. See
+[custom-items](custom-items.md) for the full workflow and id-allocation rules.
 
 ## Build integration
 

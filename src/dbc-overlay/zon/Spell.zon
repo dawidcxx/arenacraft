@@ -1,5 +1,243 @@
 .{
     .{
+        // Bandit's Insignia: 2426-3639 Arcane damage.
+        60443, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 20-29
+        0, 0, 0, 0, 0, 101, 0, 0, 60, 60, // 30-39
+        0, 0, 0, 0, 0, 0, 5, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 2, 0, 0, 1214, 0, 0, 0, 0, 0, // 70-79
+        2425, // 80 EffectBasePoints[0]
+    },
+    .{
+        // Scale of Fates: 617 haste rating for 20 seconds on use.
+        64707, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 20-29
+        0, 0, 0, 0, 0, 101, 0, 0, 45, 45, // 30-39
+        18, 0, 0, 0, 0, 0, 1, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 0, 0, 1, 0, 0, 0, 0, 0, // 70-79
+        616, // 80 EffectBasePoints[0]
+    },
+    .{
+        // Dark Matter's actual proc: 875 critical strike rating.
+        65024, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 20-29
+        0, 0, 0, 0, 87376, 100, 0, 0, 60, 60, // 30-39
+        1, 0, 0, 0, 0, 0, 1, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 0, 0, 1, 0, 0, 0, 0, 0, // 70-79
+        874, // 80 EffectBasePoints[0]
+    },
+    .{
+        // Mjolnir Runestone proc: 949 armor penetration rating.
+        65019, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 20-29
+        0, 0, 0, 0, 87376, 100, 0, 0, 60, 60, // 30-39
+        1, 0, 0, 0, 0, 0, 1, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 0, 0, 1, 0, 0, 0, 0, 0, // 70-79
+        948, // 80 EffectBasePoints[0]
+    },
+    .{
+        // Fix Dark Matter's tooltip to reference its own proc, not Grim Toll.
+        65025, 0, 0, 0, 192, 268435456, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 0, // 20-29
+        0, 0, 0, 0, 340, 15, 0, 0, 60, 60, // 30-39
+        0, 0, 0, 0, 0, 0, 1, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 0, 0, 0, 0, 0, 0, 0, 0, // 70-79
+        0, 0, 0, 0, 0, 0, 1, 0, 0, 0, // 80-89
+        0, 0, 0, 0, 0, 42, 0, 0, 0, 0, // 90-99
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 100-109
+        0, 0, 0, 0, 0, 0, 65024, 0, 0, 0, // 110-119
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 120-129
+        0, 0, 0, 502, 0, 50, "Dark Matter", "", "", "", // 130-139
+        "", "", "", "", "", "", "", "", "", "", // 140-149
+        "", "", 16712190, "", "", "", "", "", "", "", // 150-159
+        "", "", "", "", "", "", "", "", "", 16712188, // 160-169
+        "Your melee and ranged attacks have a chance to increase your critical strike rating by $65024s1 for $65024d1.", // 170
+    },
+    .{
+        // Comet's Trail proc: 917 haste rating.
+        64772, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        0, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28
+        0, // 29
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        87376, // 34
+        100, // 35
+        0, // 36
+        0, // 37
+        60, // 38
+        60, // 39
+        1, // 40
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        6, // 71
+        0, // 72
+        0, // 73
+        1, // 74
+        0, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        916, // 80 EffectBasePoints[0]
+    },
+    .{
+        // Flare of the Heavens proc: 1074 spell power (both spell damage and healing).
+        64713, // 0
+        0, // 1
+        0, // 2
+        0, // 3
+        0, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        0, // 12
+        0, // 13
+        0, // 14
+        0, // 15
+        0, // 16
+        0, // 17
+        0, // 18
+        0, // 19
+        0, // 20
+        0, // 21
+        0, // 22
+        0, // 23
+        0, // 24
+        0, // 25
+        0, // 26
+        0, // 27
+        1, // 28
+        0, // 29
+        0, // 30
+        0, // 31
+        0, // 32
+        0, // 33
+        87376, // 34
+        100, // 35
+        0, // 36
+        0, // 37
+        60, // 38
+        60, // 39
+        1, // 40
+        0, // 41
+        0, // 42
+        0, // 43
+        0, // 44
+        0, // 45
+        1, // 46
+        0, // 47
+        0, // 48
+        0, // 49
+        0, // 50
+        0, // 51
+        0, // 52
+        0, // 53
+        0, // 54
+        0, // 55
+        0, // 56
+        0, // 57
+        0, // 58
+        0, // 59
+        0, // 60
+        0, // 61
+        0, // 62
+        0, // 63
+        0, // 64
+        0, // 65
+        0, // 66
+        0, // 67
+        4294967295, // 68
+        0, // 69
+        0, // 70
+        6, // 71
+        6, // 72
+        0, // 73
+        1, // 74
+        1, // 75
+        0, // 76
+        0, // 77
+        0, // 78
+        0, // 79
+        1073, // 80 EffectBasePoints[0]
+        1073, // 81 EffectBasePoints[1]
+    },
+    .{
         // 63848 Hunger For Blood (the buff triggered by 51662).
         // EffectBasePoints[0] goes 4 -> 9. Percent effects encode as
         // basePoints + 1, so the damage bonus is 10% (was 5%). The client
@@ -85,6 +323,92 @@
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
         9, // 80 EffectBasePoints[0] (base 4 -> 9)
+    },
+
+    .{
+        // 31224 Cloak of Shadows. Keep the 100% resist chance in the DBC
+        // for the server and the client's $s1 spell and buff tooltips.
+        31224, // 0 Id
+        0, // 1 Category
+        0, // 2 Dispel
+        0, // 3 Mechanic
+        262160, // 4 Attributes
+        131104, // 5 AttributesEx
+        0, // 6 AttributesEx2
+        0, // 7 AttributesEx3
+        0, // 8 AttributesEx4
+        0, // 9 AttributesEx5
+        0, // 10 AttributesEx6
+        0, // 11 AttributesEx7
+        0, // 12 Stances (ShapeshiftMask)
+        0, // 13 unk_320_2
+        0, // 14 StancesNot (ShapeshiftExclude)
+        0, // 15 unk_320_3
+        0, // 16 Targets
+        0, // 17 TargetCreatureType
+        0, // 18 RequiresSpellFocus
+        0, // 19 FacingCasterFlags
+        0, // 20 CasterAuraState
+        0, // 21 TargetAuraState
+        0, // 22 CasterAuraStateNot
+        0, // 23 TargetAuraStateNot
+        0, // 24 CasterAuraSpell
+        0, // 25 TargetAuraSpell
+        0, // 26 ExcludeCasterAuraSpell
+        0, // 27 ExcludeTargetAuraSpell
+        1, // 28 CastingTimeIndex
+        90000, // 29 RecoveryTime
+        0, // 30 CategoryRecoveryTime
+        0, // 31 InterruptFlags
+        0, // 32 AuraInterruptFlags
+        0, // 33 ChannelInterruptFlags
+        0, // 34 ProcFlags
+        101, // 35 ProcChance
+        0, // 36 ProcCharges
+        0, // 37 MaxLevel
+        66, // 38 BaseLevel
+        66, // 39 SpellLevel
+        28, // 40 DurationIndex
+        0, // 41 PowerType
+        0, // 42 ManaCost
+        0, // 43 ManaCostPerLevel
+        0, // 44 ManaPerSecond
+        0, // 45 ManaPerSecondPerLevel
+        1, // 46 RangeIndex
+        0, // 47 Speed
+        0, // 48 ModalNextSpell
+        0, // 49 StackAmount
+        0, // 50 Totem[0]
+        0, // 51 Totem[1]
+        0, // 52 Reagent[0]
+        0, // 53 Reagent[1]
+        0, // 54 Reagent[2]
+        0, // 55 Reagent[3]
+        0, // 56 Reagent[4]
+        0, // 57 Reagent[5]
+        0, // 58 Reagent[6]
+        0, // 59 Reagent[7]
+        0, // 60 ReagentCount[0]
+        0, // 61 ReagentCount[1]
+        0, // 62 ReagentCount[2]
+        0, // 63 ReagentCount[3]
+        0, // 64 ReagentCount[4]
+        0, // 65 ReagentCount[5]
+        0, // 66 ReagentCount[6]
+        0, // 67 ReagentCount[7]
+        -1, // 68 EquippedItemClass
+        0, // 69 EquippedItemSubClassMask
+        0, // 70 EquippedItemInventoryTypeMask
+        6, // 71 Effect[0]
+        64, // 72 Effect[1]
+        6, // 73 Effect[2]
+        1, // 74 EffectDieSides[0]
+        1, // 75 EffectDieSides[1]
+        1, // 76 EffectDieSides[2]
+        0, // 77 EffectRealPointsPerLevel[0]
+        0, // 78 EffectRealPointsPerLevel[1]
+        0, // 79 EffectRealPointsPerLevel[2]
+        -101, // 80 EffectBasePoints[0] (base -91 -> -101; adds 1 at runtime)
     },
 
     // ---------------------------------------------------------------------------
@@ -13272,19 +13596,52 @@
         "When you heal with Binding Heal or Flash Heal, the cast time of your next Greater Heal or Prayer of Healing spell is reduced by $63734s1% and its healing is increased by $63734s2%. Stacks up to 3 times. Lasts $63734d.", // 170 Description[0]
     },
 
+    // Glyph of Aimed Shot: its cooldown modifier also matches Powershot's family bit.
+    .{
+        56824, // 0 ID
+        0, 0, 0, // 1-3 Category, Dispel, Mechanic
+        192, 0, 0, 0, 0, 0, 0, 0, // 4-11 Attributes
+        0, 0, 0, 0, // 12-15 Stances
+        0, 0, 0, 0, // 16-19 Targets, TargetCreatureType, Focus, Facing
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        1, 0, 0, 0, 0, 0, // 28-33 Cast time, cooldowns, interrupt flags
+        0, 101, 0, // 34-36 Proc fields
+        0, 0, 0, 0, // 37-40 Levels, DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power and mana
+        1, 0, 0, 0, // 46-49 Range, projectile speed, modal spell, StackAmount
+        0, 0, // 50-51 Totems
+        0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        4294967295, 0, 0, // 68-70 Equipped item requirements
+        6, 0, 0, // 71-73 APPLY_AURA
+        1, 0, 0, // 74-76 Die sides
+        0, 0, 0, // 77-79 Real points per level
+        -2001, 0, 0, // 80-82 Base points (-2000 ms with one die side)
+        0, 0, 0, // 83-85 Mechanics
+        1, 0, 0, // 86-88 Target A (caster)
+        0, 0, 0, // 89-91 Target B
+        0, 0, 0, // 92-94 Radius
+        107, 0, 0, // 95-97 Auras (ADD_FLAT_MODIFIER)
+        0, 0, 0, // 98-100 Amplitude
+        0, 0, 0, // 101-103 Value multiplier
+        0, 0, 0, // 104-106 Chain target
+        0, 0, 0, // 107-109 Item type
+        11, 0, 0, // 110-112 Misc value (SPELLMOD_COOLDOWN)
+        0, 0, 0, // 113-115 Misc value B
+        0, 0, 0, // 116-118 Trigger spell
+        0, 0, 0, // 119-121 Points per combo point
+        131072, 0, 1073741824, // 122-124 Effect 0 class mask (Aimed Shot, Powershot)
+    },
+
     // ---------------------------------------------------------------------------
-    // Glyph of Powershot (91143/91144), PTR custom glyph
+    // Glyph of Powershot (91143/91144)
     // ---------------------------------------------------------------------------
     //
     // 91143 is the on-use spell carried by the custom glyph item (item 57000);
     // its APPLY_GLYPH effect points at GlyphProperties 1000, which in turn
     // points at 91144, the passive aura actually inscribed on the player.
     //
-    // 91144 carries two spellmods on the Aimed Shot family flag (0x20000):
-    // +300% damage (SPELLMOD_DAMAGE) and +5 sec cast time
-    // (SPELLMOD_CASTING_TIME). Stock Aimed Shot is instant through the
-    // negative SpellCastTimes sentinel, so ModSpellCastTime treats that
-    // sentinel as a zero base before applying flat cast-time spellmods.
+    // The core grants Powershot (91323) while the passive dummy aura is active.
     .{
         91143, // 0 Id
         0, // 1 Category
@@ -13456,7 +13813,7 @@
         "", // 167 Rank[14]
         "", // 168 Rank[15]
         16712188, // 169 unused
-        "Increases the damage of your Aimed Shot by 300%, but gives it a 5 sec cast time.", // 170 Description[0]
+        "Grants Powershot, a more powerful version of Aimed Shot with a cast time. Requires the Aimed Shot talent.", // 170 Description[0]
         "", // 171 Description[1]
         "", // 172 Description[2]
         "", // 173 Description[3]
@@ -13586,23 +13943,23 @@
         4294967295, // 68 EquippedItemClass
         0, // 69 EquippedItemSubClassMask
         0, // 70 EquippedItemInventoryTypeMask
-        6, // 71 Effect[0] - APPLY_AURA (damage spellmod)
-        6, // 72 Effect[1] - APPLY_AURA (cast-time spellmod)
+        6, // 71 Effect[0] - APPLY_AURA (dummy)
+        0, // 72 Effect[1]
         0, // 73 Effect[2]
-        1, // 74 EffectDieSides[0]
-        1, // 75 EffectDieSides[1]
+        0, // 74 EffectDieSides[0]
+        0, // 75 EffectDieSides[1]
         0, // 76 EffectDieSides[2]
         0, // 77 EffectRealPointsPerLevel[0]
         0, // 78 EffectRealPointsPerLevel[1]
         0, // 79 EffectRealPointsPerLevel[2]
-        299, // 80 EffectBasePoints[0] - +300% Aimed Shot damage
-        4999, // 81 EffectBasePoints[1] - +5000 ms cast time
+        0, // 80 EffectBasePoints[0]
+        0, // 81 EffectBasePoints[1]
         0, // 82 EffectBasePoints[2]
         0, // 83 EffectMechanic[0]
         0, // 84 EffectMechanic[1]
         0, // 85 EffectMechanic[2]
         1, // 86 EffectImplicitTargetA[0] - TARGET_UNIT_CASTER
-        1, // 87 EffectImplicitTargetA[1] - TARGET_UNIT_CASTER
+        0, // 87 EffectImplicitTargetA[1]
         0, // 88 EffectImplicitTargetA[2]
         0, // 89 EffectImplicitTargetB[0]
         0, // 90 EffectImplicitTargetB[1]
@@ -13610,8 +13967,8 @@
         0, // 92 EffectRadiusIndex[0]
         0, // 93 EffectRadiusIndex[1]
         0, // 94 EffectRadiusIndex[2]
-        108, // 95 EffectApplyAuraName[0] - ADD_PCT_MODIFIER
-        107, // 96 EffectApplyAuraName[1] - ADD_FLAT_MODIFIER
+        4, // 95 EffectApplyAuraName[0] - DUMMY
+        0, // 96 EffectApplyAuraName[1]
         0, // 97 EffectApplyAuraName[2]
         0, // 98 EffectAmplitude[0]
         0, // 99 EffectAmplitude[1]
@@ -13625,8 +13982,8 @@
         0, // 107 EffectItemType[0]
         0, // 108 EffectItemType[1]
         0, // 109 EffectItemType[2]
-        0, // 110 EffectMiscValue[0] - SPELLMOD_DAMAGE
-        10, // 111 EffectMiscValue[1] - SPELLMOD_CASTING_TIME
+        0, // 110 EffectMiscValue[0]
+        0, // 111 EffectMiscValue[1]
         0, // 112 EffectMiscValue[2]
         0, // 113 EffectMiscValueB[0]
         0, // 114 EffectMiscValueB[1]
@@ -13637,10 +13994,10 @@
         0, // 119 EffectPointsPerComboPoint[0]
         0, // 120 EffectPointsPerComboPoint[1]
         0, // 121 EffectPointsPerComboPoint[2]
-        131072, // 122 EffectSpellClassMask[0] - Aimed Shot 0x20000
+        0, // 122 EffectSpellClassMask[0]
         0, // 123 EffectSpellClassMask[1]
         0, // 124 EffectSpellClassMask[2]
-        131072, // 125 EffectSpellClassMask[3] - Aimed Shot 0x20000
+        0, // 125 EffectSpellClassMask[3]
         0, // 126 EffectSpellClassMask[4]
         0, // 127 EffectSpellClassMask[5]
         0, // 128 EffectSpellClassMask[6]
@@ -13685,7 +14042,7 @@
         "", // 167 Rank[14]
         "", // 168 Rank[15]
         16712172, // 169 unused
-        "Increases the damage of your Aimed Shot by 300%, but gives it a 5 sec cast time.", // 170 Description[0]
+        "Grants Powershot, a more powerful version of Aimed Shot with a cast time. Requires the Aimed Shot talent.", // 170 Description[0]
         "", // 171 Description[1]
         "", // 172 Description[2]
         "", // 173 Description[3]
@@ -13743,123 +14100,16 @@
         1, // 225 SchoolMask (physical)
     },
 
-    // ---------------------------------------------------------------------------
-    // Glyph of Powershot experiment: force the client cast bar
-    // ---------------------------------------------------------------------------
-    //
-    // Aimed Shot is instant through the negative SpellCastTimes sentinel, so the
-    // client does not start a cast bar even when the glyph spellmod gives the
-    // server-side cast a 5 sec timer. AttributesEx4 bit 0x08000000 is the
-    // client-only SPELL_ATTR4_FORCE_DISPLAY_CASTBAR flag. These rows only
-    // override fields 0-8; every later field keeps the stock Aimed Shot value.
-    // 19434 Aimed Shot Rank 1
-    .{
-        19434, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 20900 Aimed Shot Rank 2
-    .{
-        20900, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 20901 Aimed Shot Rank 3
-    .{
-        20901, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 20902 Aimed Shot Rank 4
-    .{
-        20902, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 20903 Aimed Shot Rank 5
-    .{
-        20903, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 20904 Aimed Shot Rank 6
-    .{
-        20904, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 27065 Aimed Shot Rank 7
-    .{
-        27065, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 49049 Aimed Shot Rank 8
-    .{
-        49049, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
-    // 49050 Aimed Shot Rank 9
-    .{
-        49050, // 0 Id
-        85, // 1 Category
-        0, // 2 Dispel
-        0, // 3 Mechanic
-        65554, // 4 Attributes
-        0, // 5 AttributesEx
-        131072, // 6 AttributesEx2
-        0, // 7 AttributesEx3
-        402653184, // 8 AttributesEx4
-    },
+    // Restore stock AttributesEx4 on Aimed Shot ranks in already-overlaid DBCs.
+    .{ 19434, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 20900, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 20901, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 20902, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 20903, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 20904, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 27065, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 49049, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
+    .{ 49050, 85, 0, 0, 65554, 0, 131072, 0, 268435456 },
     // Ancestral Winds (91200) - Restoration shaman talent, replacing Improved
     // Chain Heal (Talent.dbc row 1697). Instant, 90 sec cooldown, self-targeted
     // SCRIPT_EFFECT. The core handler finds the shaman's live Windfury Totem
@@ -22201,5 +22451,59 @@
         1.0, 1.0, 1.0, // 216-218 Damage multiplier
         0, 0, 0, 0, 0, 0, // 219-224
         1, // 225 SchoolMask
+    },
+    // Powershot: Steady Shot (49052) cast and visuals, with no Auto Shot during the cast.
+    .{
+        91323, // 0 ID
+        85, 0, 0, // 1-3 Category (shared with Aimed Shot and Multi-Shot), Dispel, Mechanic
+        4259858, 0, 0, 0, 134217728, 0, 0, 0, // 4-11 Attributes (clear DO_NOT_RESET_COMBAT_TIMERS to pause Auto Shot)
+        0, 0, 0, 0, // 12-15 Stances
+        0, 0, 0, 1, // 16-19 Targets, TargetCreatureType, Focus, Facing
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        30, 0, 10000, 15, 0, 0, // 28-33 Cast time (4500 ms + 500 ms ranged), cooldowns, interrupt flags
+        0, 101, 0, // 34-36 Proc fields
+        0, 0, 0, 1, // 37-40 Levels, 10 sec DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power and mana
+        114, 25.0, 75, 0, // 46-49 Range, projectile speed, Auto Shot, StackAmount
+        0, 0, // 50-51 Totems
+        0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        2, 262156, 0, // 68-70 Equipped item requirements (bow, gun, crossbow)
+        31, 6, 0, // 71-73 WEAPON_PERCENT_DAMAGE, APPLY_AURA
+        1, 1, 0, // 74-76 Die sides
+        0, 0, 0, // 77-79 Real points per level
+        299, -51, 0, // 80-82 Base points (300% weapon damage, -50% healing)
+        0, 0, 0, // 83-85 Mechanics
+        6, 6, 0, // 86-88 Target A (enemy)
+        0, 0, 0, // 89-91 Target B
+        0, 0, 0, // 92-94 Radius
+        0, 118, 0, // 95-97 Auras (MOD_HEALING_PCT)
+        0, 0, 0, // 98-100 Amplitude
+        0, 0, 0, // 101-103 Value multiplier
+        0, 0, 0, // 104-106 Chain target
+        0, 0, 0, // 107-109 Item type
+        0, 0, 0, // 110-112 Misc value
+        0, 127, 0, // 113-115 Misc value B (same healing school mask as Aimed Shot)
+        0, 0, 0, // 116-118 Trigger spell
+        0, 0, 0, // 119-121 Points per combo point
+        0, 0, 0, 0, 0, 0, 0, 0, 0, // 122-130 Class masks
+        8155, 0, 4410, 0, 0, // 131-135 Steady Shot visual and custom Powershot icon
+        "Powershot", // 136
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 137-151
+        16712190, // 152 Name flags
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 153-168 Rank
+        16712188, // 169 Rank flags
+        "A powerful shot that deals $s1% ranged weapon damage and reduces healing received by the target by $s2% for $d. Shares a cooldown with Aimed Shot.", // 170
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 171-185
+        16712190, // 186 Description flags
+        "Healing received reduced by $s2%.", // 187 Aura tooltip
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 188-202
+        16712190, // 203 Tooltip flags
+        5, 133, 1500, 0, // 204-207 Steady Shot mana cost and GCD, MaxTargetLevel
+        9, 0, 0, 1073741824, // 208-211 Hunter family, Powershot flag for Glyph of Aimed Shot
+        0, 3, 2, 0, // 212-215 MaxAffectedTargets, ranged DmgClass, PreventionType, StanceBarOrder
+        1.0, 1.0, 1.0, // 216-218 Damage multiplier
+        0, 0, 0, 0, 0, 0, // 219-224
+        1, // 225 SchoolMask (Physical)
     },
 }

@@ -4516,8 +4516,8 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->SpellFamilyFlags[0] |= 0x40;
       break;
     case SPELLFAMILY_HUNTER:
-      // Aimed Shot not affected by category cooldown modifiers
-      if (spellInfo->SpellFamilyFlags[0] & 0x00020000)
+      // Player Aimed Shot uses its shared cooldown with Powershot.
+      if ((spellInfo->SpellFamilyFlags[0] & 0x00020000) && spellInfo->GetCategory() != 85)
       {
         spellInfo->AttributesEx6 |= SPELL_ATTR6_NO_CATEGORY_COOLDOWN_MODS;
         spellInfo->RecoveryTime = 10 * IN_MILLISECONDS;
@@ -4634,7 +4634,6 @@ void SpellMgr::LoadSpellInfoCorrections()
       const_cast<LockEntry*>(sLockStore.LookupEntry(36)); // 3366 Opening, allows to open without proper key
   key->Type[2] = LOCK_KEY_NONE;
 
-  ApplySpellFix({31224}, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_0].BasePoints = -101; });
   ApplySpellFix({35449}, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_0].BasePoints = 14; });
   ApplySpellFix({53385}, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_2].BasePoints = 129; });
   ApplySpellFix({29659},

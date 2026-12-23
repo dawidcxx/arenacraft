@@ -39,4 +39,6 @@
     // This is the MoP 5.4.8 achievement_bg_killingblow_berserker icon, extracted
     // from interface.MPQ; the BLP ships in resources/Interface/Icons.
     .{ 4409, "Interface\\Icons\\Achievement_BG_killingblow_berserker" },
+    // Powershot (91323): red recolor of Aimed Shot's INV_Spear_07.
+    .{ 4410, "Interface\\Icons\\ac_hunter_powershot" },
 }

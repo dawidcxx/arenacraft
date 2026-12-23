@@ -80,8 +80,9 @@ item_template.spellid_1
   `SpellIcon.dbc` id (the rune frame in the glyph UI), not the effect spell's
   icon.
 - The passive effect spell is `Attributes = 192` (passive + hidden), instant,
-  permanent (`DurationIndex = 0`), with `SpellFamilyName` set to the class and
-  one `APPLY_AURA` per spellmod. Each spellmod carries the affected spell's
+  and permanent (`DurationIndex = 0`). For a spellmod glyph, set
+  `SpellFamilyName` to the class and use one `APPLY_AURA` per spellmod.
+  Each spellmod carries the affected spell's
   family flag in its effect's `SpellClassMask`. In the DBC that is three
   consecutive `EffectSpellClassMask` cells per effect: effect 0 uses fields
   122-124, effect 1 uses 125-127, effect 2 uses 128-130. Put the first
@@ -90,28 +91,27 @@ item_template.spellid_1
 - `SkillLineAbility.zon` is only needed for a spellbook tab; glyphs do not use
   it.
 
-### Worked example: Glyph of Powershot
+### Glyph of Powershot
 
 - Item `57000` (`item_template` in `2026_12_05_00.sql`, `Item.zon`).
 - GlyphProperties `1000` -> spell `91144` (`GlyphProperties.zon`, major, icon
   `3125` / `UI-Glyph-Rune-5`).
 - On-use spell `91143` (`Spell.zon`) applies glyph `1000`.
-- Effect spell `91144` has two spellmods on the Aimed Shot flag (`0x20000`,
-  Hunter family `9`):
-  - `SPELL_AURA_ADD_PCT_MODIFIER` + `SPELLMOD_DAMAGE`, base points `299`
-    (+300%).
-  - `SPELL_AURA_ADD_FLAT_MODIFIER` + `SPELLMOD_CASTING_TIME`, base points
-    `4999` (+5000 ms).
-- Aimed Shot is instant through the negative `SpellCastTimes` sentinel
-  (`-1000000`). `Unit::ModSpellCastTime` treats a negative cast time as a zero
-  base so the flat spellmod can still add time; without the glyph the spell
-  stays instant. Aimed Shot is `DmgClass RANGED`, so the resulting 5 sec base
-  cast is scaled by ranged haste in the normal way.
-- The player Aimed Shot ranks also get `AttributesEx4` bit `0x08000000`
-  (`SPELL_ATTR4_FORCE_DISPLAY_CASTBAR`, client-only). The client otherwise
-  treats the negative-`SpellCastTimes` spell as instant and does not start a
-  cast bar even though the server-side timer is 5 sec. Without the glyph the
-  packet timer is zero, so the forced bar is empty/instant.
+- Aura `91144` is a passive dummy aura. Its apply/remove handler grants or
+  removes the temporary Powershot spell (`91323`). Existing glyphs grant the
+  spell on login, and only the active spec's glyphs grant it. Casting it
+  requires Aimed Shot (`19434`) in the active spec's talents.
+- Powershot uses Steady Shot's visual and ranged casting rules, deals 300%
+  ranged weapon damage, and suppresses Auto Shot during its cast. The base
+  cast is 5 sec (cast-time row `30` plus the standard ranged 500 ms); ranged
+  haste applies normally. Its 10 sec base category cooldown (`85`) is shared
+  with Aimed Shot and Multi-Shot. Glyph of Aimed Shot (`56824`) matches both
+  Aimed Shot and Powershot through its spell modifier mask, reducing the
+  category cooldown to 8 sec when either shot is fired.
+- The hit reduces healing received by 50% for 10 sec. World migration
+  `2026_12_23_01.sql` adds the debuff to Aimed Shot's non-stacking group
+  (`1016`). Spell icon `4410` uses the red-tinted Aimed Shot texture
+  `resources/Interface/Icons/ac_hunter_powershot.blp`.
 
 Both realms stock the item in the Hunter glyph list and ship its DBC rows.
 

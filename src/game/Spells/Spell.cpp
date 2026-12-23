@@ -32,6 +32,7 @@
 #include "GridNotifiers.h"
 #include "Group.h"
 #include "HumanResolve.hpp"
+#include "HunterPowershot.hpp"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "LootMgr.h"
@@ -6079,6 +6080,11 @@ SpellCastResult Spell::CheckCast(bool strict)
   {
     if ((m_spellInfo->Id == arenacraft::HumanResolveSpellId && player->getRace() != RACE_HUMAN) ||
         m_spellInfo->Id == 59752)
+      return SPELL_FAILED_SPELL_UNAVAILABLE;
+
+    if (m_spellInfo->Id == arenacraft::hunter::PowershotSpellId &&
+        (!player->HasAura(arenacraft::hunter::PowershotGlyphAuraId) ||
+         !player->HasTalent(arenacraft::hunter::AimedShotTalentId, player->GetActiveSpec())))
       return SPELL_FAILED_SPELL_UNAVAILABLE;
   }
 

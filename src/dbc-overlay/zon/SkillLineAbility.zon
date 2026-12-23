@@ -225,4 +225,6 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Powershot uses Steady Shot's Marksmanship book tab and is granted by its glyph.
+    .{ 90013, 163, 91323, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
 }

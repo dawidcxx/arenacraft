@@ -21,6 +21,35 @@ configuration if they differ. Reuse an existing healthy service. If a port is
 already occupied, confirm the listener's process, working directory, and service
 before restarting anything. Leave unrelated listeners alone.
 
+## Fast path: restart a running local realm
+
+For a routine gameplay change with known local units, build only if the
+installed binary is stale. Use one bounded socket check per restarted service.
+Worldserver opens its listener after applying the DBC overlays; launcher-server
+opens its listener after building both patches. The worldserver readiness log
+can be absent on a successful startup, so don't wait on it.
+
+Run this in Bash for a client-visible spell change. For a server-only change,
+skip the last two lines. Keep healthy auth, MySQL, and Valkey processes running.
+
+```bash
+set -e
+wait_for_port() {
+  timeout 30s bash -c '
+    until (: </dev/tcp/127.0.0.1/"$1") 2>/dev/null; do sleep 0.25; done
+  ' _ "$1"
+}
+
+systemctl --user restart arenacraft-local-world.service
+wait_for_port 8085
+systemctl --user restart arenacraft-local-launcher.service
+wait_for_port 5815
+```
+
+If a check fails, inspect the affected unit's journal before retrying. Fetch
+and inspect `patch-D` only when explicitly verifying its contents or diagnosing
+a patch issue; see `ai-doc/launcher-server.md` for the RPC.
+
 ## Start in order
 
 1. If needed, start the DB and Valkey with `podman compose up -d db valkey`.
@@ -33,18 +62,13 @@ before restarting anything. Leave unrelated listeners alone.
    By default it applies pending auth, character, and world database updates
    before opening its database pools; use `ac db-update --dry-run` to review
    pending updates before starting. At startup it also applies its embedded
-   overlays to `<AC_DATA_DIR>/dbc` before
-   loading DBC stores, so a separate `ac dbc-overlay` run is unnecessary for
-   routine local startup. Check the current invocation's journal: `Initialize
-   Data Stores...` marks successful completion of the overlay pass;
-   `(worldserver-daemon) ready...` marks readiness for play. Verify `8085`
-   before handing the realm over for testing.
+   overlays to `<AC_DATA_DIR>/dbc` before loading DBC stores, so a separate
+   `ac dbc-overlay` run is unnecessary. Verify `8085` using the socket check above.
 4. Start **launcher-server** last. If it's already running, restart it when
-   client DBCs or resources change. Wait until worldserver completes the
-   overlay pass; normally wait until worldserver is ready. Launcher-server
-   builds `patch-D.mpq` and `patch-R.mpq` once at startup and keeps them in
-   memory. An early start can serve stale DBCs until the next restart. Verify
-   that the journal reports both patch builds and that it listens on `5815`.
+   client DBCs or resources change. Wait for the worldserver listener first.
+   Launcher-server builds `patch-D.mpq` and `patch-R.mpq` once at startup and
+   keeps them in memory. An early start can serve stale DBCs until the next
+   restart. Verify `5815` using the socket check above.
    A server-only world restart normally doesn't require a launcher restart.
 
 Use the existing user systemd units where available. To create a missing unit,
@@ -56,14 +80,6 @@ systemd-run --user --unit=arenacraft-local-auth --working-directory="$PWD" --pro
 systemd-run --user --unit=arenacraft-local-world --working-directory="$PWD" --property=Restart=on-failure "$PWD/zig-out/bin/ac" worldserver
 systemd-run --user --unit=arenacraft-local-launcher --working-directory="$PWD" --property=Restart=on-failure "$PWD/zig-out/bin/ac" launcher-server
 ```
-
-For a typical client-visible spell iteration, restart
-`arenacraft-local-world.service` with `systemctl --user restart`, wait for the
-current startup's overlay pass, then restart `arenacraft-local-launcher.service`
-the same way. Leave authserver running. For startup failures, check
-`journalctl --user -u <unit> -n 100 --no-pager` before retrying. To check a
-specific client-visible change, fetch `patch-D` from the launcher and inspect
-the relevant DBC row; see `ai-doc/launcher-server.md` for the RPC.
 
 ## Hand off or stop
 
