@@ -126,6 +126,22 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "subtlety-rogue",
+    title: "Subtlety Rogue",
+    wowClass: "Rogue",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Ghostly Strike",
+            text: "On hit, applies a Magic debuff that increases the target’s Shadow damage taken by 5% for 4 sec.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "discipline-priest",
     title: "Discipline Priest",
     wowClass: "Priest",

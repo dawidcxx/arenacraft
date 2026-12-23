@@ -3632,6 +3632,10 @@ SpellMissInfo Spell::DoSpellHitOnUnit(Unit* unit, uint32 effectMask, bool scaleA
 
 void Spell::DoTriggersOnSpellHit(Unit* unit, uint8 effMask)
 {
+  // Ghostly Strike applies its vulnerability on the weapon hit, not the self dodge buff.
+  if (m_spellInfo->Id == 14278 && (effMask & (1 << EFFECT_0)) && unit != m_caster)
+    m_caster->AddAura(91400, unit);
+
   // Apply additional spell effects to target
   /// @todo: move this code to scripts
   if (m_preCastSpell)
