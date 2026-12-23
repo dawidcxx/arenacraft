@@ -175,18 +175,14 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_PRIEST, 45756}, // Glyph of Penance
       {CLASS_PRIEST, 45760}, // Glyph of Pain Suppression
       {CLASS_PRIEST, 42408}, // Glyph of Power Word: Shield
-      {CLASS_PRIEST, 45755}, // Glyph of Guardian Spirit
-      {CLASS_PRIEST, 42417}, // Glyph of Spirit of Redemption
       {CLASS_PRIEST, 45753}, // Glyph of Dispersion
       {CLASS_PRIEST, 42398}, // Glyph of Fade
-      {CLASS_PRIEST, 42396}, // Glyph of Circle of Healing
       {CLASS_PRIEST, 42397}, // Glyph of Dispel Magic
       {CLASS_PRIEST, 42399}, // Glyph of Fear Ward
       {CLASS_PRIEST, 42400}, // Glyph of Flash Heal
       {CLASS_PRIEST, 42401}, // Glyph of Holy Nova
       {CLASS_PRIEST, 45758}, // Glyph of Hymn of Hope
       {CLASS_PRIEST, 42402}, // Glyph of Inner Fire
-      {CLASS_PRIEST, 42403}, // Glyph of Lightwell
       {CLASS_PRIEST, 42404}, // Glyph of Mass Dispel
       {CLASS_PRIEST, 42405}, // Glyph of Mind Control
       {CLASS_PRIEST, 42415}, // Glyph of Mind Flay
@@ -199,6 +195,7 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_PRIEST, 42414}, // Glyph of Shadow Word: Death
       {CLASS_PRIEST, 42406}, // Glyph of Shadow Word: Pain
       {CLASS_PRIEST, 42416}, // Glyph of Smite
+      {CLASS_PRIEST, 57001}, // Glyph of Leap of Faith
       {CLASS_PRIEST, 43374}, // Glyph of Shadowfiend
       {CLASS_PRIEST, 43371}, // Glyph of Fortitude
       {CLASS_PRIEST, 43373}, // Glyph of Shackle Undead

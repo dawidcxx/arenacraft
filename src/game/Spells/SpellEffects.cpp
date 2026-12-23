@@ -4006,14 +4006,19 @@ void Spell::EffectScriptEffect(SpellEffIndex effIndex)
       unitTarget->RemoveAurasByType(SPELL_AURA_MOD_ROOT);
       unitTarget->RemoveAurasByType(SPELL_AURA_MOD_DECREASE_SPEED);
       return;
-    // Arenacraft: Leap of Faith (91003) - pull the friendly party/raid target
-    // to the spot directly in front of the caster. The actual movement reuses
-    // the stock Death Grip jump-dest trigger (57604), which handles the forced
-    // jump and the anticheat bookkeeping.
-    case 91003:
+    // Leap of Faith reuses the Death Grip jump for both pull directions.
+    case arenacraft::priest::LeapOfFaithSpellId:
     {
       if (!unitTarget || unitTarget == m_caster)
         return;
+
+      if (m_caster->HasAura(arenacraft::priest::LeapOfFaithGlyphAuraId))
+      {
+        float    offset = std::min(2.0f, m_caster->GetExactDist2d(unitTarget) * 0.5f);
+        Position dest   = unitTarget->GetNearPosition(offset, unitTarget->GetRelativeAngle(m_caster));
+        m_caster->CastSpell(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), 57604, true);
+        return;
+      }
 
       Position dest = m_caster->GetNearPosition(2.0f, 0.0f);
       unitTarget->CastSpell(dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), 57604, true);

@@ -88,9 +88,11 @@ the vendor order. Within each class the glyphs recommended by the Wowhead PvP
 arena guides come first (then the remaining major glyphs), and minor glyphs are
 always kept last; the guides and their glyphs are recorded in
 `ai-doc/class_guides.md`, and the priority block is regenerated from those notes.
-Custom glyphs (for example Glyph of Powershot, item `57000`) are
-appended to the hunter list in `GlyphsByClass()` when
-the vendor builds its class-specific stock.
+The priest vendor excludes Glyphs of Circle of Healing, Spirit of Redemption,
+Guardian Spirit, and Lightwell.
+The priest vendor stocks Glyph of Leap of Faith (item `57001`) with its major
+glyphs. Glyph of Powershot (item `57000`) is appended to the hunter list in
+`GlyphsByClass()` when the vendor builds its class-specific stock.
 
 The menu also has a shared **Enchantments** option. It opens a second menu with
 one option per gear slot (Head, Shoulder, Back, Chest, Wrist, Hands, Waist,

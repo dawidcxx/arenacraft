@@ -20,7 +20,7 @@ up to the next block only when opening a new custom range, then pack ids
 tightly.
 
 - Items: stock `Item.dbc` ends at `56806`, so the custom item range starts at
-  `57000`; the next item is `57001`.
+  `57000`.
 - Glyphs (`GlyphProperties.dbc`): stock ends at `911`, so the custom glyph
   properties range starts at `1000`.
 - Spells: the shared PTR block starts at `91000`; use the next free id after
@@ -114,3 +114,12 @@ item_template.spellid_1
   packet timer is zero, so the forced bar is empty/instant.
 
 Both realms stock the item in the Hunter glyph list and ship its DBC rows.
+
+### Glyph of Leap of Faith
+
+The priest glyph vendor stocks major glyph item `57001` (`Item.zon` and world
+migration `2026_12_23_00.sql`). On-use spell `91321` applies GlyphProperties
+`1001`, which grants the passive dummy aura `91322`. Leap of Faith checks for
+that aura on the priest and uses the existing jump to move the priest toward
+the ally while leaving the ally in place. The normal cast restrictions still
+apply.

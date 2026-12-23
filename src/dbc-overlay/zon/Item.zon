@@ -12,4 +12,6 @@
         0, // 6 InventoryType - non-equip
         0, // 7 SheatheType
     },
+    // Glyph of Leap of Faith, using the stock major Priest glyph scroll.
+    .{ 57001, 16, 5, 0, 4, 58834, 0, 0 },
 }

@@ -3,4 +3,6 @@
     // the passive aura 91144; TypeFlags 0 = major glyph; icon 3125 is the
     // stock "UI-Glyph-Rune-5" glyph frame.
     .{ 1000, 91144, 0, 3125 },
+    // Glyph of Leap of Faith (item 57001), using the stock major Lightwell rune.
+    .{ 1001, 91322, 0, 3312 },
 }

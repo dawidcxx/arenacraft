@@ -22,7 +22,8 @@ inline constexpr uint32_t InnerLightSpellId         = 91131;
 inline constexpr uint32_t DwindlingShadowSpellId    = 91132;
 // Replaces Lightwell (row 1637). The spell itself is the existing custom
 // Leap of Faith.
-inline constexpr uint32_t LeapOfFaithSpellId = 91003;
+inline constexpr uint32_t LeapOfFaithSpellId     = 91003;
+inline constexpr uint32_t LeapOfFaithGlyphAuraId = 91322;
 // Replaces Guardian Spirit (row 1911): an instant ward that clears and blocks
 // loss of control and silence effects, and blocks cast interrupts, for a brief
 // window. It is usable during a cast.
