@@ -248,6 +248,33 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "shadow-priest",
+    title: "Shadow Priest",
+    wowClass: "Priest",
+    designNote:
+      "We’re balancing around MCH matchups, where we felt Shadow Priest would fall behind. We’ve given the spec a few buffs to help it keep up.",
+    groups: [
+      {
+        title: "Spell changes",
+        changes: [
+          {
+            name: "Vampiric Touch",
+            text: "When dispelled, now deals 10 times its base tick damage to the afflicted target, up from 8 times (1,700 base Shadow damage at rank 5).",
+          },
+        ],
+      },
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Veiled Shadows",
+            text: "Now also reduces Inner Focus’s cooldown by 60/120 sec, bringing it down from 3 min to 2/1 min.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "holy-paladin",
     title: "Holy Paladin",
     wowClass: "Paladin",
