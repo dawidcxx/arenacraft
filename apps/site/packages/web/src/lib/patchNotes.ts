@@ -3,6 +3,7 @@ type PatchNoteSection = {
   title: string;
   wowClass?: string;
   designNote?: string;
+  redesign?: boolean;
   groups: readonly {
     title: string;
     changes: readonly {
@@ -19,8 +20,9 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     id: "combat-rogue",
     title: "Combat Rogue",
     wowClass: "Rogue",
+    redesign: true,
     designNote:
-      "We’ve redesigned Combat Rogue from the ground up as a bruiser, with hard-hitting baseline melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
+      "Combat is now a bruiser, with hard-hitting melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
     groups: [
       {
         title: "New and replaced talents",
@@ -111,8 +113,9 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     id: "holy-priest",
     title: "Holy Priest",
     wowClass: "Priest",
+    redesign: true,
     designNote:
-      "Holy Priest is now a cast-heavy healer with high healing throughput and big rewards for investing in spell critical strike chance. Interrupts are its biggest weakness. Let a Holy Priest cast freely and they’ll win on numbers: more healing for their team and more damage coming your way.",
+      "Holy Priest leans on cast-time spells and gets more out of investing in spell crit. Interrupts are its biggest weakness. Let a Holy Priest cast freely and they’ll win on numbers: more healing for their team and more damage coming your way.",
     groups: [
       {
         title: "New and replaced talents",
@@ -241,6 +244,62 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "marksmanship-hunter",
+    title: "Marksmanship Hunter",
+    wowClass: "Hunter",
+    groups: [
+      {
+        title: "Shots and glyphs",
+        changes: [
+          {
+            name: "Glyph of Powershot",
+            text: "New major glyph that grants Powershot as a separate ability. Requires the Aimed Shot talent. Powershot deals 300% ranged weapon damage and reduces healing received by 50% for 10 sec.",
+            details: [
+              "Has a 5 sec base cast time, shortened by ranged haste. Auto Shot pauses while you cast.",
+              "Shares a 10 sec cooldown with Aimed Shot and Multi-Shot. Its healing reduction doesn’t stack with Aimed Shot’s.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "restoration-shaman",
+    title: "Restoration Shaman",
+    wowClass: "Shaman",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Ancestral Winds",
+            text: "Replaces Improved Chain Heal with a one-point talent. Empowers your active Windfury Totem for 12 sec. You and group members already benefiting from that totem gain a 20% chance to make an extra attack on each melee hit.",
+            details: [
+              "Instant, with a 90 sec cooldown. The buff ends early if the totem is destroyed, replaced, or recalled.",
+            ],
+          },
+          {
+            name: "Tidal Force",
+            text: "Now starts with 4 stacks, granting 80% bonus spell crit. It also works on offensive spells, and each spell crit consumes one stack.",
+          },
+        ],
+      },
+      {
+        title: "Totems and weapon imbues",
+        changes: [
+          {
+            name: "Totem placement",
+            text: "Totems are placed in separate spots, even when terrain blocks their usual positions.",
+          },
+          {
+            name: "Weapon imbues",
+            text: "Earthliving, Flametongue, Frostbrand, and Windfury Weapon last 7 days instead of 30 min.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "racials",
     title: "Racials",
     groups: [
@@ -259,6 +318,61 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
           {
             name: "Blood Fury",
             text: "At level 80, the attack power bonus increases from 322 to 587 and the spell power bonus from 163 to 297, depending on your class. The 15 sec duration and 2 min cooldown are unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "trinkets",
+    title: "Trinkets",
+    groups: [
+      {
+        title: "Upscaled to item level 264",
+        changes: [
+          {
+            name: "Bandit’s Insignia",
+            text: "307 attack power; proc deals 2,426–3,639 Arcane damage.",
+          },
+          {
+            name: "Comet’s Trail",
+            text: "304 attack power; proc grants 917 haste rating.",
+          },
+          {
+            name: "Dark Matter",
+            text: "317 attack power; proc grants 875 critical strike rating.",
+          },
+          {
+            name: "Flare of the Heavens",
+            text: "152 critical strike rating; proc grants 1,074 spell power.",
+          },
+          {
+            name: "Mjolnir Runestone",
+            text: "145 critical strike rating; proc grants 949 armor penetration rating.",
+          },
+          {
+            name: "Scale of Fates",
+            text: "178 spell power; on use, grants 617 haste rating.",
+          },
+          {
+            name: "Titan-Forged Rune of Accuracy",
+            text: "153 hit rating.",
+          },
+          {
+            name: "Titan-Forged Rune of Alacrity",
+            text: "153 haste rating.",
+          },
+          {
+            name: "Titan-Forged Rune of Audacity",
+            text: "175 spell power.",
+          },
+          {
+            name: "Titan-Forged Rune of Cruelty",
+            text: "153 critical strike rating.",
+          },
+          {
+            name: "Titan-Forged Rune of Determination",
+            text: "312 attack power.",
           },
         ],
       },

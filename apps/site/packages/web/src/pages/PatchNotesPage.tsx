@@ -54,12 +54,19 @@ export function PatchNotesPage() {
             >
               <h2
                 id={`${section.id}-title`}
-                className="flex items-center gap-3 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl"
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl"
               >
-                {section.wowClass && (
-                  <ClassIcon wowClass={section.wowClass} className="size-8 shrink-0" />
+                <span className="inline-flex items-center gap-3">
+                  {section.wowClass && (
+                    <ClassIcon wowClass={section.wowClass} className="size-8 shrink-0" />
+                  )}
+                  {section.title}
+                </span>
+                {section.redesign && (
+                  <span className="rounded-full bg-sky-400/10 px-2.5 py-1 text-xs font-bold tracking-normal text-sky-300">
+                    Redesign
+                  </span>
                 )}
-                {section.title}
               </h2>
 
               <div className="mt-5 max-w-[72ch] space-y-7">
