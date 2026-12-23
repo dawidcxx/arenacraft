@@ -29,6 +29,16 @@ export type Champion = {
 
 export const HALL_OF_FAME: readonly Champion[] = [
   {
+    id: "arenacraft-reborn",
+    winner: "Skiler",
+    wowClass: "Shaman",
+    spec: "Elemental",
+    tournament: "Arenacraft Reborn",
+    date: "Sunday, 20 December 2026",
+    format: "SoloQ Flex",
+    prize: "75 EUR",
+  },
+  {
     id: "no-warmane-november",
     winner: "Whiskas",
     wowClass: "Priest",

@@ -1,370 +1,267 @@
-// Hand-maintained patch notes for `/patch-notes`.
-//
-// The site is deliberately not wired to the core repository at build time. This
-// file is the site's copy of the Arenacraft spell customizations, authored by
-// reading `src/dbc-overlay/zon/*.zon` and the notes in `ai-doc/`. Keep it in sync
-// by following `ai-doc/patch-notes.md` in the core repo; never generate it from
-// the overlays or add a build-time dependency on them.
-
-export type PatchNoteKind = "ability" | "talent" | "item" | "glyph";
-export type PatchNoteStatus = "new" | "changed" | "reworked";
-
-export const PATCH_NOTE_KIND_LABELS: Record<PatchNoteKind, string> = {
-  ability: "Spell",
-  talent: "Talent",
-  item: "Item",
-  glyph: "Glyph",
-};
-
-export const PATCH_NOTE_STATUS_LABELS: Record<PatchNoteStatus, string> = {
-  new: "New",
-  changed: "Changed",
-  reworked: "Reworked",
-};
-
-export type PatchNote = {
-  /** Stable slug, only used as the React key. */
+type PatchNoteSection = {
   id: string;
-  name: string;
-  kind: PatchNoteKind;
-  status: PatchNoteStatus;
-  /** WoW class name, spelled like `ClassIcon` expects. */
-  wowClass: string;
-  spec: string | null;
-  /** True while the change is limited to the PTR / dev realm. */
-  ptr?: boolean;
-  /** Spell, item and glyph ids this entry covers. */
-  ids: readonly number[];
-  /** Optional override for the id caption. */
-  idLabel?: string;
-  summary: string;
-  /** Player-facing details, one bullet each. */
-  changes?: readonly string[];
+  title: string;
+  wowClass?: string;
+  designNote?: string;
+  groups: readonly {
+    title: string;
+    changes: readonly {
+      name: string;
+      text: string;
+      details?: readonly string[];
+    }[];
+  }[];
 };
 
-export const PATCH_NOTES: readonly PatchNote[] = [
+// Hand-authored from the spell and talent overlays. See ai-doc/patch-notes.md.
+export const PATCH_NOTES: readonly PatchNoteSection[] = [
   {
-    id: "stampeding-roar",
-    name: "Stampeding Roar",
-    kind: "ability",
-    status: "new",
-    wowClass: "Druid",
-    spec: "Feral",
-    ptr: true,
-    ids: [91002],
-    summary:
-      "A new Feral cooldown that grants the party and raid 30% movement speed and breaks roots and snares once.",
-    changes: [
-      "Bear and Dire Bear only; instant, 3 min cooldown, 8 sec duration, 10 yd radius.",
-      "Applies a +30% movement speed aura to the caster's party and raid.",
-      "Strips roots and snares from everyone in range when cast, once.",
-    ],
-  },
-  {
-    id: "glyph-of-powershot",
-    name: "Glyph of Powershot",
-    kind: "glyph",
-    status: "new",
-    wowClass: "Hunter",
-    spec: "Marksmanship",
-    ptr: true,
-    ids: [
-      57000, 1000, 91143, 91144, 19434, 20900, 20901, 20902, 20903, 20904, 27065, 49049, 49050,
-    ],
-    idLabel: "Item / glyph / spell IDs",
-    summary: "A custom major glyph that turns Aimed Shot into a slow, +300% damage nuke.",
-    changes: [
-      "Aimed Shot deals 300% more damage but gains a 5 sec cast time.",
-      "The Aimed Shot ranks force a client cast bar so the glyph's cast is visible.",
-      "Sold by the Hunter glyph vendor on the PTR only.",
-    ],
-  },
-  {
-    id: "holy-affinity",
-    name: "Holy Affinity",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [91100, 91131, 91132],
-    summary:
-      "Replaces Spirit of Redemption with +7% Holy crit, a shorter and later Fear, and half-length Shadow DoTs.",
-    changes: [
-      "Holy Affinity (91131): +7% Holy spell crit; your Fear lasts 2 sec less and has a 3 sec longer cooldown.",
-      "Shadow Weakness (91132): Shadow Word: Pain and Devouring Plague last 50% less time.",
-      "The shortened DoTs keep their per-tick damage, so their total damage falls.",
-    ],
-  },
-  {
-    id: "leap-of-faith",
-    name: "Leap of Faith",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [91003],
-    summary: "Replaces Lightwell with a party/raid pull that yanks an ally to your side.",
-    changes: [
-      "40 yd range, instant, 45 sec cooldown, 3% base mana, on the 1.5 sec global cooldown.",
-      "Party and raid members only; cannot be cast on yourself or a stunned target.",
-      "The target is moved 2 yd in front of the caster.",
-    ],
-  },
-  {
-    id: "embraced-by-the-flame",
-    name: "Embraced by the Flame",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [91004, 91005, 91006],
-    summary:
-      "Replaces Empowered Renew with a Holy Fire talent that boosts its DoT and shreds the target's armor.",
-    changes: [
-      "Holy Fire periodic damage +50/100/150%.",
-      "Holy Fire's DoT also reduces the target's armor by 10/20/30%.",
-      "The armor reduction rides on Holy Fire's own DoT, so it does not add a second debuff.",
-    ],
-  },
-  {
-    id: "archangels-prayer",
-    name: "Archangel's Prayer",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [91110, 91010, 91140, 91141],
-    summary:
-      "Replaces Circle of Healing: Prayer of Healing now grants Archangel to every ally it heals.",
-    changes: [
-      "Archangel: +12% damage dealt for 12 sec.",
-      "While Archangel is up, a killing blow is absorbed and the ally is healed for 20% of maximum health.",
-      "The save then applies Archangel's Resolve for 2 min so it cannot repeat.",
-    ],
-  },
-  {
-    id: "holy-ward",
-    name: "Holy Ward",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [91130],
-    summary:
-      "Replaces Guardian Spirit with a short immunity to loss-of-control effects and interrupts.",
-    changes: [
-      "1 sec immunity to loss-of-control and silence, 30 sec cooldown, no global cooldown.",
-      "Usable while casting; the warded target's casts cannot be interrupted.",
-      "Removes existing crowd control on use.",
-      "Guardian Spirit still exists in the core; the tree just no longer grants it.",
-    ],
-  },
-  {
-    id: "prayer-of-healing",
-    name: "Prayer of Healing",
-    kind: "ability",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [596, 996, 10960, 10961, 25316, 25308, 48072],
-    summary: "All seven player ranks cast in 1.5 sec and now have a 1 min cooldown.",
-    changes: ["Cast time 3.0 sec -> 1.5 sec.", "Recovery time 0 -> 60 sec."],
-  },
-  {
-    id: "spiritual-guidance",
-    name: "Spiritual Guidance",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [14901, 15028, 15029, 15030, 15031],
-    summary: "Scales with spell critical strike chance instead of Spirit.",
-    changes: [
-      "Ranks 1-5 give 2/4/6/8/10 spell power per 1% spell crit.",
-      "At 5/5 and 20% crit this is +200 spell power.",
-      "Only active on the PTR; the live realm keeps the Spirit conversion.",
-    ],
-  },
-  {
-    id: "surge-of-light",
-    name: "Surge of Light",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [33150, 33154, 91120, 91121],
-    summary:
-      "Flash Heal and Smite crits now chain into each other, can bank two charges and proc twice as often.",
-    changes: [
-      "Crit-only proc chance 25/50% -> 50/100%.",
-      "Flash Heal crits make the next Smite instant and free; Smite crits do the same for Flash Heal.",
-      "Each buff lasts 12 sec, starts with one charge and stacks up to two.",
-      "Holy Nova, Greater Heal and other criticals no longer proc it; the new buffs can critically hit.",
-    ],
-  },
-  {
-    id: "empowered-healing",
-    name: "Empowered Healing",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Discipline",
-    ptr: true,
-    ids: [33158, 33159, 33160, 33161, 33162],
-    summary: "Boosts Greater Heal, Flash Heal and Binding Heal equally and refunds mana when they crit.",
-    changes: [
-      "Bonus healing 8/16/24/32/40% for all three heals.",
-      "Critical heals refund 10/20/30/40/50% of the spell's mana, once per cast.",
-    ],
-  },
-  {
-    id: "healing-prayers",
-    name: "Healing Prayers",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [14911, 15018],
-    summary: "Cuts Prayer of Healing's cast time and cooldown instead of its mana cost.",
-    changes: [
-      "Reduces Prayer of Healing's cast time and cooldown by 10/20%.",
-      "No longer affects Prayer of Mending at all.",
-    ],
-  },
-  {
-    id: "blessed-resilience",
-    name: "Blessed Resilience",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [33142, 33145, 33146],
-    summary: "Turns into a flat increase to all healing the priest receives.",
-    changes: [
-      "Increases all healing effects on you by 3/6/10%.",
-      "The old crit-prevention proc is removed.",
-    ],
-  },
-  {
-    id: "holy-concentration",
-    name: "Holy Concentration",
-    kind: "talent",
-    status: "changed",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [34753, 34859, 34860, 34754, 63724, 63725, 33110],
-    summary:
-      "Critical Prayer of Mending heals now proc the talent, and its text names Prayer of Mending.",
-    changes: [
-      "A critical Prayer of Mending heal counts for the mana-regeneration proc.",
-      "Descriptions now name Flash Heal, Greater Heal, Binding Heal and Prayer of Mending.",
-      "The behavior lives in the DBC data, not a core special case.",
-    ],
-  },
-  {
-    id: "serendipity",
-    name: "Serendipity",
-    kind: "talent",
-    status: "changed",
-    wowClass: "Priest",
-    spec: "Holy",
-    ptr: true,
-    ids: [63730, 63733, 63737, 63731, 63735, 63734],
-    summary:
-      "The next Greater Heal or Prayer of Healing also gains the cast-speed bonus as extra healing.",
-    changes: [
-      "Adds 4/8/12% healing per stack to the next Greater Heal or Prayer of Healing.",
-      "Stacks up to three times, for 12/24/36% at rank 3.",
-    ],
-  },
-  {
-    id: "divine-providence",
-    name: "Divine Providence",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Priest",
-    spec: "Discipline",
-    ptr: true,
-    ids: [47562, 47564, 47565, 47566, 47567, 91142],
-    summary:
-      "Now only boosts Flash Heal and Greater Heal, and leaves a Healing Remnant HoT on the target.",
-    changes: [
-      "Flash Heal and Greater Heal healing +2/4/6/8/10%.",
-      "The heal leaves an 8 sec HoT for 10/20/30/40/50% of the health actually restored.",
-      "Overhealing is ignored; a new remnant rolls the old one's remaining ticks into it.",
-      "Circle of Healing, Binding Heal, Holy Nova, Prayer of Healing, Divine Hymn and the Prayer of Mending cooldown are no longer affected.",
-    ],
-  },
-  {
-    id: "hunger-for-blood",
-    name: "Hunger For Blood",
-    kind: "ability",
-    status: "changed",
+    id: "combat-rogue",
+    title: "Combat Rogue",
     wowClass: "Rogue",
-    spec: "Assassination",
-    ids: [63848],
-    summary: "The damage bonus from Hunger For Blood is doubled.",
-    changes: ["Damage bonus 5% -> 10%."],
-  },
-  {
-    id: "smoke-bomb",
-    name: "Smoke Bomb",
-    kind: "ability",
-    status: "new",
-    wowClass: "Rogue",
-    spec: null,
-    ptr: true,
-    ids: [91000, 91001, 91011, 91012],
-    summary:
-      "A custom area-denial cooldown: a cloud that breaks stealth and blocks targeting across its edge.",
-    changes: [
-      "Instant, 5 sec duration, 8 yd radius, centred on the rogue.",
-      "Enemies in the cloud can target each other, but not units outside their cloud.",
-      "Breaks stealth when applied; cannot be clicked off.",
-      "Uses custom spell visuals for the friendly/hostile cloud and range rings.",
-      "Currently a GM/PTR test spell, not part of the starting kit.",
+    designNote:
+      "We’ve redesigned Combat Rogue from the ground up as a bruiser, with hard-hitting baseline melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
+    groups: [
+      {
+        title: "New and replaced talents",
+        changes: [
+          {
+            name: "Smoke Bomb",
+            text: "Replaces Killing Spree as Combat’s 51-point talent. Creates an 8-yard cloud at your feet for 6 sec. 3 min cooldown.",
+            details: [
+              "Enemies outside the cloud can’t target you inside it. You can still target out, and teammates can still target each other across the edge.",
+              "Breaks Stealth on enemies caught in the cloud.",
+            ],
+          },
+          {
+            name: "Fleshripper",
+            text: "New finisher that requires Blade Flurry. Both you and your target must face each other. Costs 35 Energy and has a 30 sec cooldown.",
+            details: [
+              "Deals twice the base damage of a max-rank Eviscerate and scales twice as much with attack power. The blood spray hits other enemies in an 8-yard cone for half that damage as Shadow, before armor and resists.",
+              "Enemies hit by the spray are Smeared in Blood for 6 sec. Your Blind and Kidney Shot on those enemies last 0.5 sec longer per combo point spent, after diminishing returns.",
+              "Surprise Attacks prevents Fleshripper from being dodged.",
+            ],
+          },
+          {
+            name: "Death Mark",
+            text: "Replaces Nerves of Steel. Instantly grants 5 combo points on the target and makes it take 3% more damage from all sources for 8 sec.",
+            details: [
+              "Costs no Energy and has a 1 min cooldown. The cooldown resets if the target dies while marked.",
+            ],
+          },
+          {
+            name: "Subterfuge",
+            text: "Replaces Improved Kick. You can use Sap for 2/4 sec after leaving Stealth. Sap still requires an out-of-combat target.",
+          },
+          {
+            name: "Armorbreaker",
+            text: "Replaces Deflection in the same slot. Grants 2/4/6% armor penetration instead of parry.",
+          },
+          {
+            name: "Execution Mastery",
+            text: "Weapon Expertise moves to Riposte’s slot and is renamed. It still grants expertise and now also reduces Eviscerate’s Energy cost by 10/20. Requires 3 points in Armorbreaker.",
+          },
+        ],
+      },
+      {
+        title: "Damage and cooldowns",
+        changes: [
+          {
+            name: "Adrenaline Rush",
+            text: "Now instantly refills your Energy and doubles your poison proc chance while active. Energy regeneration bonus reduced from 100% to 30%, duration from 15 to 10 sec, and cooldown from 3 min to 1 min.",
+          },
+          {
+            name: "Blade Flurry",
+            text: "Now increases all damage dealt by 20%. No longer grants melee haste or hits a second target.",
+          },
+          {
+            name: "Improved Sinister Strike",
+            text: "Sinister Strike gains 15/30 percentage points of critical strike chance when it hits from behind. The Energy cost reduction is unchanged.",
+          },
+          {
+            name: "Glyph of Sinister Strike",
+            text: "Sinister Strike critical strikes now always grant an extra combo point, up from a 50% chance. This works from any direction.",
+          },
+          {
+            name: "Prey on the Weak",
+            text: "Increases the Tricks of the Trade damage bonus on your teammate from 15% to 18/21/24/27/30%. The talent’s existing critical damage bonus is unchanged.",
+          },
+        ],
+      },
+      {
+        title: "Movement and defense",
+        changes: [
+          {
+            name: "Persistent Pursuit",
+            text: "Reworks Improved Sprint. Reduces Sprint’s cooldown by 60/120 sec, but cuts its speed bonus by 25/50% and its duration by 3/6 sec. Sprint has a 50/100% chance to clear roots and slows.",
+          },
+          {
+            name: "Endurance",
+            text: "Stamina bonus increased from 2/4% to 4/8%. No longer reduces Sprint’s cooldown. Evasion’s cooldown reduction remains 30/60 sec.",
+          },
+          {
+            name: "Lightning Reflexes",
+            text: "Feint now also reduces all damage taken by 3/6/10%, on top of its existing area damage reduction. Dodge and melee haste bonuses are unchanged.",
+          },
+        ],
+      },
     ],
   },
   {
-    id: "ancestral-winds",
-    name: "Ancestral Winds",
-    kind: "talent",
-    status: "reworked",
-    wowClass: "Shaman",
-    spec: "Restoration",
-    ids: [91200, 91201],
-    summary: "A one-point Restoration talent that empowers your live Windfury Totem.",
-    changes: [
-      "Replaces Improved Chain Heal; the slot no longer has a second rank.",
-      "For 12 sec, party and raid members already carrying the totem's Windfury aura gain Ancestral Winds.",
-      "The buff gives a 20% chance on a melee hit to trigger Windfury Attack.",
-      "It disappears when the totem is killed, replaced or recalled.",
+    id: "holy-priest",
+    title: "Holy Priest",
+    wowClass: "Priest",
+    designNote:
+      "Holy Priest is now a cast-heavy healer with high healing throughput and big rewards for investing in spell critical strike chance. Interrupts are its biggest weakness. Let a Holy Priest cast freely and they’ll win on numbers: more healing for their team and more damage coming your way.",
+    groups: [
+      {
+        title: "New and replaced talents",
+        changes: [
+          {
+            name: "Archangel’s Prayer",
+            text: "Replaces Circle of Healing. Prayer of Healing now grants Archangel to every ally it heals and to you, increasing damage dealt by 12% for 12 sec.",
+            details: [
+              "Archangel also absorbs a killing blow and heals the target for up to 20% of their maximum health. Each target can be saved this way once every 2 min.",
+            ],
+          },
+          {
+            name: "Holy Ward",
+            text: "Replaces Guardian Spirit as Holy’s 51-point talent. Protects you or an ally within 40 yards from loss-of-control effects, silences, and interrupts for 1.1 sec.",
+            details: [
+              "Instant, off the global cooldown, and usable while casting. Has a 30 sec cooldown and can’t be cast while silenced.",
+            ],
+          },
+          {
+            name: "Holy Affinity",
+            text: "Replaces the passive Spirit of Redemption talent. It grants an active Spirit of Redemption and two passives:",
+            details: [
+              "Spirit of Redemption: Enter spirit form for 8 sec. You’re rooted and invulnerable, your health can’t change, and Holy spells you cast on allies cost no mana. You stay alive when the form ends. 5 min cooldown.",
+              "Inner Light: Adds 5 percentage points to your Holy spell critical strike chance.",
+              "Dwindling Shadow: Your Fear effects last 2 sec less and have a 3 sec longer cooldown. Shadow Word: Pain and Devouring Plague last half as long.",
+            ],
+          },
+          {
+            name: "Leap of Faith",
+            text: "New Priest ability that also replaces Lightwell in the Holy tree. Pulls a party or raid member within 40 yards to you. Can’t target a stunned ally. 45 sec cooldown.",
+            details: [
+              "Glyph of Leap of Faith reverses the pull: you move to the ally instead.",
+            ],
+          },
+          {
+            name: "Embraced by the Flame",
+            text: "Replaces Empowered Renew. Holy Fire deals 50/100/150% more periodic damage and reduces the target’s armor by 10/20/30% while the damage over time effect lasts.",
+          },
+        ],
+      },
+      {
+        title: "Healing and spell critical strikes",
+        changes: [
+          {
+            name: "Prayer of Healing",
+            text: "Cast time reduced from 3 to 1.5 sec and mana cost reduced from 48% to 16% of base mana. Now has a 1 min cooldown.",
+          },
+          {
+            name: "Healing Prayers",
+            text: "Now reduces Prayer of Healing’s cast time and cooldown by 10/20%. No longer reduces the mana cost of Prayer of Healing or Prayer of Mending.",
+          },
+          {
+            name: "Serendipity",
+            text: "Each stack now also increases the healing of your next Greater Heal or Prayer of Healing by 4/8/12%, matching the cast time reduction. Still stacks up to 3 times.",
+          },
+          {
+            name: "Empowered Healing",
+            text: "Greater Heal, Flash Heal, and Binding Heal now all gain an additional 8/16/24/32/40% of your bonus healing. Critical heals with those spells refund 10/20/30/40/50% of their mana cost, once per cast.",
+          },
+          {
+            name: "Divine Providence",
+            text: "Now increases only Flash Heal and Greater Heal healing by 3/6/9/12/15%. They also leave a Healing Remnant that restores 10/20/30/40/50% of the health actually healed over 8 sec.",
+            details: [
+              "Overhealing doesn’t count. Refreshing Healing Remnant carries the remaining healing into the new effect.",
+              "No longer reduces Prayer of Mending’s cooldown.",
+            ],
+          },
+          {
+            name: "Surge of Light",
+            text: "Flash Heal crits have a 50/100% chance to make your next Smite instant and free. Smite crits have the same chance to make your next Flash Heal instant and free. Other spells no longer trigger Surge of Light.",
+            details: [
+              "Each effect lasts 12 sec and can store up to two charges. Both instant spells can still crit.",
+            ],
+          },
+          {
+            name: "Spiritual Guidance",
+            text: "For every percentage point of Holy spell critical strike chance, you gain 1/2/3/4/5 mana per 5 sec, even while casting. No longer grants spell power.",
+          },
+          {
+            name: "Holy Concentration",
+            text: "Critical heals from Prayer of Mending now also trigger the Spirit-based mana regeneration bonus.",
+          },
+        ],
+      },
+      {
+        title: "Survivability and movement",
+        changes: [
+          {
+            name: "Blessed Resilience",
+            text: "Increases healing received by 3/6/10%. Taking a critical hit no longer has a chance to protect you from further critical hits.",
+          },
+          {
+            name: "Body and Soul",
+            text: "The movement speed bonus from Power Word: Shield is reduced from 30/60% to 20/40%.",
+          },
+        ],
+      },
     ],
   },
   {
-    id: "tidal-force",
-    name: "Tidal Force",
-    kind: "talent",
-    status: "changed",
-    wowClass: "Shaman",
-    spec: "Restoration",
-    ids: [55166, 55198],
-    summary: "Applies to every shaman spell and starts at 80% crit across four stacks.",
-    changes: [
-      "The crit buff is no longer limited to Healing Wave, Lesser Healing Wave and Chain Heal.",
-      "Each stack is 20% crit, now up to four stacks for 80%.",
-      "Every critical heal consumes one stack, as before.",
+    id: "holy-paladin",
+    title: "Holy Paladin",
+    wowClass: "Paladin",
+    designNote:
+      "Our goal was to remove the RNG from Sacred Cleansing and give Holy Paladins something just as powerful in return.",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Sacred Cleansing",
+            text: "Reworked into a one-point talent. Each poison, disease, or magic effect you dispel gives the target a stack of Sacred Cleansing for 30 sec, reducing all damage taken by 1% per stack, up to 5%. This replaces the old chance to grant resistance to those effects.",
+            details: [
+              "On a friendly target, Holy Shock attempts one Cleanse per stack and spends one stack for each effect it actually removes. Stacks that aren’t spent keep reducing damage.",
+            ],
+          },
+          {
+            name: "Divine Illumination",
+            text: "Now reduces mana, rage, Energy, and runic power costs by 30% for you and party members within 40 yards, replacing the 50% self-only mana cost reduction. Lasts 15 sec and still has a 3 min cooldown.",
+            details: [
+              "The Tier 10 two-piece healing bonus still applies only to the Paladin.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "racials",
+    title: "Racials",
+    groups: [
+      {
+        title: "Human",
+        changes: [
+          {
+            name: "Human Resolve",
+            text: "Replaces Every Man for Himself. Grants immunity to stuns for 2 sec. It’s instant, doesn’t trigger the global cooldown, and has a 3 min cooldown. It doesn’t remove stuns already on you.",
+          },
+        ],
+      },
+      {
+        title: "Orc",
+        changes: [
+          {
+            name: "Blood Fury",
+            text: "At level 80, the attack power bonus increases from 322 to 587 and the spell power bonus from 163 to 297, depending on your class. The 15 sec duration and 2 min cooldown are unchanged.",
+          },
+        ],
+      },
     ],
   },
 ];
