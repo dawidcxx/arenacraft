@@ -78,6 +78,12 @@ read `$s1` from this effect and display a 100% resist chance. Only `31224` is
 granted to rogues; the duplicate records `39666` and `65961` keep their stock
 values.
 
+Orc Blood Fury (`20572`, `33697`, `33702`) scales its base bonuses and
+per-level coefficients by `587 / 322` to model the ilvl 200 → 264 stat
+budget. At level 80, the AP effects grant 587 (was 322) and the spell
+power effects grant 297 (was 163). The existing tooltips read the scaled
+effects. The 15-second duration and 2-minute cooldown are unchanged.
+
 The same file rewrites the five Spiritual Guidance rank spells
 (14901/15028/15029/15030/15031) for the PTR rework: `EffectBasePoints` go
 4/9/14/19/24 -> 0/1/2/3/4 and `Description[0]` (field 170) describes

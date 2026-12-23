@@ -411,6 +411,64 @@
         -101, // 80 EffectBasePoints[0] (base -91 -> -101; adds 1 at runtime)
     },
 
+    // Orc Blood Fury. Scale both the base bonuses (rounded to whole points)
+    // and the per-level coefficients by 587/322 to model the ilvl 264 budget.
+    // At level 80 this gives 587 AP and 297 SP on the applicable variants.
+    .{
+        20572, 0, 0, 0, // 0-3 Id, Category, Dispel, Mechanic
+        16, 32, 147456, 0, 0, 0, 0, 0, // 4-11 Attributes
+        0, 0, 0, 0, 0, 0, 0, 0, // 12-19 Stance and target restrictions
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        1, 120000, 0, // 28-30 Cast time and cooldown
+        0, 0, 0, 0, 101, 0, // 31-36 Interrupt and proc fields
+        0, 1, 1, 8, // 37-40 Level fields and DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power type and costs
+        1, 0, 0, 0, // 46-49 Range, Speed, ModalNextSpell, StackAmount
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59 Totems and reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item requirements
+        6, 6, 0, // 71-73 Effects
+        1, 1, 0, // 74-76 EffectDieSides
+        7.2919255, 7.2919255, 0, // 77-79 EffectRealPointsPerLevel (melee and ranged AP)
+        10, 10, // 80-81 EffectBasePoints
+    },
+    .{
+        33697, 0, 0, 0, // 0-3 Id, Category, Dispel, Mechanic
+        65552, 32, 147456, 0, 0, 0, 0, 0, // 4-11 Attributes
+        0, 0, 0, 0, 0, 0, 0, 0, // 12-19 Stance and target restrictions
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        1, 120000, 0, // 28-30 Cast time and cooldown
+        0, 0, 0, 0, 101, 0, // 31-36 Interrupt and proc fields
+        0, 1, 1, 8, // 37-40 Level fields and DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power type and costs
+        1, 0, 0, 0, // 46-49 Range, Speed, ModalNextSpell, StackAmount
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59 Totems and reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item requirements
+        6, 6, 0, // 71-73 Effects
+        1, 1, 0, // 74-76 EffectDieSides
+        7.2919255, 3.6459627, 0, // 77-79 EffectRealPointsPerLevel (melee AP and spell power)
+        10, 8, // 80-81 EffectBasePoints
+    },
+    .{
+        33702, 0, 0, 0, // 0-3 Id, Category, Dispel, Mechanic
+        16, 32, 147456, 0, 0, 0, 0, 0, // 4-11 Attributes
+        0, 0, 0, 0, 0, 0, 0, 0, // 12-19 Stance and target restrictions
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        1, 120000, 0, // 28-30 Cast time and cooldown
+        0, 0, 0, 0, 101, 0, // 31-36 Interrupt and proc fields
+        0, 1, 1, 8, // 37-40 Level fields and DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power type and costs
+        1, 0, 0, 0, // 46-49 Range, Speed, ModalNextSpell, StackAmount
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59 Totems and reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item requirements
+        0, 6, 0, // 71-73 Effects
+        0, 1, 0, // 74-76 EffectDieSides
+        0, 3.6459627, 0, // 77-79 EffectRealPointsPerLevel (spell power)
+        0, 8, // 80-81 EffectBasePoints
+    },
+
     // ---------------------------------------------------------------------------
     // Smoke Bomb (91000) - custom, see ai-doc/research/spell-visual-retroporting.md
     // ---------------------------------------------------------------------------
