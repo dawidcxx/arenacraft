@@ -1,7 +1,7 @@
 //! Applies the compiled-in `.zon` overlays to the DBC files in a directory.
 //!
-//! Each overlay updates records in place (keyed by field 0) and appends records
-//! that do not exist yet. Files are rewritten atomically and only when their
+//! Overlays upsert records by field 0, or by the full race/class pair for
+//! CharBaseInfo. Files are rewritten atomically and only when their
 //! bytes actually change, so running the tool twice is a no-op.
 
 const std = @import("std");
@@ -100,7 +100,8 @@ fn applyFile(
     original: []const u8,
     rows: []const []const overlays.Value,
 ) !PatchedFile {
-    var data = dbc.Dbc.parse(allocator, original) catch |err| {
+    const layout: dbc.Layout = if (std.mem.eql(u8, file_name, "CharBaseInfo.dbc")) .race_class else .indexed;
+    var data = dbc.Dbc.parse(allocator, original, layout) catch |err| {
         report("dbc-overlay: cannot parse '{s}': {s}", .{ file_name, @errorName(err) });
         return err;
     };
@@ -205,7 +206,7 @@ test "applies an overlay into the target directory and is idempotent" {
     const patched = try tmp.dir.readFileAlloc(io, "SpellIcon.dbc", allocator, .unlimited);
     defer allocator.free(patched);
 
-    var data = try dbc.Dbc.parse(allocator, patched);
+    var data = try dbc.Dbc.parse(allocator, patched, .indexed);
     defer data.deinit(allocator);
     try std.testing.expectEqual(@as(usize, 2), data.recordCount());
     try std.testing.expectEqual(@as(u32, 123), data.fields.items[2]);
@@ -246,7 +247,7 @@ test "launcher inputs receive compiled overlays even if their source has no cust
     const patched = (try applyToBytes(allocator, "SkillLineAbility.dbc", original)).?;
     defer allocator.free(patched);
 
-    var result = try dbc.Dbc.parse(allocator, patched);
+    var result = try dbc.Dbc.parse(allocator, patched, .indexed);
     defer result.deinit(allocator);
     try std.testing.expect(result.recordCount() > 0);
     try std.testing.expectEqual(@as(usize, 0), source.recordCount());
@@ -255,6 +256,45 @@ test "launcher inputs receive compiled overlays even if their source has no cust
     defer allocator.free(repeated);
     try std.testing.expectEqualSlices(u8, patched, repeated);
     try std.testing.expect((try applyToBytes(allocator, "SpellDuration.dbc", original)) == null);
+}
+
+test "CharBaseInfo preserves stock pairs and adds each new race/class pair once" {
+    const allocator = std.testing.allocator;
+    const original = "WDBC\x02\x00\x00\x00\x02\x00\x00\x00\x02\x00\x00\x00\x01\x00\x00\x00" ++
+        "\x01\x01\x02\x02\x00";
+    const rows: []const []const overlays.Value = &.{
+        &.{ .{ .int = 1 }, .{ .int = 1 } },
+        &.{ .{ .int = 1 }, .{ .int = 2 } },
+        &.{ .{ .int = 2 }, .{ .int = 1 } },
+    };
+
+    const patched = try applyFile(allocator, "CharBaseInfo.dbc", original, rows);
+    defer allocator.free(patched.bytes);
+    try std.testing.expectEqual(@as(usize, 2), patched.inserted);
+    try std.testing.expectEqualSlices(
+        u8,
+        "WDBC\x04\x00\x00\x00\x02\x00\x00\x00\x02\x00\x00\x00\x01\x00\x00\x00" ++
+            "\x01\x01\x02\x02\x01\x02\x02\x01\x00",
+        patched.bytes,
+    );
+
+    const repeated = try applyFile(allocator, "CharBaseInfo.dbc", patched.bytes, rows);
+    defer allocator.free(repeated.bytes);
+    try std.testing.expectEqual(@as(usize, 0), repeated.inserted);
+    try std.testing.expectEqualSlices(u8, patched.bytes, repeated.bytes);
+
+    try std.testing.expectError(error.ExpectedRaceClassPair, applyFile(
+        allocator,
+        "CharBaseInfo.dbc",
+        original,
+        &.{&.{.{ .int = 1 }}},
+    ));
+    try std.testing.expectError(error.IntegerOutOfRange, applyFile(
+        allocator,
+        "CharBaseInfo.dbc",
+        original,
+        &.{&.{ .{ .int = 1 }, .{ .int = 256 } }},
+    ));
 }
 
 test "missing target DBC is an error" {

@@ -43,6 +43,14 @@ Spirit of Redemption). All these DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in
 `src/launcher-server/patches.zig`).
 
+`CharBaseInfo.zon` controls which race/class pairs the client offers at
+character creation. Add rows as `.{ raceId, classId },`. `CharBaseInfo.dbc`
+stores these as two unsigned bytes with no separate ID, so the pair itself
+is the key. The overlay starts empty, keeps the stock pairs, and appends any
+new pairs to the DBC shipped in `patch-D.mpq`. For a new pair to work, also
+configure the matching `playercreateinfo` row and starting data on the
+worldserver.
+
 For example, `src/dbc-overlay/zon/SpellIcon.zon` (`ID: uint32`,
 `TextureFilename: string`) currently adds icon IDs 4400-4409:
 

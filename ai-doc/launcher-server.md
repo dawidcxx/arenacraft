@@ -135,11 +135,12 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently `CreatureDisplayInfo.dbc`, `GlyphProperties.dbc`,
+directory (`dbc_files` in `patches.zig`; currently `CharBaseInfo.dbc`, `CreatureDisplayInfo.dbc`, `GlyphProperties.dbc`,
 `Item.dbc`, `SkillLineAbility.dbc`, `SoundEntries.dbc`, `Spell.dbc`,
 `SpellIcon.dbc`, `SpellVisual.dbc`, `SpellVisualEffectName.dbc`, `SpellVisualKit.dbc`,
 `SpellVisualKitModelAttach.dbc` and `Talent.dbc`). The
 whitelist only decides what is packed; it does not imply an overlay exists.
+`CharBaseInfo.dbc` is whitelisted for character creation race/class overlays.
 `Spell.dbc` is a ~47 MB input (it compresses to a few MB in the archive) and is
 only shipped because `Spell.zon` patches it (Hunger For Blood, the custom Smoke
 Bomb / Stampeding Roar / Leap of Faith / Archangel / Embraced by the Flame

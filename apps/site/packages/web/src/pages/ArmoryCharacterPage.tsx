@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { MatchHistory } from "@/components/armory/MatchHistory";
 import { Paperdoll } from "@/components/armory/Paperdoll";
-import { TalentTrees } from "@/components/armory/TalentTrees";
 import { ClassIcon } from "@/components/ClassIcon";
 import { PageHero } from "@/components/PageHero";
 import { useArmoryCharacter } from "@/hooks/useArmory";
@@ -94,8 +93,19 @@ function CharacterView({ character }: { character: ArmoryCharacter }) {
         )}
       </Section>
 
-      <Section title="Talents">
-        <TalentTrees groups={character.talentGroups} wowClass={character.class} />
+      <Section title="Specializations">
+        {character.talentGroups.length === 0 ? (
+          <p className="px-4 py-8 text-[15px] text-ink/70">No specialization data for this character.</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2 px-4 py-3">
+            {character.talentGroups.map((group, index) => (
+              <li key={index} className="border border-divider px-3.5 py-2 text-sm font-extrabold">
+                {specName(group) ?? "Unspent"} ({pointSplit(group)})
+                {group.active && <span className="ml-1.5 font-semibold opacity-75">· active</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section title="Recent SoloQ matches" note="Watch any match in game with its .replay command.">

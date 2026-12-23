@@ -1,6 +1,6 @@
 import type { ArmoryItem, ArmorySlot, ArmoryTalentGroup } from "@arenacraft/common";
 
-// Item, talent and glyph tooltips come from Wowhead's WotLK database (see useWowheadTooltips).
+// Item tooltips come from Wowhead's WotLK database (see useWowheadTooltips).
 const WOWHEAD_URL = "https://www.wowhead.com/wotlk";
 const ICON_CDN_URL = "https://wow.zamimg.com/images/wow/icons";
 const UNKNOWN_ICON = "inv_misc_questionmark";
@@ -76,10 +76,6 @@ export function itemUrl(itemId: number): string {
   return `${WOWHEAD_URL}/item=${itemId}`;
 }
 
-export function spellUrl(spellId: number): string {
-  return `${WOWHEAD_URL}/spell=${spellId}`;
-}
-
 /**
  * Wowhead tooltip parameters for an equipped item: enchant, gems, random suffix and the other
  * equipped pieces, so set bonuses show as active.
@@ -94,11 +90,6 @@ export function itemTooltipParams(item: ArmoryItem, equippedIds: readonly number
   if (equippedIds.length > 0) params.set("pcs", equippedIds.join(":"));
   // Wowhead reads `&`-separated pairs; it does not expect `:` to be percent-encoded.
   return decodeURIComponent(params.toString());
-}
-
-export function talentCalculatorUrl(wowClass: string, group: ArmoryTalentGroup): string {
-  const slug = wowClass.toLowerCase().replace(/\s+/g, "-");
-  return `${WOWHEAD_URL}/talent-calc/${slug}/${group.build}`;
 }
 
 /** The tree with the most points names the spec; ties go to the earlier tree. */

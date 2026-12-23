@@ -23,7 +23,7 @@ The frontend sorts nothing — the server returns the best rating first.
 | `/ladder`      | Live SoloQ ladder, filterable by role; refreshes every 60 seconds                  |
 | `/streamers`   | Twitch streamer zone: live channels first, affiliated offline channels below      |
 | `/armory`      | Every character, searchable and filterable by class; SoloQ players first          |
-| `/armory/:name`| One character: gear, talents and glyphs, SoloQ standing, recent matches           |
+| `/armory/:name`| One character: gear, specialization summaries, SoloQ standing, recent matches   |
 | `/patch-notes` | Custom spells, talents, glyphs and items by change type                        |
 | `/addons`      | Downloadable Arenacraft addons, their commands and install steps                  |
 | `/hall-of-fame`| Past tournament champions                                                         |
@@ -148,8 +148,7 @@ A character page shows:
   average item level (the in-game formula over 17 slots) and the talent point split.
 - **Equipment**: the in-game paperdoll. Hovering an item shows Wowhead's tooltip with the real
   enchant, gems, extra socket and active set bonuses.
-- **Talents**: both specs on dual-spec characters, full trees with ranks, glyphs, and a link to
-  Wowhead's talent calculator with the same build.
+- **Specializations**: both point splits on dual-spec characters, with the active spec marked.
 - **Recent SoloQ matches**: the last 20 decided matches from the arena replays (`arena_replay`),
   with both teams, arena, length and the `.replay <id>` command to watch them in game.
 

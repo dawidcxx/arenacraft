@@ -1,0 +1,4 @@
+// CharBaseInfo.dbc (3.3.5): .{ raceId, classId }, both unsigned bytes.
+// Each pair adds a choice to character creation; stock pairs are kept.
+// New pairs also need a playercreateinfo row on the worldserver.
+.{}

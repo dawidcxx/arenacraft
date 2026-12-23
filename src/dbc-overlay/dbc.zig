@@ -1,9 +1,9 @@
 //! Minimal WDBC (3.3.5 client database) reader/writer for `ac dbc-overlay`.
 //!
 //! A WDBC file is a 20 byte header followed by a fixed-size record table and a
-//! NUL-terminated string block. Every cell is a little-endian `uint32`; string
-//! cells hold an offset into the string block. We keep the whole file in memory
-//! (records flattened as `u32`s) and rewrite it after applying the overlay.
+//! NUL-terminated string block. Most cells are little-endian `uint32`s, with
+//! string cells holding offsets into the string block. CharBaseInfo stores
+//! each race and class as a byte. Both layouts keep cells in memory as `u32`s.
 
 const std = @import("std");
 
@@ -22,8 +22,21 @@ pub const Value = union(enum) {
 
 pub const Outcome = enum { inserted, updated };
 
+pub const Layout = enum {
+    indexed,
+    race_class,
+
+    fn cellSize(self: Layout) usize {
+        return switch (self) {
+            .indexed => 4,
+            .race_class => 1,
+        };
+    }
+};
+
 pub const Dbc = struct {
     field_count: usize,
+    layout: Layout = .indexed,
     /// Flattened record table: `record_count * field_count` cells.
     fields: std.ArrayList(u32) = .empty,
     strings: std.ArrayList(u8) = .empty,
@@ -39,7 +52,7 @@ pub const Dbc = struct {
         return self.fields.items.len / self.field_count;
     }
 
-    pub fn parse(allocator: std.mem.Allocator, bytes: []const u8) !Dbc {
+    pub fn parse(allocator: std.mem.Allocator, bytes: []const u8, layout: Layout) !Dbc {
         if (bytes.len < header_size) return error.TruncatedHeader;
         if (!std.mem.eql(u8, bytes[0..4], magic)) return error.BadMagic;
 
@@ -49,7 +62,9 @@ pub const Dbc = struct {
         const string_size: u64 = readU32(bytes, 16);
 
         if (field_count == 0) return error.NoFields;
-        if (field_count * 4 != record_size) return error.UnexpectedRecordSize;
+        if (layout == .race_class and field_count != 2) return error.UnexpectedFieldCount;
+        const cell_size = layout.cellSize();
+        if (field_count * cell_size != record_size) return error.UnexpectedRecordSize;
 
         const records_offset: u64 = header_size;
         const records_bytes = std.math.mul(u64, record_count, record_size) catch
@@ -63,13 +78,17 @@ pub const Dbc = struct {
         const cell_count = std.math.cast(usize, record_count * field_count) orelse
             return error.TooLarge;
 
-        var result: Dbc = .{ .field_count = @intCast(field_count) };
+        var result: Dbc = .{ .field_count = @intCast(field_count), .layout = layout };
         errdefer result.deinit(allocator);
 
         try result.fields.ensureTotalCapacity(allocator, cell_count);
         var index: usize = 0;
         while (index < cell_count) : (index += 1) {
-            result.fields.appendAssumeCapacity(readU32(bytes, @intCast(records_offset + index * 4)));
+            const offset = header_size + index * cell_size;
+            result.fields.appendAssumeCapacity(switch (layout) {
+                .indexed => readU32(bytes, offset),
+                .race_class => bytes[offset],
+            });
         }
 
         try result.strings.appendSlice(
@@ -84,12 +103,12 @@ pub const Dbc = struct {
             return error.CorruptRecords;
 
         const record_count = self.recordCount();
-        const fields_size = self.fields.items.len * 4;
+        const cell_size = self.layout.cellSize();
+        const fields_size = self.fields.items.len * cell_size;
         const size = header_size + fields_size + self.strings.items.len;
 
         if (record_count > std.math.maxInt(u32) or
-            self.field_count > std.math.maxInt(u32) or
-            self.field_count > std.math.maxInt(u32) / 4 or
+            self.field_count > std.math.maxInt(u32) / cell_size or
             self.strings.items.len > std.math.maxInt(u32))
         {
             return error.TooLarge;
@@ -101,21 +120,26 @@ pub const Dbc = struct {
         @memcpy(out[0..4], magic);
         writeU32(out, 4, @intCast(record_count));
         writeU32(out, 8, @intCast(self.field_count));
-        writeU32(out, 12, @intCast(self.field_count * 4));
+        writeU32(out, 12, @intCast(self.field_count * cell_size));
         writeU32(out, 16, @intCast(self.strings.items.len));
 
         for (self.fields.items, 0..) |value, index| {
-            writeU32(out, header_size + index * 4, value);
+            const offset = header_size + index * cell_size;
+            switch (self.layout) {
+                .indexed => writeU32(out, offset, value),
+                .race_class => out[offset] = std.math.cast(u8, value) orelse return error.IntegerOutOfRange,
+            }
         }
         @memcpy(out[header_size + fields_size ..], self.strings.items);
         return out;
     }
 
-    /// Upserts one positional row. Field 0 is the record key: an existing
+    /// Upserts one positional row. For indexed tables, field 0 is the key: an existing
     /// record with the same value is updated, otherwise a zero-filled record is
     /// appended. Only the cells present in `row` are written, so callers can
     /// override the leading columns of a wide DBC without listing every field.
     pub fn upsert(self: *Dbc, allocator: std.mem.Allocator, row: []const Value) !Outcome {
+        if (self.layout == .race_class) return self.insertRaceClass(allocator, row);
         if (row.len == 0) return error.EmptyRow;
         if (row.len > self.field_count) return error.TooManyFields;
 
@@ -143,6 +167,24 @@ pub const Dbc = struct {
             self.fields.items[base + offset] = try self.encodeCell(allocator, cell);
         }
         return outcome;
+    }
+
+    fn insertRaceClass(self: *Dbc, allocator: std.mem.Allocator, row: []const Value) !Outcome {
+        var pair: [2]u32 = undefined;
+        if (row.len != pair.len) return error.ExpectedRaceClassPair;
+        for (row, &pair) |cell, *id| {
+            id.* = switch (cell) {
+                .int => |value| std.math.cast(u8, value) orelse return error.IntegerOutOfRange,
+                else => return error.RaceClassIdMustBeInteger,
+            };
+        }
+
+        for (0..self.recordCount()) |index| {
+            const offset = index * pair.len;
+            if (std.mem.eql(u32, self.fields.items[offset..][0..pair.len], &pair)) return .updated;
+        }
+        try self.fields.appendSlice(allocator, &pair);
+        return .inserted;
     }
 
     pub fn stringAt(self: *const Dbc, offset: u32) []const u8 {
@@ -212,7 +254,7 @@ test "parse and serialize round-trip" {
     const bytes = try original.serialize(allocator);
     defer allocator.free(bytes);
 
-    var parsed = try Dbc.parse(allocator, bytes);
+    var parsed = try Dbc.parse(allocator, bytes, .indexed);
     defer parsed.deinit(allocator);
 
     try std.testing.expectEqual(@as(usize, 1), parsed.recordCount());
@@ -288,11 +330,11 @@ test "upsert rejects rows that do not fit the file" {
 test "parse rejects malformed input" {
     const allocator = std.testing.allocator;
 
-    try std.testing.expectError(error.TruncatedHeader, Dbc.parse(allocator, "nope"));
+    try std.testing.expectError(error.TruncatedHeader, Dbc.parse(allocator, "nope", .indexed));
 
     var bad_magic: [20]u8 = @splat(0);
     @memcpy(bad_magic[0..4], "XXXX");
-    try std.testing.expectError(error.BadMagic, Dbc.parse(allocator, &bad_magic));
+    try std.testing.expectError(error.BadMagic, Dbc.parse(allocator, &bad_magic, .indexed));
 
     // valid header, but the record table points past the end of the buffer
     var header: [20]u8 = @splat(0);
@@ -300,5 +342,5 @@ test "parse rejects malformed input" {
     writeU32(&header, 4, 1);
     writeU32(&header, 8, 1);
     writeU32(&header, 12, 4);
-    try std.testing.expectError(error.TruncatedRecords, Dbc.parse(allocator, &header));
+    try std.testing.expectError(error.TruncatedRecords, Dbc.parse(allocator, &header, .indexed));
 }
