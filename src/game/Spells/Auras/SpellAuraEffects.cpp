@@ -5153,6 +5153,10 @@ void AuraEffect::HandleModCastingSpeed(AuraApplication const* aurApp, uint8 mode
   }
 
   target->ApplyCastTimePercentMod((float)GetAmount(), apply);
+
+  // Power Infusion's melee bonus follows the casting haste's stacking rules.
+  if (GetId() == 10060 || GetId() == 54521)
+    HandleModMeleeSpeedPct(aurApp, mode, apply);
 }
 
 void AuraEffect::HandleModMeleeRangedSpeedPct(AuraApplication const* aurApp, uint8 mode, bool apply) const

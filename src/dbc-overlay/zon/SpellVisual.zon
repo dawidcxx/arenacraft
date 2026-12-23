@@ -323,4 +323,14 @@
         0, 0, 0, 0, 0, 0, // 10-15
         -1, // 16 MissileAttachment
     },
+    // MoP Dark Soul: Knowledge (visual 16826), on Demon Soul (TEST).
+    .{
+        17009, // 0 ID
+        0, // 1 PrecastKit
+        6778, // 2 CastKit -> stock shadow cast animation, hand glow and sound
+        17009, // 3 ImpactKit -> Demon Soul chest burst
+        17010, // 4 StateKit -> Demon Soul ground effect on the caster
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 5-15 No missile or secondary effects
+        -1, // 16 MissileAttachment
+    },
 }

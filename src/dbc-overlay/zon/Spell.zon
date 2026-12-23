@@ -3954,6 +3954,57 @@
     },
 
     // ---------------------------------------------------------------------------
+    // Power Infusion: spellbook and aura tooltips for the Discipline talent and its duplicate.
+    // The core applies melee haste alongside the existing casting-speed effect.
+    // ---------------------------------------------------------------------------
+    .{
+        10060, 0, 1, 0, 327680, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 120000, // 20-29
+        0, 0, 0, 0, 0, 101, 0, 0, 40, 40, // 30-39
+        8, 0, 0, 0, 0, 0, 4, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 6, 0, 1, 1, 0, 0, 0, 0, // 70-79
+        19, 4294967275, 0, 0, 0, 0, 21, 21, 0, 0, // 80-89
+        0, 0, 0, 0, 0, 65, 72, 0, 0, 0, // 90-99
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 100-109
+        126, 126, 0, 0, 1, 0, 0, 0, 0, 0, // 110-119
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 120-129
+        0, 7553, 0, 1872, 0, 0, "Power Infusion", "", "", "", // 130-139
+        "", "", "", "", "", "", "", "", "", "", // 140-149
+        "", "", 16712190, "", "", "", "", "", "", "", // 150-159
+        "", "", "", "", "", "", "", "", "", 16712172, // 160-169
+        "Infuses the target with power, increasing melee attack speed and spell casting speed by $s1% and reducing the mana cost of all spells by $s2%. Lasts $d.", // 170 Description[0]
+        "", "", "", "", "", "", "", "", "", // 171-179
+        "", "", "", "", "", "", 16712190, // 180-186
+        "Melee attack speed and spell casting speed increased by $s1% and mana cost of spells reduced by $s2%.", // 187 ToolTip[0]
+    },
+    .{
+        54521, 0, 1, 0, 327680, 0, 0, 0, 0, 0, // 0-9
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 10-19
+        0, 0, 0, 0, 0, 0, 0, 0, 1, 120000, // 20-29
+        0, 0, 0, 0, 0, 101, 0, 0, 40, 40, // 30-39
+        8, 0, 0, 0, 0, 0, 4, 0, 0, 0, // 40-49
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 50-59
+        0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, // 60-69
+        0, 6, 6, 0, 1, 1, 0, 0, 0, 0, // 70-79
+        19, 4294967275, 0, 0, 0, 0, 21, 21, 0, 0, // 80-89
+        0, 0, 0, 0, 0, 65, 72, 0, 0, 0, // 90-99
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 100-109
+        126, 126, 0, 0, 1, 0, 0, 0, 0, 0, // 110-119
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 120-129
+        0, 7553, 0, 1872, 0, 0, "Power Infusion", "", "", "", // 130-139
+        "", "", "", "", "", "", "", "", "", "", // 140-149
+        "", "", 16712190, "", "", "", "", "", "", "", // 150-159
+        "", "", "", "", "", "", "", "", "", 16712172, // 160-169
+        "Infuses the target with power, increasing melee attack speed and spell casting speed by $s1% and reducing the mana cost of all spells by $s2%. Lasts $d.", // 170 Description[0]
+        "", "", "", "", "", "", "", "", "", // 171-179
+        "", "", "", "", "", "", 16712190, // 180-186
+        "Melee attack speed and spell casting speed increased by $s1% and mana cost of spells reduced by $s2%.", // 187 ToolTip[0]
+    },
+
+    // ---------------------------------------------------------------------------
     // Priest Holy talent rework (PTR)
     // ---------------------------------------------------------------------------
     //
@@ -22563,5 +22614,60 @@
         1.0, 1.0, 1.0, // 216-218 Damage multiplier
         0, 0, 0, 0, 0, 0, // 219-224
         1, // 225 SchoolMask (Physical)
+    },
+    // Demon Soul (TEST): MoP Dark Soul: Knowledge (113861) icon and custom flames on a
+    // Demon Armor-style self cast. Learned manually for visual testing.
+    .{
+        91324, // 0 ID
+        0, 0, 0, // 1-3 Category, Dispel, Mechanic
+        0, 1024, 0, 0, 0, 0, 0, 0, // 4-11 Attributes (no threat)
+        0, 0, 0, 0, // 12-15 Stances
+        0, 0, 0, 0, // 16-19 Targets, TargetCreatureType, Focus, Facing
+        0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
+        1, 0, 0, 0, 0, 0, // 28-33 Instant cast, no cooldown or interrupts
+        0, 101, 0, // 34-36 Proc fields
+        0, 0, 0, 18, // 37-40 Levels, 20 sec DurationIndex
+        0, 0, 0, 0, 0, // 41-45 Power and mana
+        1, 0, 0, 0, // 46-49 Self range, Speed, ModalNextSpell, StackAmount
+        0, 0, // 50-51 Totems
+        0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
+        0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
+        -1, 0, 0, // 68-70 Equipped item requirements
+        6, 0, 0, // 71-73 APPLY_AURA
+        0, 0, 0, // 74-76 Die sides
+        0, 0, 0, // 77-79 Real points per level
+        0, 0, 0, // 80-82 Base points
+        0, 0, 0, // 83-85 Mechanics
+        1, 0, 0, // 86-88 Target A (caster)
+        0, 0, 0, // 89-91 Target B
+        0, 0, 0, // 92-94 Radius
+        4, 0, 0, // 95-97 DUMMY aura
+        0, 0, 0, // 98-100 Amplitude
+        0, 0, 0, // 101-103 Value multiplier
+        0, 0, 0, // 104-106 Chain target
+        0, 0, 0, // 107-109 Item type
+        0, 0, 0, // 110-112 Misc value
+        0, 0, 0, // 113-115 Misc value B
+        0, 0, 0, // 116-118 Trigger spell
+        0, 0, 0, // 119-121 Points per combo point
+        0, 0, 0, 0, 0, 0, 0, 0, 0, // 122-130 Class masks
+        17009, 0, 4411, 0, 0, // 131-135 Demon Soul visual and icon
+        "Demon Soul (TEST)", // 136
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 137-151
+        16712190, // 152 Name flags
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 153-168 Rank
+        16712188, // 169 Rank flags
+        "Infuses your soul with demonic knowledge for $d. Visual test only.", // 170
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 171-185
+        16712190, // 186 Description flags
+        "Infused with demonic knowledge.", // 187 Aura tooltip
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 188-202
+        16712190, // 203 Tooltip flags
+        0, 133, 1500, 0, // 204-207 Mana cost percentage, GCD category/time, MaxTargetLevel
+        5, 0, 0, 0, // 208-211 Warlock family (no family flags)
+        0, 0, 1, 0, // 212-215 MaxAffectedTargets, DmgClass, PreventionType (Silence), StanceBarOrder
+        1.0, 1.0, 1.0, // 216-218 Damage multiplier
+        0, 0, 0, 0, 0, 0, // 219-224
+        32, // 225 SchoolMask (Shadow)
     },
 }

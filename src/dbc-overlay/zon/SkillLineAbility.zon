@@ -227,4 +227,6 @@
     },
     // Powershot uses Steady Shot's Marksmanship book tab and is granted by its glyph.
     .{ 90013, 163, 91323, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
+    // Demon Soul (TEST) appears in Demonology when manually learned.
+    .{ 90014, 354, 91324, 0, 256, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
 }

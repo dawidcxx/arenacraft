@@ -126,6 +126,22 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "discipline-priest",
+    title: "Discipline Priest",
+    wowClass: "Priest",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Power Infusion",
+            text: "Now increases melee attack speed as well as spell casting speed by 20% for 15 sec. The 20% mana cost reduction is unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "holy-priest",
     title: "Holy Priest",
     wowClass: "Priest",
@@ -297,19 +313,6 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
           {
             name: "Tidal Force",
             text: "Now starts with 4 stacks, granting 80% bonus spell crit. It also works on offensive spells, and each spell crit consumes one stack.",
-          },
-        ],
-      },
-      {
-        title: "Totems and weapon imbues",
-        changes: [
-          {
-            name: "Totem placement",
-            text: "Totems are placed in separate spots, even when terrain blocks their usual positions.",
-          },
-          {
-            name: "Weapon imbues",
-            text: "Earthliving, Flametongue, Frostbrand, and Windfury Weapon last 7 days instead of 30 min.",
           },
         ],
       },

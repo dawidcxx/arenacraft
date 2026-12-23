@@ -41,4 +41,6 @@
     .{ 4409, "Interface\\Icons\\Achievement_BG_killingblow_berserker" },
     // Powershot (91323): red recolor of Aimed Shot's INV_Spear_07.
     .{ 4410, "Interface\\Icons\\ac_hunter_powershot" },
+    // Dark Soul: Knowledge (113861) in MoP uses this Demon Soul icon.
+    .{ 4411, "Interface\\Icons\\spell_warlock_demonsoul" },
 }
