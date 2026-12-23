@@ -131,6 +131,31 @@ bool Model::ConvertToVMAPModel(const char* outfilename)
 
 Vec3D fixCoordSystem(Vec3D const& v) { return Vec3D(v.x, v.z, -v.y); }
 
+namespace
+{
+// Ashamane's Fall pillar ornaments: unlike surrounding foliage M2 doodads,
+// these are large solid obstacles and must not be skipped when callers use
+// ModelIgnoreFlags::M2 (the default for spell line-of-sight in arenas).
+bool AlwaysBlocksLos(uint32 mapID, char const* modelName)
+{
+  if (mapID != 1552)
+    return false;
+
+  static constexpr char const* names[] = {
+      "7Ne_Druid_Waterbrazier02.m2",
+      "7Ne_Nightelf_Brazier04.m2",
+      "7Ne_Nightelf_Brazier01_Wrecked.m2",
+      "7Ne_Nightelf_Druidcat_Statue01_Nocollision.m2",
+  };
+  for (char const* name : names)
+  {
+    if (strcmp(modelName, name) == 0)
+      return true;
+  }
+  return false;
+}
+} // namespace
+
 void Doodad::Extract(ADT::MDDF const& doodadDef, char const* ModelInstName, uint32 mapID, uint32 tileX, uint32 tileY,
                      FILE* pDirfile)
 {
@@ -157,6 +182,8 @@ void Doodad::Extract(ADT::MDDF const& doodadDef, char const* ModelInstName, uint
   uint16 nameSet  = 0; // not used for models
   uint32 uniqueId = GenerateUniqueObjectId(doodadDef.UniqueId, 0);
   uint32 tcflags  = MOD_M2;
+  if (AlwaysBlocksLos(mapID, ModelInstName))
+    tcflags |= MOD_LOS_BLOCKER;
   if (tileX == 65 && tileY == 65)
     tcflags |= MOD_WORLDSPAWN;
 
@@ -241,6 +268,8 @@ void Doodad::ExtractSet(WMODoodadData const& doodadData, ADT::MODF const& wmo, u
     uint16 nameSet  = 0; // not used for models
     uint32 uniqueId = GenerateUniqueObjectId(wmo.UniqueId, doodadId);
     uint32 tcflags  = MOD_M2;
+    if (AlwaysBlocksLos(mapID, ModelInstName))
+      tcflags |= MOD_LOS_BLOCKER;
     if (tileX == 65 && tileY == 65)
       tcflags |= MOD_WORLDSPAWN;
 

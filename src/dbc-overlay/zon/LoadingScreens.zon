@@ -1,0 +1,4 @@
+// Legion LoadingScreens row 417, using the original art as the single WotLK texture.
+.{
+    .{ 417, "AshamanesFall", "Interface\\Glues\\LoadingScreens\\LoadingScreen_ArenaValsharah_Wide.blp", 0 },
+}

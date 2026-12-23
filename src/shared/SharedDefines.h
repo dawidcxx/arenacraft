@@ -3642,6 +3642,7 @@ enum BattlegroundTypeId : uint8
   BATTLEGROUND_DS        = 10, // Dalaran Sewers
   BATTLEGROUND_RV        = 11, // Ring of Valor
   BATTLEGROUND_IC        = 30, // Isle of Conquest
+  BATTLEGROUND_AF        = 31, // Ashamane's Fall
   BATTLEGROUND_RB        = 32  // Random Battleground
 };
 

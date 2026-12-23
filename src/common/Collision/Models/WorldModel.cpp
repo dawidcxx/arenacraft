@@ -628,7 +628,7 @@ bool WorldModel::IntersectRay(const G3D::Ray& ray, float& distance, bool stopAtF
   if ((ignoreFlags & ModelIgnoreFlags::M2) != ModelIgnoreFlags::Nothing)
   {
     // M2 models are not taken into account for LoS calculation if caller requested their ignoring.
-    if (Flags & MOD_M2)
+    if ((Flags & MOD_M2) && !(Flags & MOD_LOS_BLOCKER))
     {
       return false;
     }

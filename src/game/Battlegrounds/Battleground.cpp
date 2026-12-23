@@ -18,6 +18,7 @@
 #include "Battleground.h"
 #include "ArenaSpectator.h"
 #include "ArenaTeam.h"
+#include "BattlegroundAF.h"
 #include "BattlegroundBE.h"
 #include "BattlegroundDS.h"
 #include "BattlegroundMgr.h"
@@ -558,6 +559,10 @@ inline void Battleground::_ProcessJoin(uint32 diff)
       case BATTLEGROUND_RV:
         DelObject(BG_RV_OBJECT_READY_MARKER_1);
         DelObject(BG_RV_OBJECT_READY_MARKER_2);
+        break;
+      case BATTLEGROUND_AF:
+        DelObject(BG_AF_OBJECT_READY_MARKER_1);
+        DelObject(BG_AF_OBJECT_READY_MARKER_2);
         break;
       default:
         break;

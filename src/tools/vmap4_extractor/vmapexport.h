@@ -31,9 +31,10 @@ const char RAW_VMAP_MAGIC[] = "VMAP048"; // used in extracted vmap files with ra
 
 enum ModelFlags
 {
-  MOD_M2         = 1,
-  MOD_WORLDSPAWN = 1 << 1,
-  MOD_HAS_BOUND  = 1 << 2
+  MOD_M2          = 1,
+  MOD_WORLDSPAWN  = 1 << 1,
+  MOD_HAS_BOUND   = 1 << 2,
+  MOD_LOS_BLOCKER = 1 << 3
 };
 
 struct WMODoodadData;

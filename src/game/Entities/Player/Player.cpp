@@ -8801,6 +8801,16 @@ void Player::SendInitWorldStates(uint32 zoneid, uint32 areaid)
         data << uint32(0x9f3) << uint32(0x0); // 9 show
       }
       break;
+    case 8008: // Ashamane's Fall
+      if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_AF)
+        bg->FillInitialWorldStates(data);
+      else
+      {
+        data << uint32(0x9f0) << uint32(0x0);
+        data << uint32(0x9f1) << uint32(0x0);
+        data << uint32(0x9f3) << uint32(0x0);
+      }
+      break;
     case 3968: // Ruins of Lordaeron
       if (bg && bg->GetBgTypeID(true) == BATTLEGROUND_RL)
         bg->FillInitialWorldStates(data);

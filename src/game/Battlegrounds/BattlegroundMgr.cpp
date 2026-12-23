@@ -19,6 +19,7 @@
 #include "ArenaTeam.h"
 #include "ArenaTeamMgr.h"
 #include "BattlegroundAB.h"
+#include "BattlegroundAF.h"
 #include "BattlegroundAV.h"
 #include "BattlegroundBE.h"
 #include "BattlegroundDS.h"
@@ -690,7 +691,8 @@ void BattlegroundMgr::SendAreaSpiritHealerQueryOpcode(Player* player, Battlegrou
 bool BattlegroundMgr::IsArenaType(BattlegroundTypeId bgTypeId)
 {
   return bgTypeId == BATTLEGROUND_AA || bgTypeId == BATTLEGROUND_BE || bgTypeId == BATTLEGROUND_NA ||
-         bgTypeId == BATTLEGROUND_DS || bgTypeId == BATTLEGROUND_RV || bgTypeId == BATTLEGROUND_RL;
+         bgTypeId == BATTLEGROUND_DS || bgTypeId == BATTLEGROUND_RV || bgTypeId == BATTLEGROUND_RL ||
+         bgTypeId == BATTLEGROUND_AF;
 }
 
 BattlegroundQueueTypeId BattlegroundMgr::BGQueueTypeId(BattlegroundTypeId bgTypeId, uint8 arenaType)
@@ -971,8 +973,7 @@ BattlegroundTypeId BattlegroundMgr::GetRandomBG(BattlegroundTypeId bgTypeId, uin
 
       if (BattlegroundTemplate const* bg = GetBattlegroundTemplateByMapId(mapId))
       {
-        // Arenacraft: the "all arenas" pool only ever rolls Nagrand, Ruins of
-        // Lordaeron and Blade's Edge. Dalaran Sewers and Ring of Valor are out.
+        // Dalaran Sewers and Ring of Valor are excluded from the arena pool.
         if (bgTypeId == BATTLEGROUND_AA && (bg->Id == BATTLEGROUND_DS || bg->Id == BATTLEGROUND_RV))
           continue;
 
@@ -1041,6 +1042,7 @@ std::unordered_map<int, BattlegroundQueueTypeId> BattlegroundMgr::bgToQueue = {
     {BATTLEGROUND_RL, BattlegroundQueueTypeId(0)}, // Ruins of Lordaernon
     {BATTLEGROUND_DS, BattlegroundQueueTypeId(0)}, // Dalaran Sewer
     {BATTLEGROUND_RV, BattlegroundQueueTypeId(0)}, // Ring of Valor
+    {BATTLEGROUND_AF, BattlegroundQueueTypeId(0)}, // Ashamane's Fall
 };
 
 std::unordered_map<int, BattlegroundTypeId> BattlegroundMgr::queueToBg = {
@@ -1056,8 +1058,8 @@ std::unordered_map<int, Battleground*> BattlegroundMgr::bgtypeToBattleground = {
     {BATTLEGROUND_AV, new BattlegroundAV}, {BATTLEGROUND_WS, new BattlegroundWS}, {BATTLEGROUND_AB, new BattlegroundAB},
     {BATTLEGROUND_NA, new BattlegroundNA}, {BATTLEGROUND_BE, new BattlegroundBE}, {BATTLEGROUND_EY, new BattlegroundEY},
     {BATTLEGROUND_RL, new BattlegroundRL}, {BATTLEGROUND_SA, new BattlegroundSA}, {BATTLEGROUND_DS, new BattlegroundDS},
-    {BATTLEGROUND_RV, new BattlegroundRV}, {BATTLEGROUND_IC, new BattlegroundIC}, {BATTLEGROUND_AA, new Battleground},
-    {BATTLEGROUND_RB, new Battleground},
+    {BATTLEGROUND_RV, new BattlegroundRV}, {BATTLEGROUND_IC, new BattlegroundIC}, {BATTLEGROUND_AF, new BattlegroundAF},
+    {BATTLEGROUND_AA, new Battleground},   {BATTLEGROUND_RB, new Battleground},
 };
 
 std::unordered_map<int, bgRef> BattlegroundMgr::bgTypeToTemplate = {
@@ -1072,6 +1074,7 @@ std::unordered_map<int, bgRef> BattlegroundMgr::bgTypeToTemplate = {
     {BATTLEGROUND_DS, [](Battleground* bg_t) -> Battleground* { return new BattlegroundDS(*(BattlegroundDS*)bg_t); }},
     {BATTLEGROUND_RV, [](Battleground* bg_t) -> Battleground* { return new BattlegroundRV(*(BattlegroundRV*)bg_t); }},
     {BATTLEGROUND_IC, [](Battleground* bg_t) -> Battleground* { return new BattlegroundIC(*(BattlegroundIC*)bg_t); }},
+    {BATTLEGROUND_AF, [](Battleground* bg_t) -> Battleground* { return new BattlegroundAF(*(BattlegroundAF*)bg_t); }},
 
     {
         BATTLEGROUND_RB,

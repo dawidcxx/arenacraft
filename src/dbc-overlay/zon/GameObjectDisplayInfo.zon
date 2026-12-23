@@ -1,0 +1,25 @@
+// Ashamane's Fall root gate model (Legion M2 converted to WotLK).
+// Bounds are copied from the converted M2 bounding box.
+.{
+    .{
+        19000, // 0
+        "world\\expansion06\\doodads\\valsharah\\7vs_arena_rootgate_pvp01.mdx", // 1
+        0, // 2
+        0, // 3
+        0, // 4
+        0, // 5
+        0, // 6
+        0, // 7
+        0, // 8
+        0, // 9
+        0, // 10
+        0, // 11
+        -0.522601, // 12
+        -7.181389, // 13
+        -0.821546, // 14
+        0.522601, // 15
+        7.181389, // 16
+        10.192169, // 17
+        0, // 18
+    },
+}

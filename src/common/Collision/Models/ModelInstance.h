@@ -36,7 +36,9 @@ enum ModelFlags
 {
   MOD_M2         = 1,
   MOD_WORLDSPAWN = 1 << 1,
-  MOD_HAS_BOUND  = 1 << 2
+  MOD_HAS_BOUND  = 1 << 2,
+  //! M2 model that must block line of sight even when callers ignore M2 doodads.
+  MOD_LOS_BLOCKER = 1 << 3
 };
 
 class ModelSpawn

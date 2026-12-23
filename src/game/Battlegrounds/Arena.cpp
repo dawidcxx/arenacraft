@@ -92,10 +92,26 @@ ArenaSupplySpawn const* HardcodedArenaSupply(BattlegroundTypeId bgTypeId, TeamId
       },
   };
 
+  // Ashamane's Fall
+  static constexpr ArenaSupplySpawn AshamanesFall[PVP_TEAMS_COUNT][ARENA_SUPPLY_COUNT] = {
+      // TEAM_ALLIANCE (gold)
+      {
+          {3543.079f, 5470.468f, 325.415f, 1.6163493f},   // Refreshment Table
+          {3544.503f, 5474.466f, 325.46588f, 1.6163493f}, // Soulwell
+      },
+      // TEAM_HORDE (green)
+      {
+          {3544.575f, 5604.0713f, 325.22186f, 4.8952317f}, // Refreshment Table
+          {3547.4348f, 5604.551f, 325.2226f, 4.8952317f},  // Soulwell
+      },
+  };
+
   switch (bgTypeId)
   {
   case BATTLEGROUND_RL:
     return &RuinsOfLordaeron[teamId][supply];
+  case BATTLEGROUND_AF:
+    return &AshamanesFall[teamId][supply];
   default:
     return nullptr;
   }
