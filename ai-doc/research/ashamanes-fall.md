@@ -1,6 +1,8 @@
 # Ashamane's Fall (Legion arena 1552)
 
-Backport of Legion map 1552 (`ValsharahArena`) for 3.3.5.
+Backport of Legion map 1552 (`ValsharahArena`) for 3.3.5. The reusable porting
+process and pitfalls are in
+[lessons_learned_when_map_porting_legion_map.md](../lessons_learned_when_map_porting_legion_map.md).
 
 ## Source
 
@@ -26,6 +28,11 @@ Backport of Legion map 1552 (`ValsharahArena`) for 3.3.5.
   with .NET 8 and run on disposable copies. Converted M2s are MD20 v264; split
   ADTs are merged into WotLK root ADTs, and split `_obj0`/`_tex0` files are
   folded in and deleted from the client resource tree.
+- Terrain textures referenced by the converted ADTs use BLP2 mipmap flag `1`
+  in `patch-R`. The Legion originals use flag `2`; the compatibility change
+  preserves every compressed mip level and changes only the header flag.
+  Include the original `_s.blp` companion for each of the 25 terrain textures:
+  the WotLK client requests these variants when Specular Lighting is enabled.
 - Pillar-top ornament models were repaired after conversion:
   - `7Ne_Druid_WaterBrazier02`, `7Ne_Nightelf_Brazier04`,
     `7Ne_Nightelf_Brazier01_Wrecked` and
