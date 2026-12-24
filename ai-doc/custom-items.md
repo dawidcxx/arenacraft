@@ -107,7 +107,8 @@ item_template.spellid_1
   haste applies normally. Its 10 sec base category cooldown (`85`) is shared
   with Aimed Shot and Multi-Shot. Glyph of Aimed Shot (`56824`) matches both
   Aimed Shot and Powershot through its spell modifier mask, reducing the
-  category cooldown to 8 sec when either shot is fired.
+  category cooldown to 8 sec when either shot is fired. Barrage also matches
+  Powershot and increases its damage by 4/8/12%.
 - The hit reduces healing received by 50% for 10 sec. World migration
   `2026_12_23_01.sql` adds the debuff to Aimed Shot's non-stacking group
   (`1016`). Spell icon `4410` uses the red-tinted Aimed Shot texture

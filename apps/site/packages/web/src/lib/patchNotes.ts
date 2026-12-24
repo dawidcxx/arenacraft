@@ -327,6 +327,22 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "hunter",
+    title: "Hunter",
+    wowClass: "Hunter",
+    groups: [
+      {
+        title: "General changes",
+        changes: [
+          {
+            name: "Disengage",
+            text: "Can now be used outside combat.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "marksmanship-hunter",
     title: "Marksmanship Hunter",
     wowClass: "Hunter",
@@ -450,6 +466,26 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
             details: [
               "Costs 20 Energy in Cat Form or 10 Rage in Bear or Dire Bear Form. Both versions share a 3 min cooldown.",
             ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "balance-druid",
+    title: "Balance Druid",
+    wowClass: "Druid",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Earth and Moon",
+            text: "Wrath and Starfire now also reduce the target’s armor by 4/9/13% for 12 sec through Earth and Moon.",
+          },
+          {
+            name: "Dreamstate",
+            text: "Mana regeneration increased from 4/7/10% to 5/10/15% of your Intellect every 5 sec.",
           },
         ],
       },
