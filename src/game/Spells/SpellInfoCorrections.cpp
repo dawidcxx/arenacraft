@@ -42,7 +42,8 @@ void SpellMgr::LoadSpellInfoCorrections()
 {
   uint32 oldMSTime = getMSTime();
 
-  ApplySpellFix({arenacraft::priest::SpiritOfRedemptionSpellId},
+  // Soul Swap's copied effects and the GM-only Soulburn setup are transient.
+  ApplySpellFix({91403, 91404, arenacraft::priest::SpiritOfRedemptionSpellId},
                 [](SpellInfo* spellInfo) { spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED; });
 
   ApplySpellFix(

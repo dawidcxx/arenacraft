@@ -43,4 +43,6 @@
     .{ 4410, "Interface\\Icons\\ac_hunter_powershot" },
     // Dark Soul: Knowledge (113861) in MoP uses this Demon Soul icon.
     .{ 4411, "Interface\\Icons\\spell_warlock_demonsoul" },
+    .{ 4412, "Interface\\Icons\\ability_warlock_soulswap" },
+    .{ 4413, "Interface\\Icons\\spell_warlock_soulburn" },
 }

@@ -76,6 +76,14 @@ public:
 
   int32 GetPeriodicTimer() const { return m_periodicTimer; }
   void  SetPeriodicTimer(int32 periodicTimer) { m_periodicTimer = periodicTimer; }
+  void  RestorePeriodicSnapshot(int32 amplitude, int32 timer, uint32 tickNumber, float critChance, float pctMods)
+  {
+    m_amplitude     = amplitude;
+    m_periodicTimer = timer;
+    m_tickNumber    = tickNumber;
+    m_critChance    = critChance;
+    m_pctMods       = pctMods;
+  }
 
   int32 CalculateAmount(Unit* caster);
   void  CalculatePeriodic(Unit* caster, bool create = false, bool load = false);

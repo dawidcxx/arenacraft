@@ -333,4 +333,12 @@
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 5-15 No missile or secondary effects
         -1, // 16 MissileAttachment
     },
+    // Inhale: the original MoP visual uses the stock shadow cast gesture.
+    .{ 17011, 114, 118, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1 },
+    // Exhale: real unit-to-unit missile, with the original chest impact.
+    .{
+        17012, 114, 118, 0, 0, 0, 0, // 0-6 ID, shadow windup and release
+        1, 17011, 0, 1, // 7-10 HasMissile, model, direct path, chest destination
+        0, 0, 0, 0, 17011, 4, // 11-16 No missile sound; target impact and hand launch
+    },
 }

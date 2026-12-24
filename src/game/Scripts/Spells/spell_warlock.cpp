@@ -18,12 +18,16 @@
 #include "CreatureScript.h"
 #include "Pet.h"
 #include "Player.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
 #include "SpellScriptLoader.h"
 #include "TemporarySummon.h"
+#include "WorldSession.h"
+
+#include <array>
 /*
  * Scripts for spells with SPELLFAMILY_WARLOCK and SPELLFAMILY_GENERIC spells used by warlock players.
  * Ordered alphabetically using scriptname.
@@ -1519,6 +1523,308 @@ class spell_warl_demonic_pact_aura : public AuraScript
   }
 };
 
+namespace
+{
+constexpr uint32 SoulSwapExhale = 91402;
+constexpr uint32 SoulSwapReady  = 91403;
+constexpr uint32 Soulburn       = 91404;
+constexpr uint32 SoulSwapTalent = 91405;
+
+SpellCastResult CheckSoulSwapCaster(Unit const* caster)
+{
+  Player const* player = caster->ToPlayer();
+  if (!player || player->getClass() != CLASS_WARLOCK || player->GetLevel() < 79 ||
+      !player->HasTalent(SoulSwapTalent, player->GetActiveSpec()))
+    return SPELL_FAILED_SPELL_UNAVAILABLE;
+  return SPELL_CAST_OK;
+}
+
+bool HasSoulburnTest(Unit const* caster)
+{
+  Player const* player = caster->ToPlayer();
+  return player && player->GetSession()->GetSecurity() >= SEC_GAMEMASTER && player->HasAura(Soulburn);
+}
+
+bool IsSoulSwapDamage(AuraEffect const& effect)
+{
+  return effect.GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE ||
+         effect.GetAuraType() == SPELL_AURA_PERIODIC_DAMAGE_PERCENT ||
+         effect.GetAuraType() == SPELL_AURA_PERIODIC_LEECH;
+}
+
+bool CanCopySoulSwapAura(AuraApplication const& application, Unit const& caster)
+{
+  Aura const*      aura  = application.GetBase();
+  SpellInfo const* spell = aura->GetSpellInfo();
+  if (aura->GetCasterGUID() != caster.GetGUID() || aura->GetOwner() != application.GetTarget() ||
+      application.IsPositive() || aura->GetDuration() <= 0 || spell->SpellFamilyName != SPELLFAMILY_WARLOCK ||
+      !(spell->GetSchoolMask() & SPELL_SCHOOL_MASK_SHADOW) || spell->IsChanneled() || spell->IsSingleTarget())
+    return false;
+
+  for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    if (application.HasEffect(i) && IsSoulSwapDamage(*aura->GetEffect(i)))
+      return true;
+  return false;
+}
+
+struct SoulSwapEffectSnapshot
+{
+  int32  amplitude;
+  int32  timer;
+  uint32 ticks;
+  float  critChance;
+  float  pctMods;
+  bool   dealsPeriodicDamage;
+};
+
+struct SoulSwapAuraSnapshot
+{
+  explicit SoulSwapAuraSnapshot(AuraApplication const& application)
+      : spell(application.GetBase()->GetSpellInfo()), mask(application.GetEffectMask()),
+        duration(application.GetBase()->GetDuration()), maxDuration(application.GetBase()->GetMaxDuration()),
+        charges(application.GetBase()->GetCharges()), stacks(application.GetBase()->GetStackAmount())
+  {
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+      if (application.HasEffect(i))
+      {
+        AuraEffect const* effect = application.GetBase()->GetEffect(i);
+        baseAmounts[i]           = effect->GetBaseAmount();
+        amounts[i]               = effect->GetForcedAmount();
+        if (effect->IsPeriodic())
+        {
+          bool const hasPctMods = spell->HasAura(SPELL_AURA_PERIODIC_DAMAGE) ||
+                                  spell->HasAura(SPELL_AURA_PERIODIC_LEECH) || spell->HasAura(SPELL_AURA_PERIODIC_HEAL);
+          effects[i] = {effect->GetAmplitude(),
+                        effect->GetPeriodicTimer(),
+                        effect->GetTickNumber(),
+                        effect->GetCritChance(),
+                        hasPctMods ? effect->GetPctMods() : 1.0f,
+                        IsSoulSwapDamage(*effect)};
+        }
+      }
+  }
+
+  void Apply(Unit& caster, Unit& target)
+  {
+    if (target.IsImmunedToSpell(spell))
+      return;
+
+    uint8 targetMask        = mask;
+    bool  hasPeriodicDamage = false;
+    for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+    {
+      if (!(targetMask & (1 << i)))
+        continue;
+      if (target.IsImmunedToSpellEffect(spell, i))
+        targetMask &= ~(1 << i);
+      else if (effects[i].dealsPeriodicDamage)
+        hasPeriodicDamage = true;
+    }
+    if (!hasPeriodicDamage)
+      return;
+
+    if (Aura* aura = Aura::TryCreate(spell, targetMask, &target, &caster, baseAmounts.data()))
+    {
+      aura->SetLoadedState(maxDuration, duration, charges, stacks, 0, amounts.data());
+      for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
+        if (AuraEffect* effect = aura->GetEffect(i); effect && effects[i].amplitude > 0)
+        {
+          SoulSwapEffectSnapshot const& snapshot = effects[i];
+          effect->RestorePeriodicSnapshot(snapshot.amplitude, snapshot.timer, snapshot.ticks, snapshot.critChance,
+                                          snapshot.pctMods);
+        }
+      aura->ApplyForTargets();
+    }
+  }
+
+  SpellInfo const*                                      spell;
+  uint8                                                 mask;
+  int32                                                 duration;
+  int32                                                 maxDuration;
+  uint8                                                 charges;
+  uint8                                                 stacks;
+  std::array<int32, MAX_SPELL_EFFECTS>                  baseAmounts{};
+  std::array<int32, MAX_SPELL_EFFECTS>                  amounts{};
+  std::array<SoulSwapEffectSnapshot, MAX_SPELL_EFFECTS> effects{};
+};
+} // namespace
+
+// 91403 - Holds the snapshot only while Exhale is available.
+class spell_warl_soul_swap_ready : public AuraScript
+{
+  PrepareAuraScript(spell_warl_soul_swap_ready);
+
+public:
+  static spell_warl_soul_swap_ready* Get(Unit* caster)
+  {
+    Aura* aura = caster->GetAura(SoulSwapReady);
+    if (!aura || aura->GetDuration() <= 0)
+      return nullptr;
+    return static_cast<spell_warl_soul_swap_ready*>(aura->GetScriptByName("spell_warl_soul_swap_ready"));
+  }
+
+  ObjectGuid                        Source;
+  std::vector<SoulSwapAuraSnapshot> Auras;
+
+private:
+  void Register() override {}
+};
+
+// 91401 - Soul Swap
+class spell_warl_soul_swap : public SpellScript
+{
+  PrepareSpellScript(spell_warl_soul_swap);
+
+  bool Validate(SpellInfo const* /*spellInfo*/) override
+  {
+    return ValidateSpellInfo({SoulSwapExhale, SoulSwapReady, Soulburn, SoulSwapTalent});
+  }
+
+  SpellCastResult CheckCast()
+  {
+    Unit* caster = GetCaster();
+    if (SpellCastResult result = CheckSoulSwapCaster(caster); result != SPELL_CAST_OK)
+      return result;
+    Unit const* target = GetExplTargetUnit();
+    if (!target)
+      return SPELL_FAILED_BAD_TARGETS;
+    if (HasSoulburnTest(caster))
+      return SPELL_CAST_OK;
+    for (auto const& [spellId, application] : target->GetAppliedAuras())
+      if (CanCopySoulSwapAura(*application, *caster))
+        return SPELL_CAST_OK;
+    return SPELL_FAILED_TARGET_AURASTATE;
+  }
+
+  void HandleHit(SpellEffIndex /*effectIndex*/)
+  {
+    Unit* caster = GetCaster();
+    Unit* target = GetHitUnit();
+    if (HasSoulburnTest(caster))
+    {
+      caster->CastSpell(target, SoulSwapExhale, true);
+      return;
+    }
+
+    std::vector<SoulSwapAuraSnapshot> auras;
+    for (auto const& [spellId, application] : target->GetAppliedAuras())
+      if (CanCopySoulSwapAura(*application, *caster))
+        auras.emplace_back(*application);
+    if (auras.empty())
+      return;
+
+    caster->CastSpell(caster, SoulSwapReady, true);
+    if (spell_warl_soul_swap_ready* ready = spell_warl_soul_swap_ready::Get(caster))
+    {
+      ready->Source = target->GetGUID();
+      ready->Auras  = std::move(auras);
+    }
+  }
+
+  void Register() override
+  {
+    OnCheckCast += SpellCheckCastFn(spell_warl_soul_swap::CheckCast);
+    OnEffectHitTarget += SpellEffectFn(spell_warl_soul_swap::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+  }
+};
+
+// 91402 - Soul Swap: Exhale
+class spell_warl_soul_swap_exhale : public SpellScript
+{
+  PrepareSpellScript(spell_warl_soul_swap_exhale);
+
+  bool Validate(SpellInfo const* /*spellInfo*/) override { return ValidateSpellInfo({172, 980, 30108}); }
+
+  SpellCastResult CheckCast()
+  {
+    Unit* caster = GetCaster();
+    if (SpellCastResult result = CheckSoulSwapCaster(caster); result != SPELL_CAST_OK)
+      return result;
+    if (GetSpell()->IsTriggered() && HasSoulburnTest(caster))
+      return SPELL_CAST_OK;
+
+    Unit const* target = GetExplTargetUnit();
+    if (!target)
+      return SPELL_FAILED_BAD_TARGETS;
+    if (!_auras.empty())
+      return target->GetGUID() == _destination ? SPELL_CAST_OK : SPELL_FAILED_BAD_TARGETS;
+
+    spell_warl_soul_swap_ready* ready = spell_warl_soul_swap_ready::Get(caster);
+    if (!ready || ready->Auras.empty())
+      return SPELL_FAILED_CASTER_AURASTATE;
+    if (ready->Source == target->GetGUID())
+      return SPELL_FAILED_BAD_TARGETS;
+
+    // The window limits when Exhale can start, not when the cast bar completes.
+    // Leave the original snapshot available if this cast is interrupted.
+    _auras       = ready->Auras;
+    _destination = target->GetGUID();
+    return SPELL_CAST_OK;
+  }
+
+  void HandleCast()
+  {
+    Unit* caster = GetCaster();
+    if (GetSpell()->IsTriggered() && HasSoulburnTest(caster))
+    {
+      _soulburn = true;
+      caster->RemoveAura(Soulburn);
+    }
+    else
+      caster->RemoveAura(SoulSwapReady);
+  }
+
+  void HandleHit(SpellEffIndex /*effectIndex*/)
+  {
+    Unit* caster = GetCaster();
+    Unit* target = GetHitUnit();
+    if (_soulburn)
+    {
+      // The MoP modifier supplies all three DoTs, even to a non-Affliction warlock.
+      for (uint32 spellId : {980u, 172u, 30108u})
+      {
+        while (SpellInfo const* next = sSpellMgr->GetSpellInfo(sSpellMgr->GetNextSpellInChain(spellId)))
+        {
+          if (next->SpellLevel > caster->GetLevel())
+            break;
+          spellId = next->Id;
+        }
+        caster->CastSpell(target, spellId, true);
+      }
+    }
+    else
+      for (SoulSwapAuraSnapshot& aura : _auras)
+        aura.Apply(*caster, *target);
+  }
+
+  void Register() override
+  {
+    OnCheckCast += SpellCheckCastFn(spell_warl_soul_swap_exhale::CheckCast);
+    OnCast += SpellCastFn(spell_warl_soul_swap_exhale::HandleCast);
+    OnEffectHitTarget += SpellEffectFn(spell_warl_soul_swap_exhale::HandleHit, EFFECT_0, SPELL_EFFECT_DUMMY);
+  }
+
+  bool                              _soulburn = false;
+  ObjectGuid                        _destination;
+  std::vector<SoulSwapAuraSnapshot> _auras;
+};
+
+// 91404 - Soulburn (GM test version)
+class spell_warl_soul_swap_soulburn : public SpellScript
+{
+  PrepareSpellScript(spell_warl_soul_swap_soulburn);
+
+  SpellCastResult CheckCast()
+  {
+    Player const* player = GetCaster()->ToPlayer();
+    if (!player || player->GetSession()->GetSecurity() < SEC_GAMEMASTER)
+      return SPELL_FAILED_SPELL_UNAVAILABLE;
+    return CheckSoulSwapCaster(player);
+  }
+
+  void Register() override { OnCheckCast += SpellCheckCastFn(spell_warl_soul_swap_soulburn::CheckCast); }
+};
+
 void AddSC_warlock_spell_scripts()
 {
   RegisterSpellScript(spell_warl_eye_of_kilrogg);
@@ -1555,4 +1861,8 @@ void AddSC_warlock_spell_scripts()
   RegisterSpellScript(spell_warl_glyph_of_felguard);
   RegisterSpellScript(spell_warl_glyph_of_voidwalker);
   RegisterSpellScript(spell_warl_demonic_pact_aura);
+  RegisterSpellScript(spell_warl_soul_swap);
+  RegisterSpellScript(spell_warl_soul_swap_exhale);
+  RegisterSpellScript(spell_warl_soul_swap_ready);
+  RegisterSpellScript(spell_warl_soul_swap_soulburn);
 }

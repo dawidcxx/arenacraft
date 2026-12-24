@@ -405,6 +405,14 @@ and the Combat rogue talent rework):
 | 1707 | 6 / 2 | Nerves of Steel (31130/31131) | Death Mark (91312) |
 | 2076 | 10 / 1 | Killing Spree (51690) | Smoke Bomb (91000) |
 
+Warlock Affliction row `1006` (tier 1, column 0) replaces Improved Curse of
+Weakness (`18179`/`18180`) with the one-point Soul Swap talent (`91405`). Its
+two learn effects grant Soul Swap (`91401`) and Soul Swap: Exhale (`91402`)
+in the active spec. Exhale has a 1.5 sec base cast and 30 sec cooldown; the
+three-second Soul Swap window limits when that cast can start.
+`data/sql/updates/db_characters/2026_12_24_00.sql` refunds the old talent in
+both specs and removes permanent preview grants of the two buttons.
+
 `Talent.zon` also replaces Shaman Restoration Improved Chain Heal (row 1697,
 tier 7 column 1, ranks 30872/30873) with a one-point Ancestral Winds talent
 (91200). Its active ability is added to the spellbook by talent flag 1 and

@@ -418,4 +418,7 @@
         0, // 21 CategoryMask[0]
         0, // 22 CategoryMask[1]
     },
+    // Affliction tier 1, column 0: replace Improved Curse of Weakness (18179/18180).
+    // The one-point passive teaches Soul Swap and Exhale.
+    .{ 1006, 302, 1, 0, 91405, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 }

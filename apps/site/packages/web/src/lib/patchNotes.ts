@@ -308,6 +308,26 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "affliction-warlock",
+    title: "Affliction Warlock",
+    wowClass: "Warlock",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Soul Swap",
+            text: "Replaces Improved Curse of Weakness with a one-point talent that teaches Soul Swap and Soul Swap: Exhale. Soul Swap copies your Shadow damage-over-time effects without removing them from the original target, preserving their damage and remaining duration.",
+            details: [
+              "Begin casting Exhale on a different enemy within 3 sec. Exhale has a 1.5 sec base cast time and a 30 sec cooldown. The copied effects apply when the bolt hits.",
+              "Points spent in Improved Curse of Weakness are refunded in both specs.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "restoration-shaman",
     title: "Restoration Shaman",
     wowClass: "Shaman",

@@ -229,4 +229,8 @@
     .{ 90013, 163, 91323, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
     // Demon Soul (TEST) appears in Demonology when manually learned.
     .{ 90014, 354, 91324, 0, 256, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
+    // The Soul Swap talent teaches both buttons in Affliction; Soulburn is GM test-only.
+    .{ 90015, 355, 91401, 0, 256, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
+    .{ 90016, 355, 91402, 0, 256, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
+    .{ 90017, 355, 91404, 0, 256, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
 }

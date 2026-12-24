@@ -454,4 +454,11 @@
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 6-16 Other effects, sound and shake
         -1, -1, -1, -1, // 17-20 No character procedures
     },
+    // Soul Swap Exhale: MoP kit 18500 attaches the impact to the victim's chest.
+    .{
+        17011, -1, -1, // 0-2 ID, animations
+        0, 17012, 0, // 3-5 HeadEffect, ChestEffect, BaseEffect
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 6-16 Other effects, sound and shake
+        -1, -1, -1, -1, // 17-20 No character procedures
+    },
 }
