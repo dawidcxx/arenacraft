@@ -4635,7 +4635,6 @@ void SpellMgr::LoadSpellInfoCorrections()
       const_cast<LockEntry*>(sLockStore.LookupEntry(36)); // 3366 Opening, allows to open without proper key
   key->Type[2] = LOCK_KEY_NONE;
 
-  ApplySpellFix({35449}, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_0].BasePoints = 14; });
   ApplySpellFix({53385}, [](SpellInfo* spellInfo) { spellInfo->Effects[EFFECT_2].BasePoints = 129; });
   ApplySpellFix({29659},
                 [](SpellInfo* spellInfo)

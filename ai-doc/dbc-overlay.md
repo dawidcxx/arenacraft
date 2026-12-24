@@ -74,6 +74,10 @@ from `interface.MPQ` and shipped in `resources/Interface/Icons`. It is used by
 Death Mark (91312); `Achievement.dbc`'s icon field also indexes `SpellIcon.dbc`,
 so custom achievements could point at this row too.
 
+Improved Mortal Strike (`35446`/`35448`/`35449`) uses `EffectBasePoints[0]`
+values 4/9/14 for a 5/10/15% damage bonus in gameplay and tooltips. The
+cooldown reduction in `EffectBasePoints[1]` stays stock.
+
 `src/dbc-overlay/zon/Spell.zon` overrides record 63848 ("Hunger For Blood"):
 `EffectBasePoints[0]` (field 80) changes from 4 to 9. Percent effects encode
 as base points + 1, so the buff goes from 5% to 10% damage. Because only a

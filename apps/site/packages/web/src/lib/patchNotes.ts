@@ -345,6 +345,22 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "arms-warrior",
+    title: "Arms Warrior",
+    wowClass: "Warrior",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Improved Mortal Strike",
+            text: "Increases Mortal Strike damage by 5/10/15%. The cooldown reduction is unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "restoration-shaman",
     title: "Restoration Shaman",
     wowClass: "Shaman",
