@@ -1,7 +1,7 @@
 # Patch notes
 
-The public `/patch-notes` page is a hand-authored changelog, organized by
-class and specialization, with separate Racials and Trinkets sections. The site reads the static entries in
+The public `/patch-notes` page is a hand-authored changelog. General comes first,
+followed by Trinkets, Racials, and the class and specialization sections. The site reads the static entries in
 `apps/site/packages/web/src/lib/patchNotes.ts` and renders them in
 `apps/site/packages/web/src/pages/PatchNotesPage.tsx`. Keep the site independent
 of core data at build and run time.

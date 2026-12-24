@@ -14,128 +14,97 @@ type PatchNoteSection = {
   }[];
 };
 
-// Hand-authored from the spell and talent overlays. See ai-doc/patch-notes.md.
+// Hand-authored changelog. See ai-doc/patch-notes.md.
 export const PATCH_NOTES: readonly PatchNoteSection[] = [
   {
-    id: "rogue",
-    title: "Rogue",
-    wowClass: "Rogue",
+    id: "general",
+    title: "General",
     groups: [
       {
-        title: "General changes",
+        title: "Arena maps",
         changes: [
           {
-            name: "Cloak of Shadows",
-            text: "Now gives a 100% chance to resist spells while active, up from 90%.",
+            name: "Ashamane’s Fall",
+            text: "Backported the arena map from Legion to Wrath of the Lich King.",
           },
         ],
       },
     ],
   },
   {
-    id: "combat-rogue",
-    title: "Combat Rogue",
-    wowClass: "Rogue",
-    redesign: true,
-    designNote:
-      "Combat is now a bruiser, with hard-hitting melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
+    id: "trinkets",
+    title: "Trinkets",
     groups: [
       {
-        title: "New and replaced talents",
+        title: "Upscaled to item level 264",
         changes: [
           {
-            name: "Smoke Bomb",
-            text: "Replaces Killing Spree as Combat’s 51-point talent. Creates an 8-yard cloud at your feet for 6 sec. 3 min cooldown.",
-            details: [
-              "Enemies outside the cloud can’t target you inside it. You can still target out, and teammates can still target each other across the edge.",
-              "Breaks Stealth on enemies caught in the cloud.",
-            ],
+            name: "Bandit’s Insignia",
+            text: "307 attack power; proc deals 2,426–3,639 Arcane damage.",
           },
           {
-            name: "Fleshripper",
-            text: "New finisher that requires Blade Flurry. Both you and your target must face each other. Costs 35 Energy and has a 30 sec cooldown.",
-            details: [
-              "Deals twice the base damage of a max-rank Eviscerate and scales twice as much with attack power. The blood spray hits other enemies in an 8-yard cone for half that damage as Shadow, before armor and resists.",
-              "Enemies hit by the spray are Smeared in Blood for 6 sec. Your Blind and Kidney Shot on those enemies last 0.5 sec longer per combo point spent, after diminishing returns.",
-              "Surprise Attacks prevents Fleshripper from being dodged.",
-            ],
+            name: "Comet’s Trail",
+            text: "304 attack power; proc grants 917 haste rating.",
           },
           {
-            name: "Death Mark",
-            text: "Replaces Nerves of Steel. Instantly grants 5 combo points on the target and makes it take 3% more damage from all sources for 8 sec.",
-            details: [
-              "Costs no Energy and has a 1 min cooldown. The cooldown resets if the target dies while marked.",
-            ],
+            name: "Dark Matter",
+            text: "317 attack power; proc grants 875 critical strike rating.",
           },
           {
-            name: "Subterfuge",
-            text: "Replaces Improved Kick. You can use Sap for 2/4 sec after leaving Stealth. Sap still requires an out-of-combat target.",
+            name: "Flare of the Heavens",
+            text: "152 critical strike rating; proc grants 1,074 spell power.",
           },
           {
-            name: "Armorbreaker",
-            text: "Replaces Deflection in the same slot. Grants 2/4/6% armor penetration instead of parry.",
+            name: "Mjolnir Runestone",
+            text: "145 critical strike rating; proc grants 949 armor penetration rating.",
           },
           {
-            name: "Execution Mastery",
-            text: "Weapon Expertise moves to Riposte’s slot and is renamed. It still grants expertise and now also reduces Eviscerate’s Energy cost by 10/20. Requires 3 points in Armorbreaker.",
-          },
-        ],
-      },
-      {
-        title: "Damage and cooldowns",
-        changes: [
-          {
-            name: "Adrenaline Rush",
-            text: "Now instantly refills your Energy and doubles your poison proc chance while active. Energy regeneration bonus reduced from 100% to 30%, duration from 15 to 10 sec, and cooldown from 3 min to 1 min.",
+            name: "Scale of Fates",
+            text: "178 spell power; on use, grants 617 haste rating.",
           },
           {
-            name: "Blade Flurry",
-            text: "Now increases all damage dealt by 20%. No longer grants melee haste or hits a second target.",
+            name: "Titan-Forged Rune of Accuracy",
+            text: "153 hit rating.",
           },
           {
-            name: "Improved Sinister Strike",
-            text: "Sinister Strike gains 15/30 percentage points of critical strike chance when it hits from behind. The Energy cost reduction is unchanged.",
+            name: "Titan-Forged Rune of Alacrity",
+            text: "153 haste rating.",
           },
           {
-            name: "Glyph of Sinister Strike",
-            text: "Sinister Strike critical strikes now always grant an extra combo point, up from a 50% chance. This works from any direction.",
+            name: "Titan-Forged Rune of Audacity",
+            text: "175 spell power.",
           },
           {
-            name: "Prey on the Weak",
-            text: "Increases the Tricks of the Trade damage bonus on your teammate from 15% to 18/21/24/27/30%. The talent’s existing critical damage bonus is unchanged.",
-          },
-        ],
-      },
-      {
-        title: "Movement and defense",
-        changes: [
-          {
-            name: "Persistent Pursuit",
-            text: "Reworks Improved Sprint. Reduces Sprint’s cooldown by 60/120 sec, but cuts its speed bonus by 25/50% and its duration by 3/6 sec. Sprint has a 50/100% chance to clear roots and slows.",
+            name: "Titan-Forged Rune of Cruelty",
+            text: "153 critical strike rating.",
           },
           {
-            name: "Endurance",
-            text: "Stamina bonus increased from 2/4% to 4/8%. No longer reduces Sprint’s cooldown. Evasion’s cooldown reduction remains 30/60 sec.",
-          },
-          {
-            name: "Lightning Reflexes",
-            text: "Feint now also reduces all damage taken by 3/6/10%, on top of its existing area damage reduction. Dodge and melee haste bonuses are unchanged.",
+            name: "Titan-Forged Rune of Determination",
+            text: "312 attack power.",
           },
         ],
       },
     ],
   },
   {
-    id: "subtlety-rogue",
-    title: "Subtlety Rogue",
-    wowClass: "Rogue",
+    id: "racials",
+    title: "Racials",
     groups: [
       {
-        title: "Talent changes",
+        title: "Human",
         changes: [
           {
-            name: "Ghostly Strike",
-            text: "On hit, applies a Magic debuff that increases the target’s Shadow damage taken by 5% for 4 sec.",
+            name: "Human Resolve",
+            text: "Replaces Every Man for Himself. Grants immunity to stuns for 2 sec. It’s instant, doesn’t trigger the global cooldown, and has a 3 min cooldown. It doesn’t remove stuns already on you.",
+          },
+        ],
+      },
+      {
+        title: "Orc",
+        changes: [
+          {
+            name: "Blood Fury",
+            text: "At level 80, the attack power bonus increases from 322 to 587 and the spell power bonus from 163 to 297, depending on your class. The 15 sec duration and 2 min cooldown are unchanged.",
           },
         ],
       },
@@ -381,79 +350,125 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
-    id: "racials",
-    title: "Racials",
+    id: "rogue",
+    title: "Rogue",
+    wowClass: "Rogue",
     groups: [
       {
-        title: "Human",
+        title: "General changes",
         changes: [
           {
-            name: "Human Resolve",
-            text: "Replaces Every Man for Himself. Grants immunity to stuns for 2 sec. It’s instant, doesn’t trigger the global cooldown, and has a 3 min cooldown. It doesn’t remove stuns already on you.",
-          },
-        ],
-      },
-      {
-        title: "Orc",
-        changes: [
-          {
-            name: "Blood Fury",
-            text: "At level 80, the attack power bonus increases from 322 to 587 and the spell power bonus from 163 to 297, depending on your class. The 15 sec duration and 2 min cooldown are unchanged.",
+            name: "Cloak of Shadows",
+            text: "Now gives a 100% chance to resist spells while active, up from 90%.",
           },
         ],
       },
     ],
   },
   {
-    id: "trinkets",
-    title: "Trinkets",
+    id: "combat-rogue",
+    title: "Combat Rogue",
+    wowClass: "Rogue",
+    redesign: true,
+    designNote:
+      "Combat is now a bruiser, with hard-hitting melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
     groups: [
       {
-        title: "Upscaled to item level 264",
+        title: "New and replaced talents",
         changes: [
           {
-            name: "Bandit’s Insignia",
-            text: "307 attack power; proc deals 2,426–3,639 Arcane damage.",
+            name: "Smoke Bomb",
+            text: "Replaces Killing Spree as Combat’s 51-point talent. Creates an 8-yard cloud at your feet for 6 sec. 3 min cooldown.",
+            details: [
+              "Enemies outside the cloud can’t target you inside it. You can still target out, and teammates can still target each other across the edge.",
+              "Breaks Stealth on enemies caught in the cloud.",
+            ],
           },
           {
-            name: "Comet’s Trail",
-            text: "304 attack power; proc grants 917 haste rating.",
+            name: "Fleshripper",
+            text: "New finisher that requires Blade Flurry. Both you and your target must face each other. Costs 35 Energy and has a 30 sec cooldown.",
+            details: [
+              "Deals twice the base damage of a max-rank Eviscerate and scales twice as much with attack power. The blood spray hits other enemies in an 8-yard cone for half that damage as Shadow, before armor and resists.",
+              "Enemies hit by the spray are Smeared in Blood for 6 sec. Your Blind and Kidney Shot on those enemies last 0.5 sec longer per combo point spent, after diminishing returns.",
+              "Surprise Attacks prevents Fleshripper from being dodged.",
+            ],
           },
           {
-            name: "Dark Matter",
-            text: "317 attack power; proc grants 875 critical strike rating.",
+            name: "Death Mark",
+            text: "Replaces Nerves of Steel. Instantly grants 5 combo points on the target and makes it take 3% more damage from all sources for 8 sec.",
+            details: [
+              "Costs no Energy and has a 1 min cooldown. The cooldown resets if the target dies while marked.",
+            ],
           },
           {
-            name: "Flare of the Heavens",
-            text: "152 critical strike rating; proc grants 1,074 spell power.",
+            name: "Subterfuge",
+            text: "Replaces Improved Kick. You can use Sap for 2/4 sec after leaving Stealth. Sap still requires an out-of-combat target.",
           },
           {
-            name: "Mjolnir Runestone",
-            text: "145 critical strike rating; proc grants 949 armor penetration rating.",
+            name: "Armorbreaker",
+            text: "Replaces Deflection in the same slot. Grants 2/4/6% armor penetration instead of parry.",
           },
           {
-            name: "Scale of Fates",
-            text: "178 spell power; on use, grants 617 haste rating.",
+            name: "Execution Mastery",
+            text: "Weapon Expertise moves to Riposte’s slot and is renamed. It still grants expertise and now also reduces Eviscerate’s Energy cost by 10/20. Requires 3 points in Armorbreaker.",
+          },
+        ],
+      },
+      {
+        title: "Damage and cooldowns",
+        changes: [
+          {
+            name: "Adrenaline Rush",
+            text: "Now instantly refills your Energy and doubles your poison proc chance while active. Energy regeneration bonus reduced from 100% to 30%, duration from 15 to 10 sec, and cooldown from 3 min to 1 min.",
           },
           {
-            name: "Titan-Forged Rune of Accuracy",
-            text: "153 hit rating.",
+            name: "Blade Flurry",
+            text: "Now increases all damage dealt by 20%. No longer grants melee haste or hits a second target.",
           },
           {
-            name: "Titan-Forged Rune of Alacrity",
-            text: "153 haste rating.",
+            name: "Improved Sinister Strike",
+            text: "Sinister Strike gains 15/30 percentage points of critical strike chance when it hits from behind. The Energy cost reduction is unchanged.",
           },
           {
-            name: "Titan-Forged Rune of Audacity",
-            text: "175 spell power.",
+            name: "Glyph of Sinister Strike",
+            text: "Sinister Strike critical strikes now always grant an extra combo point, up from a 50% chance. This works from any direction.",
           },
           {
-            name: "Titan-Forged Rune of Cruelty",
-            text: "153 critical strike rating.",
+            name: "Prey on the Weak",
+            text: "Increases the Tricks of the Trade damage bonus on your teammate from 15% to 18/21/24/27/30%. The talent’s existing critical damage bonus is unchanged.",
+          },
+        ],
+      },
+      {
+        title: "Movement and defense",
+        changes: [
+          {
+            name: "Persistent Pursuit",
+            text: "Reworks Improved Sprint. Reduces Sprint’s cooldown by 60/120 sec, but cuts its speed bonus by 25/50% and its duration by 3/6 sec. Sprint has a 50/100% chance to clear roots and slows.",
           },
           {
-            name: "Titan-Forged Rune of Determination",
-            text: "312 attack power.",
+            name: "Endurance",
+            text: "Stamina bonus increased from 2/4% to 4/8%. No longer reduces Sprint’s cooldown. Evasion’s cooldown reduction remains 30/60 sec.",
+          },
+          {
+            name: "Lightning Reflexes",
+            text: "Feint now also reduces all damage taken by 3/6/10%, on top of its existing area damage reduction. Dodge and melee haste bonuses are unchanged.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "subtlety-rogue",
+    title: "Subtlety Rogue",
+    wowClass: "Rogue",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Ghostly Strike",
+            text: "On hit, applies a Magic debuff that increases the target’s Shadow damage taken by 5% for 4 sec.",
           },
         ],
       },
