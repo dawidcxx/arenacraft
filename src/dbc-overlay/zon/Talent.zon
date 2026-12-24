@@ -419,6 +419,7 @@
         0, // 22 CategoryMask[1]
     },
     // Affliction tier 1, column 0: replace Improved Curse of Weakness (18179/18180).
-    // The one-point passive teaches Soul Swap and Exhale.
-    .{ 1006, 302, 1, 0, 91405, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    // The one-point passive teaches Soul Swap and Exhale and requires at least
+    // rank 1 of Improved Curse of Agony (talent 1284, prerequisite rank is zero-based).
+    .{ 1006, 302, 1, 0, 91405, 0, 0, 0, 0, 0, 0, 0, 0, 1284, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 }

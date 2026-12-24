@@ -124,6 +124,10 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
             name: "Power Infusion",
             text: "Now increases melee attack speed as well as spell casting speed by 20% for 15 sec. The 20% mana cost reduction is unchanged.",
           },
+          {
+            name: "Inner Focus",
+            text: "Adds 40 percentage points of crit chance to your next spell that can crit, up from 25.",
+          },
         ],
       },
     ],
@@ -239,14 +243,14 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     title: "Shadow Priest",
     wowClass: "Priest",
     designNote:
-      "We’re balancing around MCH matchups, where we felt Shadow Priest would fall behind. We’ve given the spec a few buffs to help it keep up.",
+      "We’re balancing around Melee Ranged Healer Matchups, where we felt Shadow Priest would fall behind. We’ve given the spec a few buffs to help it keep up.",
     groups: [
       {
         title: "Spell changes",
         changes: [
           {
             name: "Vampiric Touch",
-            text: "When dispelled, now deals 10 times its base tick damage to the afflicted target, up from 8 times (1,700 base Shadow damage at rank 5).",
+            text: "Dispel damage always crits and scales with 170% of spell power, up from 120%. Its base damage is 10 times the base tick damage, up from 8 times.",
           },
         ],
       },
@@ -284,6 +288,39 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
             details: [
               "The Tier 10 two-piece healing bonus still applies only to the Paladin.",
             ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "protection-paladin",
+    title: "Protection Paladin",
+    wowClass: "Paladin",
+    designNote: "We want to make Preg less appealing by rewarding deeper talent builds.",
+    groups: [
+      {
+        title: "Spell changes",
+        changes: [
+          {
+            name: "Hammer of the Righteous",
+            text: "Deals 5 times your main-hand damage per second as Holy damage, up from 4 times.",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "retribution-paladin",
+    title: "Retribution Paladin",
+    wowClass: "Paladin",
+    groups: [
+      {
+        title: "Spell changes",
+        changes: [
+          {
+            name: "Divine Storm",
+            text: "Deals 130% weapon damage, up from 110%.",
           },
         ],
       },

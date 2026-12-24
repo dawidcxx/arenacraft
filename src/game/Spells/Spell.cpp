@@ -8916,6 +8916,13 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier,
   if (impendingDoomStacks)
     AddPct(targetInfo.damage, impendingDoomStacks);
 
+  // Vampiric Touch's dispel backlash always crits.
+  if (m_spellInfo->Id == 64085)
+  {
+    targetInfo.crit = true;
+    return;
+  }
+
   // xinef: totem's inherit owner crit chance and dancing rune weapon
   Unit* caster = m_caster;
   if (m_caster->IsTotem() || m_caster->GetEntry() == 27893)

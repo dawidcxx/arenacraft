@@ -84,6 +84,11 @@ as base points + 1, so the buff goes from 5% to 10% damage. Because only a
 leading prefix is written, changing field 80 means reproducing fields 0-79;
 fields 81+ keep the base DBC values.
 
+Divine Storm (`53385`) keeps its 130% weapon damage bonus in `Spell.zon`.
+Field 80 feeds the tooltip, and field 82 sets the damage; both use 129 base
+points. Hammer of the Righteous (`53595`) changes field 82 from 3 to 4, so
+both its Holy damage and tooltip use 5 times main-hand DPS.
+
 Cloak of Shadows (`31224`) changes only `EffectBasePoints[0]` from `-91` to
 `-101`, giving a `-100` spell hit modifier. The spell and buff tooltips both
 read `$s1` from this effect and display a 100% resist chance. Only `31224` is
