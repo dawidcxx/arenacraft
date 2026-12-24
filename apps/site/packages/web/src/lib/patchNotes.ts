@@ -354,7 +354,7 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
         changes: [
           {
             name: "Improved Mortal Strike",
-            text: "Increases Mortal Strike damage by 5/10/15%. The cooldown reduction is unchanged.",
+            text: "Increases Mortal Strike damage by 5/10/15%, up from 3/6/10%. The cooldown reduction is unchanged.",
           },
         ],
       },
