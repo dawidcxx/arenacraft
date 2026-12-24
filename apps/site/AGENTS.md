@@ -40,12 +40,20 @@ Follow `docs/domain-modeling-playbook.md` first, then `docs/backend-feature-play
 
 ## Routing
 
-The frontend is one SPA served from `index.html`; client-side routes are `/`, `/tournaments`,
+The frontend is one SPA served from `index.html`; client-side routes are `/`, `/tournaments`, `/donate`,
 `/ladder`, `/streamers`, `/armory`, `/armory/:name`, `/patch-notes`, `/addons` and `/hall-of-fame`
 (React Router in `packages/web/src/App.tsx`). Unknown non-asset paths
 fall back to `index.html` in `packages/backend/src/lib/serveStaticAssets.ts`, so deep links work.
 Pages live in `packages/web/src/pages/`, shared UI in `packages/web/src/components/`, and design
 tokens (Archivo font, colors) in `packages/web/src/global.css`.
+
+The `/donate` fundraiser and public pledge log are maintained in the relevant tournament's
+`funding` record in `packages/web/src/lib/tournaments.json`. Record `pledgedAt` as an ISO timestamp
+with a UTC offset. Set a pledge's `name` to `null` to list it anonymously; omit `wowClass` for those
+entries.
+
+`/donate-obs` is the transparent fundraiser browser source linked from the bottom of `/donate`.
+It renders outside `SiteLayout` and shares the public page's fundraiser data and progress bar.
 
 `/patch-notes` is static data in `packages/web/src/lib/patchNotes.ts`, rendered by
 `pages/PatchNotesPage.tsx`. It is a hand-maintained copy of the core's spell/talent/glyph/item

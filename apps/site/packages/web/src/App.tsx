@@ -3,6 +3,8 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { ArmoryCharacterPage } from "@/pages/ArmoryCharacterPage";
 import { AddonsPage } from "@/pages/AddonsPage";
 import { ArmoryPage } from "@/pages/ArmoryPage";
+import { DonateObsPage } from "@/pages/DonateObsPage";
+import { DonatePage } from "@/pages/DonatePage";
 import { HallOfFamePage } from "@/pages/HallOfFamePage";
 import { HomePage } from "@/pages/HomePage";
 import { LadderPage } from "@/pages/LadderPage";
@@ -23,12 +25,14 @@ export function App() {
       <Route path="live-ladder-tourney" element={<LiveLadderTourneyPage />} />
       {/* Unlinked full-frame OBS cover for the tourney stream. */}
       <Route path="tourney-banner" element={<TourneyBannerPage />} />
+      <Route path="donate-obs" element={<DonateObsPage />} />
       {/* Personal OBS overlay; the token comes from the Discord bot's /overlay command. */}
       <Route path="overlay/:token" element={<PlayerOverlayPage />} />
 
       <Route element={<SiteLayout />}>
         <Route index element={<HomePage />} />
         <Route path="tournaments" element={<TournamentsPage />} />
+        <Route path="donate" element={<DonatePage />} />
         <Route path="ladder" element={<LadderPage />} />
         <Route path="streamers" element={<StreamerZonePage />} />
         <Route path="armory" element={<ArmoryPage />} />

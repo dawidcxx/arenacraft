@@ -6,6 +6,7 @@ import { HALL_OF_FAME } from "@/lib/hallOfFame";
 import { CLASS_COLORS } from "@/lib/ladder";
 import { DISCORD_LABEL } from "@/lib/site";
 import { agendaStatus, eventDayLabel, TOURNEY_AGENDA, tourneyPhase } from "@/lib/tourneyAgenda";
+import { euros, fundingTotals } from "@/lib/tournamentFunding";
 import { latestFinishedTournament, nextTournament } from "@/lib/tournaments";
 
 // 16:9 cover, designed at 1080p and scaled to whatever the OBS browser source is.
@@ -19,13 +20,31 @@ const STAGE_HEIGHT = 1080;
  */
 export function TourneyBannerPage() {
   const clock = useEventClock();
-  const phase = tourneyPhase(clock.secondsOfDay);
   const scale = useStageScale();
   // On tourney day this is the running/next one; after it ends, keep the cover on the latest.
   const featured = nextTournament() ?? latestFinishedTournament();
   const eventDate = featured?.startsAt ?? new Date();
+  const funding = featured?.funding === undefined ? undefined : fundingTotals(featured.funding);
+  const pending = funding !== undefined && funding.shortfall > 0;
+  const phase = pending
+    ? {
+        kicker: "Pending funding",
+        live: false,
+        headline: "Tourney fundraiser",
+        caption: `${euros(funding.shortfall)} to go · arenacraft.fun/donate`,
+        progress: null,
+      }
+    : tourneyPhase(clock.secondsOfDay);
+  const prizes = featured?.prizes ?? [];
+  const prizeCards = prizes.length > 0 || funding === undefined
+    ? prizes
+    : [{
+        amount: euros(funding.pool),
+        description: pending ? "pledged" : "pledged for this tourney",
+        highlight: true,
+      }];
 
-  const statuses = TOURNEY_AGENDA.map((row) => agendaStatus(row, clock.secondsOfDay));
+  const statuses = TOURNEY_AGENDA.map((row) => agendaStatus(row, pending ? -1 : clock.secondsOfDay));
   const nextIndex = statuses.indexOf("upcoming");
   const agenda = TOURNEY_AGENDA.map((row, index) => {
     const status = statuses[index];
@@ -113,7 +132,7 @@ export function TourneyBannerPage() {
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-[14px]">
-                  {featured.prizes.map((prize) => (
+                  {prizeCards.map((prize) => (
                     <div
                       key={prize.amount}
                       className={cn(

@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
 import { Tag } from "@/components/Tag";
+import { TournamentFundingLink } from "@/components/sections/TournamentFundingLink";
 import { useCountdown } from "@/hooks/useCountdown";
 import { cn } from "@/lib/cn";
 import { formatCountdown } from "@/lib/countdown";
+import { fundingTotals } from "@/lib/tournamentFunding";
 import { type Tournament, tournamentStatus } from "@/lib/tournaments";
 
 export function TournamentCard({ tournament }: { tournament: Tournament }) {
   const status = tournamentStatus(tournament);
+  const pending = tournament.funding !== undefined && fundingTotals(tournament.funding).shortfall > 0;
 
   return (
     <article className="grid content-start gap-3 border-b-2 border-divider px-4 py-6 md:border-r-2 md:border-b-0 md:last:border-r-0">
@@ -15,7 +18,7 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
           Tourney #{tournament.number}
         </p>
         <Tag tone={status === "finished" ? "neutral" : "outline"}>
-          {status === "finished" ? "Finished" : "Upcoming"}
+          {status === "finished" ? "Finished" : pending ? "Pending funding" : "Upcoming"}
         </Tag>
       </div>
 
@@ -42,28 +45,34 @@ export function TournamentCard({ tournament }: { tournament: Tournament }) {
             </ul>
           </DetailRow>
         )}
-        <DetailRow term="Starts in">
-          {status === "finished" ? "Finished" : <StartsInCountdown startsAt={tournament.startsAt} />}
-        </DetailRow>
+        {!pending && (
+          <DetailRow term="Starts in">
+            {status === "finished" ? "Finished" : <StartsInCountdown startsAt={tournament.startsAt} />}
+          </DetailRow>
+        )}
       </dl>
 
-      <div className="grid border-2 border-divider md:grid-cols-2">
-        {tournament.prizes.map((prize) => (
-          <div
-            key={prize.amount}
-            className={cn(
-              "p-3",
-              prize.highlight &&
-                "border-b-2 border-white bg-accent text-white md:border-r-2 md:border-b-0",
-            )}
-          >
-            <div className="text-[40px] leading-none font-extrabold tracking-[-0.03em]">
-              {prize.amount}
+      {tournament.funding !== undefined ? (
+        <TournamentFundingLink funding={tournament.funding} />
+      ) : (
+        <div className="grid border-2 border-divider md:grid-cols-2">
+          {tournament.prizes.map((prize) => (
+            <div
+              key={prize.amount}
+              className={cn(
+                "p-3",
+                prize.highlight &&
+                  "border-b-2 border-white bg-accent text-white md:border-r-2 md:border-b-0",
+              )}
+            >
+              <div className="text-[40px] leading-none font-extrabold tracking-[-0.03em]">
+                {prize.amount}
+              </div>
+              <div className="text-sm leading-[1.4]">{prize.description}</div>
             </div>
-            <div className="text-sm leading-[1.4]">{prize.description}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </article>
   );
 }

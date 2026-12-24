@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { TournamentFundingLink } from "@/components/sections/TournamentFundingLink";
 import { useCountdown, useNow } from "@/hooks/useCountdown";
 import { cn } from "@/lib/cn";
 import { formatCountdown } from "@/lib/countdown";
+import { fundingTotals } from "@/lib/tournamentFunding";
 import { nextTournament, type Tournament } from "@/lib/tournaments";
 
 export function TournamentBanner() {
@@ -16,6 +18,7 @@ export function TournamentBanner() {
 
 function NextTournamentBanner({ tournament }: { tournament: Tournament }) {
   const now = useNow();
+  const pending = tournament.funding !== undefined && fundingTotals(tournament.funding).shortfall > 0;
   const live = now >= tournament.startsAt.getTime();
   const countdown = useCountdown(live ? tournament.endsAt : tournament.startsAt);
 
@@ -48,30 +51,34 @@ function NextTournamentBanner({ tournament }: { tournament: Tournament }) {
         </div>
 
         <div className="grid content-start">
-          <div className="grid">
-            {tournament.prizes.map((prize, index) => (
-              <div
-                key={prize.amount}
-                className={cn(
-                  "px-4 py-4",
-                  index < tournament.prizes.length - 1 && "border-b-2 border-divider",
-                  prize.highlight ? "bg-accent text-white" : "bg-surface-raised",
-                )}
-              >
-                <div className="text-[clamp(2.75rem,6vw,4.25rem)] leading-[0.9] font-extrabold tracking-[-0.04em] tabular-nums">
-                  {prize.amount}
-                </div>
-                <p
+          {tournament.funding !== undefined ? (
+            <TournamentFundingLink funding={tournament.funding} />
+          ) : (
+            <div className="grid">
+              {tournament.prizes.map((prize, index) => (
+                <div
+                  key={prize.amount}
                   className={cn(
-                    "mt-1.5 text-sm leading-[1.4]",
-                    prize.highlight ? "text-white/85" : "text-ink/65",
+                    "px-4 py-4",
+                    index < tournament.prizes.length - 1 && "border-b-2 border-divider",
+                    prize.highlight ? "bg-accent text-white" : "bg-surface-raised",
                   )}
                 >
-                  {prize.description}
-                </p>
-              </div>
-            ))}
-          </div>
+                  <div className="text-[clamp(2.75rem,6vw,4.25rem)] leading-[0.9] font-extrabold tracking-[-0.04em] tabular-nums">
+                    {prize.amount}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-1.5 text-sm leading-[1.4]",
+                      prize.highlight ? "text-white/85" : "text-ink/65",
+                    )}
+                  >
+                    {prize.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
 
           {tournament.payout !== undefined && (
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-2 border-divider px-4 py-3">
@@ -81,14 +88,16 @@ function NextTournamentBanner({ tournament }: { tournament: Tournament }) {
           )}
 
           <div className="flex flex-wrap items-end justify-between gap-4 px-4 py-4">
-            <div>
-              <p className="text-xs tracking-[0.1em] text-label uppercase">
-                {live ? "Ends in" : "Starts in"}
-              </p>
-              <p className="text-[28px] leading-none font-extrabold tracking-[-0.02em] tabular-nums">
-                {formatCountdown(countdown)}
-              </p>
-            </div>
+            {!pending && (
+              <div>
+                <p className="text-xs tracking-[0.1em] text-label uppercase">
+                  {live ? "Ends in" : "Starts in"}
+                </p>
+                <p className="text-[28px] leading-none font-extrabold tracking-[-0.02em] tabular-nums">
+                  {formatCountdown(countdown)}
+                </p>
+              </div>
+            )}
             <Link
               to="/tournaments"
               className="inline-flex items-center bg-accent px-3.5 py-2 text-sm font-extrabold text-white transition-[filter] hover:brightness-110"

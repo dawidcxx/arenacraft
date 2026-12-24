@@ -15,6 +15,7 @@ export const NAV_LINKS: readonly NavLinkItem[] = [
 /** Under the header's "More" dropdown. */
 export const NAV_MORE_LINKS: readonly NavLinkItem[] = [
   { label: "Tournaments", to: "/tournaments" },
+  { label: "Donate", to: "/donate" },
   { label: "Armory", to: "/armory" },
   { label: "Patch notes", to: "/patch-notes" },
   { label: "Streamer zone", to: "/streamers" },

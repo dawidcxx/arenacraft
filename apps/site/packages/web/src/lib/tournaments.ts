@@ -1,13 +1,14 @@
 import records from "./tournaments.json";
 
 /** Tourney-day times are wall-clock CET/CEST, not the viewer's local zone. */
-const EVENT_TIME_ZONE = "Europe/Berlin";
+export const EVENT_TIME_ZONE = "Europe/Berlin";
 
 const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZone: EVENT_TIME_ZONE,
   weekday: "long",
   day: "numeric",
   month: "long",
+  year: "numeric",
 });
 
 const SHORT_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
@@ -32,12 +33,40 @@ const TIME_ZONE_FORMAT = new Intl.DateTimeFormat("en-GB", {
   timeZoneName: "short",
 });
 
+const PLEDGE_DATE_FORMAT = new Intl.DateTimeFormat("en-GB", {
+  timeZone: EVENT_TIME_ZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZoneName: "short",
+});
+
 export type TournamentStatus = "finished" | "upcoming";
 
 export type TournamentPrize = {
   amount: string;
   description: string;
   highlight: boolean;
+};
+
+export type Pledge = {
+  id: string;
+  amount: number;
+  pledgedAt: string;
+} & ({ name: string; wowClass: string } | { name: null });
+
+export function pledgeDateLabel(pledgedAt: string): string {
+  return PLEDGE_DATE_FORMAT.format(new Date(pledgedAt));
+}
+
+export type TournamentFunding = {
+  minimum: number;
+  goal: number;
+  cap: number;
+  pledges: readonly Pledge[];
 };
 
 /**
@@ -53,7 +82,7 @@ export type Tournament = {
   format: string;
   startsAt: Date;
   endsAt: Date;
-  /** `18:00–21:00, Sunday 8th of November (CET timezone)` */
+  /** `Sunday 10 January 2027, 18:00–21:00 CET` */
   date: string;
   /** `18:00–21:00 CET` */
   windowLabel: string;
@@ -64,6 +93,7 @@ export type Tournament = {
   /** Extra tourney-day notes shown alongside the format. */
   notes?: readonly string[];
   prizes: TournamentPrize[];
+  funding?: TournamentFunding;
 };
 
 type TournamentRecord = {
@@ -77,6 +107,7 @@ type TournamentRecord = {
   payout?: string;
   notes?: readonly string[];
   prizes: TournamentPrize[];
+  funding?: TournamentFunding;
 };
 
 function partOf(
@@ -85,27 +116,6 @@ function partOf(
   date: Date,
 ): string {
   return format.formatToParts(date).find((part) => part.type === type)?.value ?? "";
-}
-
-function ordinal(day: number): string {
-  const mod100 = day % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${day}th`;
-
-  switch (day % 10) {
-    case 1:
-      return `${day}st`;
-    case 2:
-      return `${day}nd`;
-    case 3:
-      return `${day}rd`;
-    default:
-      return `${day}th`;
-  }
-}
-
-function dayLabel(date: Date): string {
-  const day = Number(partOf(DAY_FORMAT, "day", date));
-  return `${partOf(DAY_FORMAT, "weekday", date)} ${ordinal(day)} of ${partOf(DAY_FORMAT, "month", date)}`;
 }
 
 function timeLabel(date: Date): string {
@@ -126,7 +136,7 @@ function toTournament(record: TournamentRecord): Tournament {
     ...record,
     startsAt,
     endsAt,
-    date: `${window}, ${dayLabel(startsAt)} (${timeZone} timezone)`,
+    date: `${DAY_FORMAT.format(startsAt)}, ${window} ${timeZone}`,
     windowLabel: `${window} ${timeZone}`,
     shortDateLabel: `${SHORT_DATE_FORMAT.format(startsAt)}, ${timeLabel(startsAt)} ${timeZone}`,
   };

@@ -62,5 +62,29 @@
         "highlight": false
       }
     ]
+  },
+  {
+    "id": "new-year-tourney",
+    "number": 4,
+    "title": "Arenacraft Nova",
+    "description": "Played on our custom Wotlk+ patch.",
+    "format": "Melee / Ranged / Healer",
+    "startsAt": "2027-01-10T18:00:00+01:00",
+    "endsAt": "2027-01-10T21:00:00+01:00",
+    "prizes": [],
+    "funding": {
+      "minimum": 125,
+      "goal": 300,
+      "cap": 500,
+      "pledges": [
+        {
+          "id": "diel-1",
+          "name": "Diel",
+          "wowClass": "Mage",
+          "amount": 50,
+          "pledgedAt": "2026-12-24T11:34:38+01:00"
+        }
+      ]
+    }
   }
 ]
