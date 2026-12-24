@@ -123,3 +123,13 @@ migration `2026_12_23_00.sql`). On-use spell `91321` applies GlyphProperties
 that aura on the priest and uses the existing jump to move the priest toward
 the ally while leaving the ally in place. The normal cast restrictions still
 apply.
+
+### Glyph of Necroticism
+
+The Death Knight glyph vendor stocks major glyph item `57003` (`Item.zon` and
+world migration `2026_12_24_03.sql`). On-use spell `91406` applies
+GlyphProperties `1003`, which grants passive aura `91407`. A successful
+Scourge Strike during Lichborne (`49039`) applies Necroticism (`91408`) for
+4 sec. It absorbs healing from any school, up to the Death Knight's Strength
+at the time of the hit. Another hit from the same Death Knight refreshes the
+duration and replaces the remaining absorb.

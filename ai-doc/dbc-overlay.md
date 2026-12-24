@@ -37,7 +37,8 @@ Holy talents with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian
 Spirit with Holy Ward, and repoints the Combat rogue talents (Killing Spree ->
 Fleshripper, Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke
 Bomb); `Item.zon` and `GlyphProperties.zon` carry the custom glyphs
-Glyph of Powershot and Glyph of Leap of Faith; see [custom-items](custom-items.md);
+Powershot, Leap of Faith, Impending Doom, and Necroticism; see
+[custom-items](custom-items.md);
 `CreatureDisplayInfo.zon` adds the smaller display for Holy Affinity's active
 Spirit of Redemption). All these DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in

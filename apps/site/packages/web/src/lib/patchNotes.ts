@@ -382,6 +382,22 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "death-knight",
+    title: "Death Knight",
+    wowClass: "Death Knight",
+    groups: [
+      {
+        title: "New major glyph",
+        changes: [
+          {
+            name: "Glyph of Necroticism",
+            text: "While Lichborne is active, Scourge Strike applies a 4 sec healing absorb equal to your Strength.",
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "arms-warrior",
     title: "Arms Warrior",
     wowClass: "Warrior",

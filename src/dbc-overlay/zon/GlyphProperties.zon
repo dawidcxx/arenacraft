@@ -7,4 +7,6 @@
     .{ 1001, 91322, 0, 3312 },
     // Glyph of Impending Doom (item 57002), using the stock major Curse of Agony rune.
     .{ 1002, 91326, 0, 3124 },
+    // Glyph of Necroticism, using the stock major Scourge Strike rune.
+    .{ 1003, 91407, 0, 3110 },
 }

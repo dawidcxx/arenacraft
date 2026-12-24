@@ -16,4 +16,6 @@
     .{ 57001, 16, 5, 0, 4, 58834, 0, 0 },
     // Glyph of Impending Doom, using the stock major Warlock glyph scroll.
     .{ 57002, 16, 9, 0, 4, 58841, 0, 0 },
+    // Glyph of Necroticism, using the stock major Death Knight glyph scroll.
+    .{ 57003, 16, 6, 0, 4, 58825, 0, 0 },
 }

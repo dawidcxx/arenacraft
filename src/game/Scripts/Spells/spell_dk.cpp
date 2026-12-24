@@ -35,6 +35,9 @@ enum DeathKnightSpells
 {
   SPELL_DK_DEATH_AND_DECAY_TRIGGER            = 52212,
   SPELL_DK_GLYPH_OF_SCOURGE_STRIKE            = 58642,
+  SPELL_DK_GLYPH_OF_NECROTICISM               = 91407,
+  SPELL_DK_LICHBORNE                          = 49039,
+  SPELL_DK_NECROTICISM                        = 91408,
   SPELL_DK_WANDERING_PLAGUE_TRIGGER           = 50526,
   SPELL_DK_GLYPH_OF_THE_GHOUL                 = 58686,
   SPELL_SHADOWMOURNE_CHAOS_BANE_DAMAGE        = 71904,
@@ -2064,7 +2067,8 @@ class spell_dk_scourge_strike : public SpellScript
 
   bool Validate(SpellInfo const* /*spellInfo*/) override
   {
-    return ValidateSpellInfo({SPELL_DK_SCOURGE_STRIKE_TRIGGERED});
+    return ValidateSpellInfo(
+        {SPELL_DK_SCOURGE_STRIKE_TRIGGERED, SPELL_DK_GLYPH_OF_NECROTICISM, SPELL_DK_LICHBORNE, SPELL_DK_NECROTICISM});
   }
 
   void HandleDummy(SpellEffIndex /*effIndex*/)
@@ -2091,6 +2095,13 @@ class spell_dk_scourge_strike : public SpellScript
     {
       int32 bp = GetHitDamage() * multiplier;
       caster->CastCustomSpell(unitTarget, SPELL_DK_SCOURGE_STRIKE_TRIGGERED, &bp, nullptr, nullptr, true);
+
+      if (unitTarget->IsAlive() && caster->HasAura(SPELL_DK_GLYPH_OF_NECROTICISM) &&
+          caster->HasAura(SPELL_DK_LICHBORNE))
+      {
+        int32 absorb = static_cast<int32>(caster->GetStat(STAT_STRENGTH));
+        caster->CastCustomSpell(unitTarget, SPELL_DK_NECROTICISM, &absorb, nullptr, nullptr, true);
+      }
 
       // Xinef: Shadowmourne hack (scourge strike trigger proc disabled...)
       if (roll_chance_i(75) && caster->FindMap() && !caster->FindMap()->IsBattlegroundOrArena() &&

@@ -225,6 +225,7 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_DEATH_KNIGHT, 43534}, // Glyph of Heart Strike
       {CLASS_DEATH_KNIGHT, 43545}, // Glyph of Icebound Fortitude
       {CLASS_DEATH_KNIGHT, 43546}, // Glyph of Icy Touch
+      {CLASS_DEATH_KNIGHT, 57003}, // Glyph of Necroticism
       {CLASS_DEATH_KNIGHT, 43547}, // Glyph of Obliterate
       {CLASS_DEATH_KNIGHT, 43548}, // Glyph of Plague Strike
       {CLASS_DEATH_KNIGHT, 43550}, // Glyph of Rune Strike
