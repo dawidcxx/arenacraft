@@ -15,6 +15,8 @@ type PatchNoteSection = {
 };
 
 // Hand-authored changelog. See ai-doc/patch-notes.md.
+// Write for players: say what changed in-game, using short, concrete sentences.
+// Skip filler, repeated tooltip text, and migration or implementation details.
 export const PATCH_NOTES: readonly PatchNoteSection[] = [
   {
     id: "general",
@@ -317,11 +319,26 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
         changes: [
           {
             name: "Soul Swap",
-            text: "Replaces Improved Curse of Weakness with a one-point talent that teaches Soul Swap and Soul Swap: Exhale. Soul Swap copies your Shadow damage-over-time effects without removing them from the original target, preserving their damage and remaining duration.",
+            text: "Replaces Improved Curse of Weakness. Copies your Shadow damage-over-time effects without removing them, preserving their damage and remaining duration.",
             details: [
-              "Begin casting Exhale on a different enemy within 3 sec. Exhale has a 1.5 sec base cast time and a 30 sec cooldown. The copied effects apply when the bolt hits.",
-              "Points spent in Improved Curse of Weakness are refunded in both specs.",
+              "Start casting Exhale on a different enemy within 3 sec. The copied effects apply when the bolt hits. Exhale has a 1.5 sec base cast and a 30 sec cooldown.",
             ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "warlock",
+    title: "Warlock",
+    wowClass: "Warlock",
+    groups: [
+      {
+        title: "Glyphs",
+        changes: [
+          {
+            name: "Glyph of Impending Doom",
+            text: "New major glyph. Each Curse of Agony tick grants one stack of Impending Doom (max 100). Each stack adds 1% damage and 1 percentage point of crit chance to your next Soul Fire, which spends all stacks when launched.",
           },
         ],
       },

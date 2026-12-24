@@ -14,4 +14,6 @@
     },
     // Glyph of Leap of Faith, using the stock major Priest glyph scroll.
     .{ 57001, 16, 5, 0, 4, 58834, 0, 0 },
+    // Glyph of Impending Doom, using the stock major Warlock glyph scroll.
+    .{ 57002, 16, 9, 0, 4, 58841, 0, 0 },
 }

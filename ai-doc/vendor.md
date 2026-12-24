@@ -90,8 +90,9 @@ always kept last; the guides and their glyphs are recorded in
 `ai-doc/class_guides.md`, and the priority block is regenerated from those notes.
 The priest vendor excludes Glyphs of Circle of Healing, Spirit of Redemption,
 Guardian Spirit, and Lightwell.
-The priest vendor stocks Glyph of Leap of Faith (item `57001`) with its major
-glyphs. Glyph of Powershot (item `57000`) is appended to the hunter list in
+The priest vendor stocks Glyph of Leap of Faith (item `57001`) and the warlock
+vendor stocks Glyph of Impending Doom (item `57002`) with their major glyphs.
+Glyph of Powershot (item `57000`) is appended to the hunter list in
 `GlyphsByClass()` when the vendor builds its class-specific stock.
 
 The menu also has a shared **Enchantments** option. It opens a second menu with

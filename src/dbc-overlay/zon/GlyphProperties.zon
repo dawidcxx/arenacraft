@@ -5,4 +5,6 @@
     .{ 1000, 91144, 0, 3125 },
     // Glyph of Leap of Faith (item 57001), using the stock major Lightwell rune.
     .{ 1001, 91322, 0, 3312 },
+    // Glyph of Impending Doom (item 57002), using the stock major Curse of Agony rune.
+    .{ 1002, 91326, 0, 3124 },
 }

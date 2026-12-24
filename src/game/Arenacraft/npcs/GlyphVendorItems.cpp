@@ -336,6 +336,7 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_WARLOCK, 42453}, // Glyph of Incinerate
       {CLASS_WARLOCK, 45781}, // Glyph of Chaos Bolt
       {CLASS_WARLOCK, 42456}, // Glyph of Curse of Agony
+      {CLASS_WARLOCK, 57002}, // Glyph of Impending Doom
       {CLASS_WARLOCK, 42457}, // Glyph of Death Coil
       {CLASS_WARLOCK, 45782}, // Glyph of Demonic Circle
       {CLASS_WARLOCK, 42460}, // Glyph of Felhunter

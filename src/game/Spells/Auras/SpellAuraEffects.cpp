@@ -24,6 +24,7 @@
 #include "GameTime.h"
 #include "GridNotifiers.h"
 #include "HunterPowershot.hpp"
+#include "ImpendingDoom.hpp"
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -5592,6 +5593,9 @@ void AuraEffect::HandleAuraDummy(AuraApplication const* aurApp, uint8 mode, bool
 
   if (mode & AURA_EFFECT_HANDLE_REAL)
   {
+    if (!apply && GetId() == arenacraft::warlock::ImpendingDoomGlyphAuraId)
+      target->RemoveAurasDueToSpell(arenacraft::warlock::ImpendingDoomBuffId);
+
     if (GetId() == arenacraft::hunter::PowershotGlyphAuraId)
     {
       if (Player* hunter = target->ToPlayer(); hunter && hunter->IsClass(CLASS_HUNTER, CLASS_CONTEXT_ABILITY))
@@ -6880,6 +6884,9 @@ void AuraEffect::HandlePeriodicDamageAurasTick(Unit* target, Unit* caster) const
     if (GetSpellInfo()->SpellFamilyName == SPELLFAMILY_WARLOCK && (GetSpellInfo()->SpellFamilyFlags[0] & 0x400) &&
         GetSpellInfo()->SpellIconID == 544)
     {
+      if (caster && caster->IsPlayer() && caster->HasAura(arenacraft::warlock::ImpendingDoomGlyphAuraId))
+        caster->AddAura(arenacraft::warlock::ImpendingDoomBuffId, caster);
+
       uint32 totalTick = GetTotalTicks();
       // 1..4 ticks, 1/2 from normal tick damage
       if (m_tickNumber <= totalTick / 3)

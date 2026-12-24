@@ -33,6 +33,7 @@
 #include "Group.h"
 #include "HumanResolve.hpp"
 #include "HunterPowershot.hpp"
+#include "ImpendingDoom.hpp"
 #include "InstanceScript.h"
 #include "Log.h"
 #include "LootMgr.h"
@@ -8788,6 +8789,18 @@ bool Spell::IsValidDeadOrAliveTarget(Unit const* target) const
 
 void Spell::HandleLaunchPhase()
 {
+  uint8 impendingDoomStacks = 0;
+  // Soul Fire spends the stacks at launch, even if the projectile misses.
+  if (m_caster->IsPlayer() && m_spellInfo->SpellFamilyName == SPELLFAMILY_WARLOCK &&
+      (m_spellInfo->SpellFamilyFlags[1] & 0x80))
+  {
+    if (Aura const* doom = m_caster->GetAura(arenacraft::warlock::ImpendingDoomBuffId))
+    {
+      impendingDoomStacks = doom->GetStackAmount();
+      m_caster->RemoveAurasDueToSpell(arenacraft::warlock::ImpendingDoomBuffId);
+    }
+  }
+
   // handle effects with SPELL_EFFECT_HANDLE_LAUNCH mode
   for (uint32 i = 0; i < MAX_SPELL_EFFECTS; ++i)
   {
@@ -8847,13 +8860,13 @@ void Spell::HandleLaunchPhase()
       }
     }
 
-    DoAllEffectOnLaunchTarget(target, multiplier);
+    DoAllEffectOnLaunchTarget(target, multiplier, impendingDoomStacks);
   }
 
   FinishTargetProcessing();
 }
 
-void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
+void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier, uint8 impendingDoomStacks)
 {
   Unit* unit = nullptr;
   // In case spell hit target, do all effect on that target
@@ -8900,6 +8913,9 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
     }
   }
 
+  if (impendingDoomStacks)
+    AddPct(targetInfo.damage, impendingDoomStacks);
+
   // xinef: totem's inherit owner crit chance and dancing rune weapon
   Unit* caster = m_caster;
   if (m_caster->IsTotem() || m_caster->GetEntry() == 27893)
@@ -8911,6 +8927,7 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier)
     caster = m_originalCaster;
 
   float critChance = caster->SpellDoneCritChance(unit, m_spellInfo, m_spellSchoolMask, m_attackType, false);
+  critChance += impendingDoomStacks;
 
   // Arenacraft: Improved Sinister Strike also adds 15/30% critical strike
   // chance when Sinister Strike hits from behind.

@@ -761,7 +761,7 @@ protected:
   bool          UpdateChanneledTargetList();
   bool          IsValidDeadOrAliveTarget(Unit const* target) const;
   void          HandleLaunchPhase();
-  void          DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier);
+  void          DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier, uint8 impendingDoomStacks);
 
   void PrepareTargetProcessing();
   void FinishTargetProcessing();
