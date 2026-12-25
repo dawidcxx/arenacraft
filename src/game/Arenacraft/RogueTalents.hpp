@@ -21,6 +21,23 @@ inline constexpr uint32 LightningReflexesRank1 = 13712;
 inline constexpr uint32 LightningReflexesRank2 = 13788;
 inline constexpr uint32 LightningReflexesRank3 = 13789;
 
+// Armorbreaker (Combat, tier 1, formerly Deflection) rank spells. The ranks
+// grant 2/4/6% armor penetration and add 1/2/3 sec per combo point to Expose
+// Armor's duration.
+inline constexpr uint32 ArmorbreakerRank1 = 13713;
+inline constexpr uint32 ArmorbreakerRank2 = 13853;
+inline constexpr uint32 ArmorbreakerRank3 = 13854;
+
+// True for Expose Armor and its trainer/AI copies in the rogue family. They
+// share the rogue family flag 0x80000, which keeps other classes' spells out.
+[[nodiscard]] bool isExposeArmor(SpellInfo const* spellInfo);
+
+// Extra Expose Armor duration in milliseconds from Armorbreaker: 1/2/3 sec per
+// combo point at rank 1/2/3, 0 without the talent. `comboPoints` is the rogue's
+// current combo points on the Expose Armor cast.
+[[nodiscard]] int32 armorbreakerExposeArmorDurationBonusMs(bool hasRank1, bool hasRank2, bool hasRank3,
+                                                           uint8 comboPoints);
+
 // Feint rank 8: the rank whose self-buff carries the AoE-damage-avoidance aura.
 inline constexpr uint32 FeintSpellId = 48659;
 

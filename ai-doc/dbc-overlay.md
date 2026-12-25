@@ -654,12 +654,17 @@ Fleshripper/Smoke Bomb slot swap are refunded by `2026_12_06_00.sql`.
 The Combat rogue Deflection talent (row 187, tier 1 column 1) is renamed
 **Armorbreaker**, and its three ranks (13713/13853/13854) replace the parry aura
 (47, `SPELL_AURA_MOD_PARRY_PERCENT`) with armor penetration (280,
-`SPELL_AURA_MOD_ARMOR_PENETRATION_PCT`). Base points stay 1/3/5, so the ranks
-grant 2/4/6% armor penetration (2% per point), stacking with the character's
-armor penetration rating. The server sums that aura in
-`Unit::CalcArmorReducedDamage`, so this is a DBC-only change. The rank tooltips
-are rewritten and all three ranks use the stock `INV_Sword_35` icon
-(`SpellIcon` `4408`); the talent slot and its prerequisites are unchanged.
+`SPELL_AURA_MOD_ARMOR_PENETRATION_PCT`) on effect 0. Base points stay 1/3/5, so
+the ranks grant 2/4/6% armor penetration (2% per point), stacking with the
+character's armor penetration rating. Effect 1 is a passive `SPELL_AURA_DUMMY`
+marker (aura 4) with base points 0/1/2, encoding an additional 1/2/3 sec per
+combo point of Expose Armor duration (rank 1/2/3). The server applies that bonus
+in `Unit::ModSpellDuration` through `arenacraft::rogue::isExposeArmor` and
+`armorbreakerExposeArmorDurationBonusMs`, matching the rogue Expose Armor
+family flag `0x80000`. The rank tooltips use `$s1` for armor penetration and
+`$s2` for the duration value; all three ranks keep the stock `INV_Sword_35`
+icon (`SpellIcon` `4408`), and the talent slot and its prerequisites are
+unchanged.
 
 Check the patched row before shipping:
 

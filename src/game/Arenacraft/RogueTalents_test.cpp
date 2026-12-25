@@ -39,6 +39,34 @@ TEST_CASE("lightning reflexes feint damage reduction by rank")
   CHECK(lightningReflexesFeintDamageReductionPct(true, true, true) == 10);
 }
 
+TEST_CASE("armorbreaker extends expose armor per combo point by rank")
+{
+  using arenacraft::rogue::armorbreakerExposeArmorDurationBonusMs;
+
+  CHECK(armorbreakerExposeArmorDurationBonusMs(false, false, false, 5) == 0);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(true, false, false, 0) == 0);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(true, false, false, 1) == 1000);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(true, false, false, 5) == 5000);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(false, true, false, 5) == 10000);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(false, false, true, 5) == 15000);
+  CHECK(armorbreakerExposeArmorDurationBonusMs(true, true, true, 5) == 15000);
+}
+
+TEST_CASE("armorbreaker only matches rogue expose armor")
+{
+  using arenacraft::rogue::isExposeArmor;
+
+  auto exposeArmor = makeSpell(SPELLFAMILY_ROGUE, 0x80000);
+  auto eviscerate  = makeSpell(SPELLFAMILY_ROGUE, 0x20000);
+  // Another class using the same flag bit is not Expose Armor.
+  auto otherClass = makeSpell(SPELLFAMILY_HUNTER, 0x80000);
+
+  CHECK(isExposeArmor(exposeArmor.get()));
+  CHECK_FALSE(isExposeArmor(eviscerate.get()));
+  CHECK_FALSE(isExposeArmor(otherClass.get()));
+  CHECK_FALSE(isExposeArmor(nullptr));
+}
+
 TEST_CASE("persistent pursuit break chance by rank")
 {
   using arenacraft::rogue::persistentPursuitBreakChance;

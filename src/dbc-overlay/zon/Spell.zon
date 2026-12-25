@@ -21774,14 +21774,14 @@
     // Deflection -> Armorbreaker (13713/13853/13854) - Arenacraft
     // ---------------------------------------------------------------------------
     //
-    // The Combat rogue talent keeps its slot (Talent.dbc row 187) and rank count,
-    // but its parry aura (47, SPELL_AURA_MOD_PARRY_PERCENT) becomes armor
-    // penetration (280, SPELL_AURA_MOD_ARMOR_PENETRATION_PCT). Base points stay
-    // 1/3/5, so each rank grants 2/4/6% armor penetration (2% per point) on top
-    // of the player's armor penetration rating. The server reads this aura in
-    // Unit::CalcArmorReducedDamage, so no C++ change is needed. The ranks also
-    // switch from the stock Ability_Parry icon (558) to INV_Sword_35
-    // (SpellIcon 4408, added in SpellIcon.zon).
+    // The Combat rogue talent keeps its slot (Talent.dbc row 187) and rank count.
+    // Its parry aura (47, SPELL_AURA_MOD_PARRY_PERCENT) becomes armor penetration
+    // (280, SPELL_AURA_MOD_ARMOR_PENETRATION_PCT). Base points stay 1/3/5, so the
+    // ranks grant 2/4/6% armor penetration (2% per point). A second passive dummy
+    // effect (aura 4) carries 1/2/3 sec per combo point for Expose Armor's
+    // duration in base points 0/1/2 (DieSides 1). The server applies that bonus in
+    // Unit::ModSpellDuration via arenacraft::rogue helpers. The ranks use the
+    // stock INV_Sword_35 icon (SpellIcon 4408, added in SpellIcon.zon).
     .{
         13713, // 0
         0, // 1
@@ -21855,22 +21855,22 @@
         0, // 69
         0, // 70
         6, // 71
-        0, // 72
+        6, // 72
         0, // 73
         1, // 74
-        0, // 75
+        1, // 75
         0, // 76
         0, // 77
         0, // 78
         0, // 79
-        1, // 80 EffectBasePoints[0] (encodes 2%)
-        0, // 81
+        1, // 80 EffectBasePoints[0] (encodes 2% armor penetration)
+        0, // 81 EffectBasePoints[1] (encodes 1 sec per combo point)
         0, // 82
         0, // 83
         0, // 84
         0, // 85
         1, // 86
-        0, // 87
+        1, // 87
         0, // 88
         0, // 89
         0, // 90
@@ -21879,7 +21879,7 @@
         0, // 93
         0, // 94
         280, // 95 EffectApplyAuraName[0] - SPELL_AURA_MOD_ARMOR_PENETRATION_PCT
-        0, // 96
+        4, // 96 EffectApplyAuraName[1] - SPELL_AURA_DUMMY (Expose Armor duration marker)
         0, // 97
         0, // 98
         0, // 99
@@ -21953,7 +21953,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Increases your armor penetration by $s1%.", // 170
+        "Increases your armor penetration by $s1% and the duration of your Expose Armor by $s2 sec per combo point.", // 170
     },
     .{
         13853, // 0
@@ -22028,22 +22028,22 @@
         0, // 69
         0, // 70
         6, // 71
-        0, // 72
+        6, // 72
         0, // 73
         1, // 74
-        0, // 75
+        1, // 75
         0, // 76
         0, // 77
         0, // 78
         0, // 79
-        3, // 80 EffectBasePoints[0] (encodes 4%)
-        0, // 81
+        3, // 80 EffectBasePoints[0] (encodes 4% armor penetration)
+        1, // 81 EffectBasePoints[1] (encodes 2 sec per combo point)
         0, // 82
         0, // 83
         0, // 84
         0, // 85
         1, // 86
-        0, // 87
+        1, // 87
         0, // 88
         0, // 89
         0, // 90
@@ -22052,7 +22052,7 @@
         0, // 93
         0, // 94
         280, // 95 EffectApplyAuraName[0] - SPELL_AURA_MOD_ARMOR_PENETRATION_PCT
-        0, // 96
+        4, // 96 EffectApplyAuraName[1] - SPELL_AURA_DUMMY (Expose Armor duration marker)
         0, // 97
         0, // 98
         0, // 99
@@ -22126,7 +22126,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Increases your armor penetration by $s1%.", // 170
+        "Increases your armor penetration by $s1% and the duration of your Expose Armor by $s2 sec per combo point.", // 170
     },
     .{
         13854, // 0
@@ -22201,22 +22201,22 @@
         0, // 69
         0, // 70
         6, // 71
-        0, // 72
+        6, // 72
         0, // 73
         1, // 74
-        0, // 75
+        1, // 75
         0, // 76
         0, // 77
         0, // 78
         0, // 79
-        5, // 80 EffectBasePoints[0] (encodes 6%)
-        0, // 81
+        5, // 80 EffectBasePoints[0] (encodes 6% armor penetration)
+        2, // 81 EffectBasePoints[1] (encodes 3 sec per combo point)
         0, // 82
         0, // 83
         0, // 84
         0, // 85
         1, // 86
-        0, // 87
+        1, // 87
         0, // 88
         0, // 89
         0, // 90
@@ -22225,7 +22225,7 @@
         0, // 93
         0, // 94
         280, // 95 EffectApplyAuraName[0] - SPELL_AURA_MOD_ARMOR_PENETRATION_PCT
-        0, // 96
+        4, // 96 EffectApplyAuraName[1] - SPELL_AURA_DUMMY (Expose Armor duration marker)
         0, // 97
         0, // 98
         0, // 99
@@ -22299,7 +22299,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Increases your armor penetration by $s1%.", // 170
+        "Increases your armor penetration by $s1% and the duration of your Expose Armor by $s2 sec per combo point.", // 170
     },
     // ---------------------------------------------------------------------------
     // Lightning Reflexes (13712/13788/13789) - Arenacraft

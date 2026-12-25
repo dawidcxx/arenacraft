@@ -552,7 +552,7 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
           },
           {
             name: "Armorbreaker",
-            text: "Replaces Deflection in the same slot. Grants 2/4/6% armor penetration instead of parry.",
+            text: "Replaces Deflection in the same slot. Grants 2/4/6% armor penetration and makes your Expose Armor last 1/2/3 sec longer per combo point.",
           },
           {
             name: "Execution Mastery",

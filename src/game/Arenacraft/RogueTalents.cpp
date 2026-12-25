@@ -46,6 +46,20 @@ int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, boo
   return hasRank1 ? 3 : 0;
 }
 
+bool isExposeArmor(SpellInfo const* spellInfo)
+{
+  if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)
+    return false;
+
+  return (spellInfo->SpellFamilyFlags[0] & 0x80000) != 0;
+}
+
+int32 armorbreakerExposeArmorDurationBonusMs(bool hasRank1, bool hasRank2, bool hasRank3, uint8 comboPoints)
+{
+  int32 rank = hasRank3 ? 3 : (hasRank2 ? 2 : (hasRank1 ? 1 : 0));
+  return int32(comboPoints) * int32(IN_MILLISECONDS) * rank;
+}
+
 bool isSprint(SpellInfo const* spellInfo)
 {
   if (!spellInfo || spellInfo->SpellFamilyName != SPELLFAMILY_ROGUE)

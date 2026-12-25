@@ -15408,6 +15408,13 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
     if (AuraEffect const* smeared = target->GetAuraEffect(arenacraft::rogue::SmearedInBloodSpellId, EFFECT_0))
       duration += arenacraft::rogue::smearedInBloodDurationBonusMs(smeared->GetAmount());
 
+  // Arenacraft Combat rogue Armorbreaker: Expose Armor lasts 1/2/3 sec longer
+  // per combo point at rank 1/2/3.
+  if (!positive && arenacraft::rogue::isExposeArmor(spellProto))
+    duration += arenacraft::rogue::armorbreakerExposeArmorDurationBonusMs(
+        HasAura(arenacraft::rogue::ArmorbreakerRank1), HasAura(arenacraft::rogue::ArmorbreakerRank2),
+        HasAura(arenacraft::rogue::ArmorbreakerRank3), GetComboPoints());
+
   return std::max(duration, 0);
 }
 
