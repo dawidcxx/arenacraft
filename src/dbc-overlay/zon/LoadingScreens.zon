@@ -1,6 +1,5 @@
 .{
-    // Legion artwork as a single WotLK texture.
-    .{ 417, "AshamanesFall", "Interface\\Glues\\LoadingScreens\\LoadingScreen_ArenaValsharah_Wide.blp", 0 },
     // Wrath appends "Wide" to the texture name for widescreen displays.
+    .{ 417, "AshamanesFall", "Interface\\Glues\\LoadingScreens\\LoadingScreen_ArenaValsharah.blp", 1 },
     .{ 583, "EmpyreanDomain", "Interface\\Glues\\LoadingScreens\\LoadingScreen_EmpyreanDomain.blp", 1 },
 }

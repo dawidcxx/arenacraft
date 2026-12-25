@@ -171,7 +171,7 @@ The worldserver registers arena type `33` in `2026_12_24_05.sql`. The next
 migration, `2026_12_24_06.sql`, moves the starts to the upper platforms.
 `BattlemasterList.zon` row 6 (All Arenas) lists map `2373` alongside the
 other arenas, so normal arena matchmaking, SoloQ and `.challenge` roll map
-`2373` from the same weighted pool. There is no challenge-only setting.
+`2373` from the same weighted pool. `.challenge <player> domain` forces it.
 Conjured refreshment tables and soulwells have hand-placed spawn points on
 the main arena floor beside each team's landing.
 

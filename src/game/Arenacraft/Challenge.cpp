@@ -11,10 +11,12 @@
 #include "Player.h"
 #include "SharedDefines.h"
 #include "SocialMgr.h"
+#include "Util.h"
 #include "WorldSession.h"
 
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 using namespace Acore::ChatCommands;
@@ -60,6 +62,21 @@ void Notify(Player* player, std::string const& message)
     ChatHandler(player->GetSession()).SendSysMessage(message);
 }
 
+BattlegroundTypeId ResolveArenaAlias(std::string_view alias)
+{
+  if (StringEqualI(alias, "nagrand"))
+    return BATTLEGROUND_NA;
+  if (StringEqualI(alias, "edge"))
+    return BATTLEGROUND_BE;
+  if (StringEqualI(alias, "ruins"))
+    return BATTLEGROUND_RL;
+  if (StringEqualI(alias, "domain"))
+    return BATTLEGROUND_ED;
+  if (StringEqualI(alias, "ashamane"))
+    return BATTLEGROUND_AF;
+  return BATTLEGROUND_TYPE_NONE;
+}
+
 class ChallengeCommand : public CommandScript
 {
 public:
@@ -72,7 +89,8 @@ public:
   }
 
 private:
-  static bool HandleChallenge(ChatHandler* handler, Optional<PlayerIdentifier> target)
+  static bool HandleChallenge(ChatHandler* handler, Optional<PlayerIdentifier> target,
+                              Optional<std::string_view> mapAlias)
   {
     Player* challenger = handler->GetPlayer();
     if (!challenger)
@@ -89,6 +107,17 @@ private:
     {
       handler->SendErrorMessage("You cannot challenge yourself.");
       return false;
+    }
+
+    BattlegroundTypeId arenaMapType = BATTLEGROUND_AA;
+    if (mapAlias)
+    {
+      arenaMapType = ResolveArenaAlias(*mapAlias);
+      if (arenaMapType == BATTLEGROUND_TYPE_NONE)
+      {
+        handler->SendErrorMessage("Unknown arena '{}'. Choose nagrand, edge, ruins, domain or ashamane.", *mapAlias);
+        return false;
+      }
     }
 
     // Both sides are built from the players' parties, so a party member would
@@ -149,7 +178,7 @@ private:
           return false;
         }
 
-    Battleground* bgTemplate = sBattlegroundMgr->GetBattlegroundTemplate(BATTLEGROUND_AA);
+    Battleground* bgTemplate = sBattlegroundMgr->GetBattlegroundTemplate(arenaMapType);
     if (!bgTemplate)
     {
       handler->SendErrorMessage("Could not start the arena right now.");
@@ -167,20 +196,20 @@ private:
     // 1v1 has no native bracket, so it rides the 2v2 track exactly like the GM
     // .skirmish command does; the match is still played with one player per team.
     constexpr uint8               arenaType = ARENA_TYPE_2v2;
-    BattlegroundQueueTypeId const queueType = BattlegroundMgr::BGQueueTypeId(BATTLEGROUND_AA, arenaType);
+    BattlegroundQueueTypeId const queueType = BattlegroundMgr::BGQueueTypeId(arenaMapType, arenaType);
     BattlegroundQueue&            bgQueue   = sBattlegroundMgr->GetBattlegroundQueue(queueType);
 
-    GroupQueueInfo* myInfo = bgQueue.AddGroup(challenger, challenger->GetGroup(), BATTLEGROUND_AA, bracketEntry,
-                                              arenaType, false, false, 0, 0);
+    GroupQueueInfo* myInfo =
+        bgQueue.AddGroup(challenger, challenger->GetGroup(), arenaMapType, bracketEntry, arenaType, false, false, 0, 0);
     for (Player* member : mySide)
       member->AddBattlegroundQueueId(queueType);
 
     GroupQueueInfo* enemyInfo =
-        bgQueue.AddGroup(enemy, enemy->GetGroup(), BATTLEGROUND_AA, bracketEntry, arenaType, false, false, 0, 0);
+        bgQueue.AddGroup(enemy, enemy->GetGroup(), arenaMapType, bracketEntry, arenaType, false, false, 0, 0);
     for (Player* member : enemySide)
       member->AddBattlegroundQueueId(queueType);
 
-    Battleground* arena = sBattlegroundMgr->CreateNewBattleground(BATTLEGROUND_AA, bracketEntry, arenaType, false);
+    Battleground* arena = sBattlegroundMgr->CreateNewBattleground(arenaMapType, bracketEntry, arenaType, false);
     if (!arena)
     {
       for (Player* member : mySide)

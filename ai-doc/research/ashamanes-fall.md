@@ -15,11 +15,18 @@ process and pitfalls are in
   201 M2 textures. The converted WDT/ADTs and exact model/skin/BLP tree are
   staged under `resources/world/`, `resources/tileset/`, `resources/dungeons/`
   and `resources/item/` for `patch-R.mpq`.
-- The original Legion loading screen (FileDataID 1472862) is in `patch-R`
-  at `Interface/Glues/LoadingScreens/LoadingScreen_ArenaValsharah_Wide.blp`.
-  The local CASC did not serve this file, so it was retrieved by FileDataID
-  from Wago; the local Legion `LoadingScreens.db2` ties it to row 417.
-- No WDL or minimap is shipped.
+- The original Legion loading screen (FileDataID 1472862) is 2048×1024.
+  `patch-R` ships a 16:10 wide crop and a separate 4:3 crop, each packed into
+  Wrath's 1024×1024 DXT1 layout as `LoadingScreen_ArenaValsharahWide.blp`
+  and `LoadingScreen_ArenaValsharah.blp`. `LoadingScreens.zon` row 417 uses
+  the base path with the wide flag so Wrath selects `Wide` for widescreen
+  displays. Row 417 is tied to the map in `Map.zon`.
+- The nine overhead minimap tiles are the Legion `world/minimaps/valsharaharena`
+  images for the active WDT grid (X 20–22, Y 24–26, FileDataIDs 1310365–1310373).
+  `patch-R` stores them as 256×256 DXT1 BLP2 textures with full mip chains and
+  appends a `dir: valsharaharena` section to `textures/minimap/md5translate.trs`.
+  The separate 28–30 grid is blank in the Legion source and is not shipped.
+- No WDL is shipped.
 
 ## Conversion
 
@@ -81,7 +88,7 @@ process and pitfalls are in
   `2026_12_23_03.sql` updates the port-in coordinates and headings. Gate 1
   is the south Gold/Alliance start; gate 2 is the north Green/Horde start.
 - Ashamane's Fall is in the regular arena pool. `.challenge` draws from that
-  same pool.
+  same pool unless an arena alias is given (`.challenge <player> ashamane`).
 - The VMap extractor marks the four pillar-top ornament models with
   `MOD_LOS_BLOCKER` (spawn flag `1 << 3`). `WorldModel::IntersectRay` still
   ignores regular `MOD_M2` foliage when callers pass `ModelIgnoreFlags::M2`

@@ -277,14 +277,20 @@ Rules:
 
 ### Loading screen
 
-The original Legion loading art was a wide BLP (`1024x512`) tied to
-`LoadingScreens` row `417` by the local `LoadingScreens.db2`. Because the local
-CASC did not serve the file, retrieve it by FileDataID (we used Wago's CASC
-endpoint), decode/inspect it, and place it under
-`resources/Interface/Glues/LoadingScreens/LoadingScreen_ArenaValsharah_Wide.blp`.
-Reference that path from the new `LoadingScreens.zon` row and point `Map.zon`
-field 57 at row `417`. The old WotLK client uses the same single BLP; wide
-credit bands are part of the art itself.
+The original Legion loading art is a 2:1 BLP tied to `LoadingScreens` row
+`417` by the map's `LoadingScreens.db2`. Because the local CASC did not serve
+the file, retrieve it by FileDataID (we used Wago's CASC endpoint), decode it,
+and produce separate 16:10 and 4:3 crops. Pack each crop into Wrath's
+1024×1024 DXT1 layout (`LoadingScreen_ArenaValsharahWide.blp` for wide and
+`LoadingScreen_ArenaValsharah.blp` for 4:3). Reference the base path from
+`LoadingScreens.zon` row `417` with wide flag `1`: Wrath appends `Wide` for
+widescreen displays. Point `Map.zon` field 57 at row `417`.
+
+Similarly, ship the map's `world/minimaps/<mapdir>/mapX_Y.blp` tiles (named by
+the active WDT grid, not the newer blank grid sometimes present in the source
+listfile) as 256×256 DXT1 BLP2 textures with full mip chains. Append their
+`<mapdir>\mapX_Y.blp<TAB><md5>.blp` rows to the full stock
+`textures/minimap/md5translate.trs`; never replace the stock table.
 
 ## 8. Server integration: make the map a real arena
 
