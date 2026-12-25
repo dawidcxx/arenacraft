@@ -46,6 +46,7 @@
 #include <boost/asio/signal_set.hpp>
 #include <boost/version.hpp>
 #include <csignal>
+#include <cstdio>
 #include <filesystem>
 #include <iostream>
 #include <openssl/crypto.h>
@@ -75,6 +76,11 @@ static ConsoleArguments GetConsoleArguments(int argc, char** argv);
 /// Launch the auth server
 int authserver_main(int argc, char** argv)
 {
+#if AC_PLATFORM != AC_PLATFORM_WINDOWS
+  // Keep auth logs visible when Podman captures stdout through a pipe.
+  std::setvbuf(stdout, nullptr, _IOLBF, 0);
+#endif
+
   Acore::Impl::CurrentServerProcessHolder::_type = SERVER_PROCESS_AUTHSERVER;
   signal(SIGABRT, &Acore::AbortHandler);
 
