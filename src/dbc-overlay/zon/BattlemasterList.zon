@@ -1,7 +1,7 @@
 .{
-    // All Arenas: add Ashamane's Fall to the existing map list.
+    // All Arenas: add Ashamane's Fall and Empyrean Domain to the existing map list.
     .{
-        6,            559, 562, 572, 617, 618,      1552, 4294967295, 4294967295, 4,  1,
+        6,            559, 562, 572, 617, 618,      1552, 2373,       4294967295, 4,  1,
         "All Arenas", "",  "",  "",  "",  "",       "",   "",         "",         "", "",
         "",           "",  "",  "",  "",  16712190, 5,    0,          10,         80,
     },
@@ -39,5 +39,12 @@
         0, // 29
         10, // 30
         80, // 31
+    },
+    // Empyrean Domain arena queue entry used by BattlegroundED.
+    .{
+        33, 2373, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295, 4294967295,
+        4, 1,
+        "Empyrean Domain", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", 16712190,
+        5, 0, 10, 80,
     },
 }

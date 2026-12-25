@@ -1,4 +1,4 @@
-// Ashamane's Fall (Legion map 1552): server- and client-visible arena row.
+// Server- and client-visible backported arenas.
 // Field 0 is the map ID consumed by the server and the 3.3.5 client.
 // Name and linked_zone (8008) are mirrored in AreaTable.zon.
 .{
@@ -69,5 +69,14 @@
         0, // 63
         0, // 64
         0, // 65
+    },
+    // Empyrean Domain, map 2373; area 13428; loading screen 583.
+    .{
+        2373, "2373", 4, 1, 0,
+        "Empyrean Domain", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", 16712190,
+        13428,
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", 16712188,
+        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", 16712188,
+        583, 1.0, 0, 0.0, 0.0, 4294967295, 0, 0, 0,
     },
 }

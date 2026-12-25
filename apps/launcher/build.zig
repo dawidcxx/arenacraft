@@ -2,13 +2,28 @@ const std = @import("std");
 const Translator = @import("translate_c").Translator;
 
 /// The launcher is a Windows client by definition, so every module and build
-/// step below assumes `x86_64-windows-gnu`. There is deliberately no
-/// `-Dtarget` knob: execution is the host's business (native on Windows,
-/// `binfmt_misc` or `zig build -fwine` elsewhere).
-const windows_target_query: std.Target.Query = .{
-    .cpu_arch = .x86_64,
-    .os_tag = .windows,
-    .abi = .gnu,
+/// step below assumes `windows-gnu`. There is deliberately no `-Dtarget` knob:
+/// execution is the host's business (native on Windows, `binfmt_misc` or
+/// `zig build -fwine` elsewhere). `-Darch` selects the PE architecture:
+/// `x86_64` (the default) or `x86` for 32-bit Windows.
+const Arch = enum {
+    x86_64,
+    x86,
+
+    fn cpuArch(self: Arch) std.Target.Cpu.Arch {
+        return switch (self) {
+            .x86_64 => .x86_64,
+            .x86 => .x86,
+        };
+    }
+
+    fn windowsTargetQuery(self: Arch) std.Target.Query {
+        return .{
+            .cpu_arch = self.cpuArch(),
+            .os_tag = .windows,
+            .abi = .gnu,
+        };
+    }
 };
 
 var LIB_MOD: ?*std.Build.Module = null;
@@ -21,7 +36,15 @@ var MPQ_TEST_STEP: *std.Build.Step = undefined;
 var PATCHER_TEST_STEP: *std.Build.Step = undefined;
 
 pub fn build(b: *std.Build) !void {
-    const target = b.resolveTargetQuery(windows_target_query);
+    const arch_name = b.option(
+        []const u8,
+        "arch",
+        "Windows PE architecture: x86_64 (default) or x86 (32-bit)",
+    ) orelse "x86_64";
+    const arch = std.meta.stringToEnum(Arch, arch_name) orelse {
+        std.debug.panic("unsupported -Darch={s} (expected x86_64 or x86)", .{arch_name});
+    };
+    const target = b.resolveTargetQuery(arch.windowsTargetQuery());
     const optimize = b.standardOptimizeOption(.{});
 
     // GUI subsystem by default: a launcher should not flash a console at

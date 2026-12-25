@@ -1,0 +1,4 @@
+.{
+    // Empyrean Domain: blue Netherstorm skybox over the existing daylight gradient.
+    .{ 918, 0, 1918, 0, 0.2, 0.5, 1.0, 0.75, 1.0 },
+}

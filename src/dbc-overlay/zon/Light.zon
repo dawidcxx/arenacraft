@@ -1,0 +1,4 @@
+.{
+    // Empyrean Domain: global daylight, including at night and during storms.
+    .{ 2539, 2373, 0, 0, 0, 0, 0, 918, 13, 918, 13, 918, 0, 0, 0 },
+}

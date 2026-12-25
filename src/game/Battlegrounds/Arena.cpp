@@ -106,12 +106,28 @@ ArenaSupplySpawn const* HardcodedArenaSupply(BattlegroundTypeId bgTypeId, TeamId
       },
   };
 
+  // Empyrean Domain
+  static constexpr ArenaSupplySpawn EmpyreanDomain[PVP_TEAMS_COUNT][ARENA_SUPPLY_COUNT] = {
+      // TEAM_ALLIANCE (gold)
+      {
+          {-1212.41f, 687.21f, 7251.123f, 2.262626f}, // Refreshment Table
+          {-1207.02f, 691.68f, 7251.123f, 2.262626f}, // Soulwell
+      },
+      // TEAM_HORDE (green)
+      {
+          {-1294.0f, 768.0f, 7251.123f, 5.3413534f}, // Refreshment Table
+          {-1294.0f, 772.0f, 7251.123f, 5.3413534f}, // Soulwell
+      },
+  };
+
   switch (bgTypeId)
   {
   case BATTLEGROUND_RL:
     return &RuinsOfLordaeron[teamId][supply];
   case BATTLEGROUND_AF:
     return &AshamanesFall[teamId][supply];
+  case BATTLEGROUND_ED:
+    return &EmpyreanDomain[teamId][supply];
   default:
     return nullptr;
   }

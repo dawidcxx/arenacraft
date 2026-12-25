@@ -21,6 +21,7 @@
 #include "BattlegroundAF.h"
 #include "BattlegroundBE.h"
 #include "BattlegroundDS.h"
+#include "BattlegroundED.h"
 #include "BattlegroundMgr.h"
 #include "BattlegroundNA.h"
 #include "BattlegroundRL.h"
@@ -341,6 +342,9 @@ inline void Battleground::_CheckSafePositions(uint32 diff)
 
     for (auto const& [playerGuid, player] : GetPlayers())
     {
+      if (player->IsGameMaster())
+        continue;
+
       Position        pos      = player->GetPosition();
       Position const* startPos = GetTeamStartPosition(player->GetBgTeamId());
 
@@ -563,6 +567,10 @@ inline void Battleground::_ProcessJoin(uint32 diff)
       case BATTLEGROUND_AF:
         DelObject(BG_AF_OBJECT_READY_MARKER_1);
         DelObject(BG_AF_OBJECT_READY_MARKER_2);
+        break;
+      case BATTLEGROUND_ED:
+        DelObject(BG_ED_OBJECT_READY_MARKER_1);
+        DelObject(BG_ED_OBJECT_READY_MARKER_2);
         break;
       default:
         break;

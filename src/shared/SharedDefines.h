@@ -3643,10 +3643,11 @@ enum BattlegroundTypeId : uint8
   BATTLEGROUND_RV        = 11, // Ring of Valor
   BATTLEGROUND_IC        = 30, // Isle of Conquest
   BATTLEGROUND_AF        = 31, // Ashamane's Fall
-  BATTLEGROUND_RB        = 32  // Random Battleground
+  BATTLEGROUND_RB        = 32, // Random Battleground
+  BATTLEGROUND_ED        = 33  // Empyrean Domain
 };
 
-#define MAX_BATTLEGROUND_TYPE_ID 33
+#define MAX_BATTLEGROUND_TYPE_ID 34
 
 enum MailResponseType
 {

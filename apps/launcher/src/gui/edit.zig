@@ -48,7 +48,7 @@ pub fn install(target: *Edit) void {
     _ = c.SetWindowLongPtrW(target.hwnd, c.GWLP_USERDATA, @intCast(@intFromPtr(target)));
 }
 
-fn editProc(hwnd: c.HWND, message: c.UINT, wparam: c.WPARAM, lparam: c.LPARAM) callconv(.c) c.LRESULT {
+fn editProc(hwnd: c.HWND, message: c.UINT, wparam: c.WPARAM, lparam: c.LPARAM) callconv(.winapi) c.LRESULT {
     const raw = c.GetWindowLongPtrW(hwnd, c.GWLP_USERDATA);
     if (raw == 0) return c.DefWindowProcW(hwnd, message, wparam, lparam);
 

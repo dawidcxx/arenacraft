@@ -1095,7 +1095,7 @@ fn getUserData(hwnd: c.HWND) ?*Window {
     return @ptrFromInt(@as(usize, @intCast(value)));
 }
 
-fn windowProc(hwnd: c.HWND, message: c.UINT, wparam: c.WPARAM, lparam: c.LPARAM) callconv(.c) c.LRESULT {
+fn windowProc(hwnd: c.HWND, message: c.UINT, wparam: c.WPARAM, lparam: c.LPARAM) callconv(.winapi) c.LRESULT {
     if (message == c.WM_NCCREATE) {
         const create_struct: *const c.CREATESTRUCTA = @ptrFromInt(@as(usize, @bitCast(lparam)));
         if (create_struct.lpCreateParams) |params| {

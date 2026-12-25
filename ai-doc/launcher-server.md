@@ -135,10 +135,9 @@ load order cannot collide with them. Nothing is written to disk.
 ### `patch-D.mpq`
 
 Packs a **static whitelist** of DBCs from `<DataDir>/dbc`, not the whole
-directory (`dbc_files` in `patches.zig`; currently `CharBaseInfo.dbc`, `CreatureDisplayInfo.dbc`, `GlyphProperties.dbc`,
-`Item.dbc`, `SkillLineAbility.dbc`, `SoundEntries.dbc`, `Spell.dbc`,
-`SpellIcon.dbc`, `SpellVisual.dbc`, `SpellVisualEffectName.dbc`, `SpellVisualKit.dbc`,
-`SpellVisualKitModelAttach.dbc` and `Talent.dbc`). The
+directory (see `dbc_files` in `patches.zig`). Empyrean Domain uses `Light`,
+`LightParams`, `LightIntBand`, `LightFloatBand` and `LightSkybox` for
+map-specific daylight and sky art in addition to the arena registration tables. The
 whitelist only decides what is packed; it does not imply an overlay exists.
 `CharBaseInfo.dbc` is whitelisted for character creation race/class overlays.
 `Spell.dbc` is a ~47 MB input (it compresses to a few MB in the archive) and is

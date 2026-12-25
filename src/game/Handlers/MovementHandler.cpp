@@ -456,8 +456,10 @@ void WorldSession::HandleMoverRelocation(MovementInfo& movementInfo, Unit* mover
     if (plrMover->IsSitState() && (movementInfo.flags & (MOVEMENTFLAG_MASK_MOVING | MOVEMENTFLAG_MASK_TURNING)))
       plrMover->SetStandState(UNIT_STAND_STATE_STAND);
 
-    if (movementInfo.pos.GetPositionZ() <
-        plrMover->GetMap()->GetMinHeight(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY()))
+    // Let GMs inspect geometry below battlegrounds without triggering void recovery.
+    if (!(plrMover->IsGameMaster() && plrMover->GetMap()->IsBattlegroundOrArena()) &&
+        movementInfo.pos.GetPositionZ() <
+            plrMover->GetMap()->GetMinHeight(movementInfo.pos.GetPositionX(), movementInfo.pos.GetPositionY()))
     {
       if (!plrMover->GetBattleground() || !plrMover->GetBattleground()->HandlePlayerUnderMap(_player))
       {
