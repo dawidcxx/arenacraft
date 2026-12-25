@@ -457,6 +457,31 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     ],
   },
   {
+    id: "enhancement-shaman",
+    title: "Enhancement Shaman",
+    wowClass: "Shaman",
+    designNote:
+      "We wanted to turn Lava Lash into a viable ability in its own right and improve Enhancement’s performance in 3v3 matchups against melee, ranged, and healer compositions.",
+    groups: [
+      {
+        title: "Ability changes",
+        changes: [
+          {
+            name: "Lava Lash",
+            text: "Cooldown increased from 6 to 18 sec, off-hand damage increased from 100% to 140%, and the Flametongue damage bonus is removed.",
+            details: [
+              "Lava Lash now triggers an additional effect based on your off-hand imbue:",
+              "Flametongue Weapon: deals additional Fire damage equal to the remaining damage of your Flame Shock.",
+              "Frostbrand Weapon: roots a target affected by your Frost Shock for 2 sec.",
+              "Rockbiter Weapon: grants a buff for 8 sec that makes your next Earth Shock deal 20% more damage and have 20% increased critical strike chance.",
+              "Windfury Weapon: applies Gusty Wind to the target for 4 sec. Your Wind Shear interrupts against that target last twice as long.",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "druid",
     title: "Druid",
     wowClass: "Druid",
@@ -479,6 +504,8 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     id: "balance-druid",
     title: "Balance Druid",
     wowClass: "Druid",
+    designNote:
+      "We’re balancing around Melee Ranged Healer Matchups, where Balance Druid is expected to be weaker. We’ve given the spec a few buffs to make up for it.",
     groups: [
       {
         title: "Talent changes",

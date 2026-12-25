@@ -17,6 +17,7 @@
 
 #include "CreatureScript.h"
 #include "GridNotifiers.h"
+#include "ShamanImbues.hpp"
 #include "SpellAuraEffects.h"
 #include "SpellMgr.h"
 #include "SpellScript.h"
@@ -962,33 +963,16 @@ class spell_sha_item_t10_elemental_2p_bonus : public AuraScript
 // 60103 - Lava Lash
 class spell_sha_lava_lash : public SpellScript
 {
-  PrepareSpellScript(spell_sha_lava_lash)
+  PrepareSpellScript(spell_sha_lava_lash);
 
-      bool Load() override
+  void HandleAfterHit()
   {
-    return GetCaster()->IsPlayer();
+    if (Unit* caster = GetCaster())
+      if (Unit* target = GetHitUnit())
+        arenacraft::shaman::applyLavaLashImbue(caster, target);
   }
 
-  void HandleDummy(SpellEffIndex /*effIndex*/)
-  {
-    if (Player* caster = GetCaster()->ToPlayer())
-    {
-      int32 damage    = GetEffectValue();
-      int32 hitDamage = GetHitDamage();
-      if (caster->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND))
-      {
-        // Damage is increased by 25% if your off-hand weapon is enchanted with Flametongue.
-        if (caster->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, 0x200000, 0, 0))
-          AddPct(hitDamage, damage);
-        SetHitDamage(hitDamage);
-      }
-    }
-  }
-
-  void Register() override
-  {
-    OnEffectHitTarget += SpellEffectFn(spell_sha_lava_lash::HandleDummy, EFFECT_1, SPELL_EFFECT_DUMMY);
-  }
+  void Register() override { AfterHit += SpellHitFn(spell_sha_lava_lash::HandleAfterHit); }
 };
 
 // 52031, 52033, 52034, 52035, 52036, 58778, 58779, 58780 - Mana Spring Totem

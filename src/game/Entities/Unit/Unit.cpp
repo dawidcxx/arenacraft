@@ -56,6 +56,7 @@
 #include "ReputationMgr.h"
 #include "RogueTalents.hpp"
 #include "ScriptMgr.h"
+#include "ShamanImbues.hpp"
 #include "SmokeBomb.hpp"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -15414,6 +15415,12 @@ int32 Unit::ModSpellDuration(SpellInfo const* spellProto, Unit const* target, in
     duration += arenacraft::rogue::armorbreakerExposeArmorDurationBonusMs(
         HasAura(arenacraft::rogue::ArmorbreakerRank1), HasAura(arenacraft::rogue::ArmorbreakerRank2),
         HasAura(arenacraft::rogue::ArmorbreakerRank3), GetComboPoints());
+
+  // Arenacraft Enhancement shaman Gusty Wind: a successful Wind Shear on a
+  // target carrying the debuff locks the interrupted school out twice as long.
+  if (!positive && target && arenacraft::shaman::isWindShear(spellProto))
+    duration =
+        arenacraft::shaman::windShearLockoutDurationMs(duration, target->HasAura(arenacraft::shaman::GustyWindSpellId));
 
   return std::max(duration, 0);
 }

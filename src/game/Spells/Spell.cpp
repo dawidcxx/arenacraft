@@ -46,6 +46,7 @@
 #include "PriestTalents.hpp"
 #include "RogueTalents.hpp"
 #include "ScriptMgr.h"
+#include "ShamanImbues.hpp"
 #include "SharedDefines.h"
 #include "SpellAuraEffects.h"
 #include "SpellInfo.h"
@@ -8863,6 +8864,11 @@ void Spell::HandleLaunchPhase()
     DoAllEffectOnLaunchTarget(target, multiplier, impendingDoomStacks);
   }
 
+  // Arenacraft: Rockbiter Lava Lash buff is spent by the next Earth Shock cast.
+  // Launch-phase damage/crit calculations have already used it above.
+  if (arenacraft::shaman::isEarthShock(m_spellInfo) && m_caster->HasAura(arenacraft::shaman::RockbiterFocusSpellId))
+    m_caster->RemoveAurasDueToSpell(arenacraft::shaman::RockbiterFocusSpellId);
+
   FinishTargetProcessing();
 }
 
@@ -8945,6 +8951,14 @@ void Spell::DoAllEffectOnLaunchTarget(TargetInfo& targetInfo, float* multiplier,
         caster->HasAura(arenacraft::rogue::ImprovedSinisterStrikeRank2));
 
     if (bonusPct > 0 && !unit->HasInArc(static_cast<float>(M_PI), caster))
+      critChance += float(bonusPct);
+  }
+
+  // Arenacraft: Rockbiter Lava Lash buff empowers the next Earth Shock's
+  // critical strike chance.
+  if (unit && arenacraft::shaman::isEarthShock(m_spellInfo))
+  {
+    if (int32 bonusPct = arenacraft::shaman::rockbiterBonusPct(caster); bonusPct > 0)
       critChance += float(bonusPct);
   }
 

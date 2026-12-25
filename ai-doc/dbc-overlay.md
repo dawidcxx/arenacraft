@@ -666,6 +666,19 @@ family flag `0x80000`. The rank tooltips use `$s1` for armor penetration and
 icon (`SpellIcon` `4408`), and the talent slot and its prerequisites are
 unchanged.
 
+Lava Lash (`60103`) starts the Enhancement shaman redesign: `RecoveryTime`
+(field 29) becomes 18000 (18 sec), effect 0's `EffectBasePoints` (field 80)
+becomes 139 (140% off-hand weapon damage), and effect 1 (the 25% Flametongue
+dummy) is cleared. Its description lists the four off-hand imbue effects,
+backed by helper rows 91420 (Flametongue bonus Fire damage, fixed at runtime
+from the remaining Flame Shock ticks), 91421 (2 sec Frostbrand root, Frost
+Shock icon, magic-dispellable), 91422 (8 sec Rockbiter Focus buff, Earth Shock
+icon, non-dispellable) and 91423 (4 sec Gusty Wind magic debuff, Wind Shear
+icon, doubles Wind Shear lockout). The `spell_sha_lava_lash` `AfterHit` script
+applies them through `arenacraft::shaman::applyLavaLashImbue`
+(`src/game/Arenacraft/ShamanImbues.cpp`); the server hooks are listed in
+[server_side_balance](server_side_balance.md).
+
 Check the patched row before shipping:
 
 ```sh

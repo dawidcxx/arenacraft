@@ -48,6 +48,7 @@
 #include "RogueTalents.hpp"
 #include "SacredCleansing.hpp"
 #include "ScriptMgr.h"
+#include "ShamanImbues.hpp"
 #include "SharedDefines.h"
 #include "SkillExtraItems.h"
 #include "SmokeBomb.hpp"
@@ -704,6 +705,14 @@ void Spell::EffectSchoolDMG(SpellEffIndex effIndex)
       damage = m_originalCaster->SpellDamageBonusDone(unitTarget, m_spellInfo, (uint32)damage, SPELL_DIRECT_DAMAGE,
                                                       effIndex);
       damage = unitTarget->SpellDamageBonusTaken(m_originalCaster, m_spellInfo, (uint32)damage, SPELL_DIRECT_DAMAGE);
+    }
+
+    // Arenacraft: Rockbiter Lava Lash buff increases the next Earth Shock's
+    // damage by its aura amount (20%).
+    if (arenacraft::shaman::isEarthShock(m_spellInfo))
+    {
+      if (int32 bonusPct = arenacraft::shaman::rockbiterBonusPct(m_caster); bonusPct > 0)
+        AddPct(damage, bonusPct);
     }
 
     m_damage += damage;
@@ -3629,9 +3638,6 @@ void Spell::EffectWeaponDmg(SpellEffIndex effIndex)
     // Stormstrike
     if (AuraEffect* aurEff = m_caster->IsScriptOverriden(m_spellInfo, 5634))
       m_caster->CastSpell(m_caster, 38430, true, nullptr, aurEff);
-    // Lava lash damage increased by Flametongue weapon
-    if (m_caster->GetAuraEffect(SPELL_AURA_DUMMY, SPELLFAMILY_SHAMAN, 688, EFFECT_0))
-      AddPct(totalDamagePercentMod, 25.0f);
     break;
   }
   case SPELLFAMILY_DRUID:

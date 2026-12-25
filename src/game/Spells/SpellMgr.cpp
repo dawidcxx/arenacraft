@@ -28,6 +28,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
+#include "ShamanImbues.hpp"
 #include "SharedDefines.h"
 #include "Spell.h"
 #include "SpellAuraDefines.h"
@@ -60,6 +61,11 @@ DiminishingGroup GetDiminishingReturnsGroupForSpell(SpellInfo const* spellproto,
 {
   if (spellproto->IsPositive())
     return DIMINISHING_NONE;
+
+  // Arenacraft Enhancement shaman Frostbrand Lava Lash root uses the
+  // uncontrolled root diminishing-return category.
+  if (spellproto->Id == arenacraft::shaman::FrostbrandRootSpellId)
+    return DIMINISHING_ROOT;
 
   for (uint8 i = 0; i < MAX_SPELL_EFFECTS; ++i)
   {
