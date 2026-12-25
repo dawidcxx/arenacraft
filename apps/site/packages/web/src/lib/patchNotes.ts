@@ -29,6 +29,10 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
             name: "Ashamane’s Fall",
             text: "Backported the arena map from Legion to Wrath of the Lich King.",
           },
+          {
+            name: "Empyrean Domain",
+            text: "Backported the arena map from Midnight to Wrath of the Lich King.",
+          },
         ],
       },
     ],
