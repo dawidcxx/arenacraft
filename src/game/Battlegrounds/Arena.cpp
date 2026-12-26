@@ -106,17 +106,17 @@ ArenaSupplySpawn const* HardcodedArenaSupply(BattlegroundTypeId bgTypeId, TeamId
       },
   };
 
-  // Empyrean Domain
+  // Empyrean Domain: on the upper decks, three yards behind the ready crystals.
   static constexpr ArenaSupplySpawn EmpyreanDomain[PVP_TEAMS_COUNT][ARENA_SUPPLY_COUNT] = {
       // TEAM_ALLIANCE (gold)
       {
-          {-1212.41f, 687.21f, 7251.123f, 2.262626f}, // Refreshment Table
-          {-1207.02f, 691.68f, 7251.123f, 2.262626f}, // Soulwell
+          {-1177.743f, 666.5179f, 7266.1215f, 2.262626f},  // Refreshment Table
+          {-1179.8643f, 664.3966f, 7265.9689f, 2.262626f}, // Soulwell
       },
       // TEAM_HORDE (green)
       {
-          {-1294.0f, 768.0f, 7251.123f, 5.3413534f}, // Refreshment Table
-          {-1294.0f, 772.0f, 7251.123f, 5.3413534f}, // Soulwell
+          {-1325.2523f, 797.1205f, 7266.0807f, 5.3413534f}, // Refreshment Table
+          {-1323.131f, 799.2418f, 7266.0212f, 5.3413534f},  // Soulwell
       },
   };
 

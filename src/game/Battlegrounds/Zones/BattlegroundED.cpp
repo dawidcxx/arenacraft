@@ -7,10 +7,10 @@ BattlegroundED::BattlegroundED() { BgObjects.resize(BG_ED_OBJECT_MAX); }
 
 bool BattlegroundED::SetupBattleground()
 {
-  return AddObject(BG_ED_OBJECT_READY_MARKER_1, ARENA_READY_MARKER_ENTRY, -1171.2f, 650.8f, 7266.1f, 0, 0, 0, 0, 0,
-                   RESPAWN_IMMEDIATELY) &&
-         AddObject(BG_ED_OBJECT_READY_MARKER_2, ARENA_READY_MARKER_ENTRY, -1329.6f, 809.8f, 7266.1f, 0, 0, 0, 0, 0,
-                   RESPAWN_IMMEDIATELY) &&
+  return AddObject(BG_ED_OBJECT_READY_MARKER_1, ARENA_READY_MARKER_ENTRY, -1180.925f, 667.5786f, 7265.9688f, 0, 0, 0, 0,
+                   0, RESPAWN_IMMEDIATELY) &&
+         AddObject(BG_ED_OBJECT_READY_MARKER_2, ARENA_READY_MARKER_ENTRY, -1322.0703f, 796.0598f, 7266.074f, 0, 0, 0, 0,
+                   0, RESPAWN_IMMEDIATELY) &&
          AddObject(BG_ED_OBJECT_SHADOW_SIGHT_1, 184663, -1270.0f, 750.0f, 7249.1f, 0, 0, 0, 0, 0, RESPAWN_ONE_DAY) &&
          AddObject(BG_ED_OBJECT_SHADOW_SIGHT_2, 184664, -1230.0f, 710.0f, 7249.1f, 0, 0, 0, 0, 0, RESPAWN_ONE_DAY) &&
          // Center each gate 20 yards toward the arena from its platform's WMO origin.

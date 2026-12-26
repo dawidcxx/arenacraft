@@ -172,8 +172,8 @@ migration, `2026_12_24_06.sql`, moves the starts to the upper platforms.
 `BattlemasterList.zon` row 6 (All Arenas) lists map `2373` alongside the
 other arenas, so normal arena matchmaking, SoloQ and `.challenge` roll map
 `2373` from the same weighted pool. `.challenge <player> domain` forces it.
-Conjured refreshment tables and soulwells have hand-placed spawn points on
-the main arena floor beside each team's landing.
+Each team's refreshment table and soulwell spawn on the upper prep platform,
+three yards behind its ready crystal and three yards apart.
 
 The arena uses the usual countdown, ready crystals, wind gates and Shadow Sight.
 
@@ -222,6 +222,13 @@ the expected floor at the center, both starts, both exits and both
 landings. Detour finds paths from each spawn to its exit and between both
 landings through the main arena. The upper decks are separate walkable
 islands: the jump down is gameplay movement, with no synthetic nav link.
+After the detail and swirl passes, run `python3 scripts/empyrean_landings.py resources`.
+The lower landing rims now have invisible barriers from shell Z 41 to 48.75
+(about 3.6 yards above the main deck). Both overlap the original side walls
+and leave the approach from above clear. Keep the original upper start strips.
+The Dec 26 landing adjustment was extracted in `/tmp/opencode/ed-landings.FinMEg0f/`.
+Deploy `3535868_000.wmo` with `vmaps/3535868.wmo.vmo` and `mmaps/23733430.mmtile`.
+All other map tiles and the full game object index stay unchanged.
 The full `GameObjectModels.dtree` remains byte-identical and loads 2,325
 entries, including gate display 19001.
 
@@ -277,6 +284,28 @@ model and textures.
 To roll back the trial, restore `LightParams.zon` from the staging
 directory's `rollback/`, remove row 1918 and its asset directory, then
 rebuild and restart the launcher.
+
+## Client crash on entry (Dec 26)
+
+After generating the scenery and wind gate, run
+`python3 scripts/empyrean_opacity.py resources` before packing patch-R.
+Use `--check` to detect the original broken export without writing.
+The 19 static M2s and `edwindgate.m2` each had a textured SKIN batch using
+weight combo 0, a lookup value of `0xffff` and no texture weight tracks.
+Build 12340 reads the weight at `base + 12 * index + 8` at `00821EE9`.
+With a null base that gives `000BFFFC`, matching all five green-start
+crashes. The reports don't identify the individual model. Use a constant
+weight track at index 0, leaving the separate UV transform lookup
+alone. The same script removes the draw batch for section 0 of
+`ed325641800.skin`: a 24-vertex, 12-triangle opaque box visible just below
+the bell once the weight track is valid. Keep the five blended batches at
+25% opacity. Run this pass **after** baking the bell: `ed283946500.skin`
+loses the duplicate opaque batch already in WMO batch 16 and retains its
+additive pass at 50% opacity. `ed299477100.skin` omits section 1, the flat
+additive flare through the crystal bowls. The baked crystals and light
+pools remain unchanged. The other models use full opacity.
+These opacity changes affect client rendering only. Retest entry and reconnect
+with the updated patch, including while both gates are up.
 
 ## Release deployment
 
