@@ -133,4 +133,15 @@
     // Soul Swap: models from the MoP 5.4.8 client, converted to Wrath.
     .{ 17011, "Soul Swap Missile", "spells\\warlock_soulswap_missile_01.mdx", 1.0, 1.0, 0.01, 100.0 },
     .{ 17012, "Soul Swap Impact", "spells\\warlock_soulswap_impact_01.mdx", 1.0, 1.0, 0.01, 100.0 },
+    // Retail 12.1.7 CFX_Mage_Combustion_State (FDID 3016075), downported to
+    // WotLK v264. Scale 1.0 matches retail's base attachment (19).
+    .{
+        19991, // 0 Id
+        "Combustion State", // 1 Name
+        "spells\\ac_combustion_state.mdx", // 2 FileName
+        1.0, // 3 AreaEffectSize
+        1.0, // 4 Scale
+        0.01, // 5 MinAllowedScale
+        100.0, // 6 MaxAllowedScale
+    },
 }

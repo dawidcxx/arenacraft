@@ -297,7 +297,8 @@ std::vector<GlyphEntry> const& AllGlyphs()
       {CLASS_MAGE, 45736}, // Glyph of Deep Freeze
       {CLASS_MAGE, 50045}, // Glyph of Eternal Water
       {CLASS_MAGE, 42740}, // Glyph of Fire Blast
-      {CLASS_MAGE, 42739}, // Glyph of Fireball
+      {CLASS_MAGE, 57004}, // Glyph of Fireball
+      {CLASS_MAGE, 57005}, // Glyph of Combustion
       {CLASS_MAGE, 42741}, // Glyph of Frost Nova
       {CLASS_MAGE, 42742}, // Glyph of Frostbolt
       {CLASS_MAGE, 44684}, // Glyph of Frostfire

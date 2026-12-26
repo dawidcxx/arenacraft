@@ -647,4 +647,39 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
       },
     ],
   },
+  {
+    id: "fire-mage",
+    title: "Fire Mage",
+    wowClass: "Mage",
+    designNote:
+      "To make Fire more interesting, we backported Retail’s Combustion and split it across 5 stacks to give it some dispel protection. We also added two optional glyphs. Let us know how it plays!",
+    groups: [
+      {
+        title: "Talent changes",
+        changes: [
+          {
+            name: "Combustion",
+            text: "For 8 sec, you gain 5 stacks. Each stack increases Fire spell critical strike chance by 20% and Fire spell critical strike damage bonus by 10%. Dispelling removes one stack at a time",
+            details: [
+              "Instant, off the global cooldown, usable while casting, and has a 3 min cooldown.",
+              "Uses a new animation kit backported from Retail, including a flame state effect while Combustion is active.",
+            ],
+          },
+        ],
+      },
+      {
+        title: "New major glyphs",
+        changes: [
+          {
+            name: "Glyph of Fireball",
+            text: "Successful Fireball impacts reduce the remaining cooldown of your Combustion by 5 sec.",
+          },
+          {
+            name: "Glyph of Combustion",
+            text: "While Combustion is active, your Fire Blast cooldown is reduced by 2 sec.",
+          },
+        ],
+      },
+    ],
+  },
 ];

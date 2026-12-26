@@ -454,6 +454,24 @@ with `nix shell nixpkgs#gcc`. Notes:
 - `update-base` MPQs override `misc.MPQ` and ship `.db2` variants of the visual tables;
   read the `.dbc` in `misc.MPQ` only if you cannot parse WDB2.
 
+### Retail 12.x CASC state-aura downport (Combustion, 2026-12-26)
+
+The same MD21/chunked route works for modern retail spell models read by
+FileDataID from the local CASC, without unpacking the full ~190 GB client:
+`SpellXSpellVisual` -> `SpellVisual` -> `SpellVisualEvent`/kit ->
+`SpellVisualKitEffect` -> `SpellVisualKitModelAttach` ->
+`SpellVisualEffectName` -> model/skin/texture FileDataIDs. Retail Combustion's
+state model (`CFX_Mage_Combustion_State`) was a simple 4-vertex cylindrical
+billboard plus two emitters, so it downported directly: MD20 v274 -> v264,
+492 -> 476 particle records with the insert-padding trick, packed multi-texture
+ids folded to layer 0, Cata blend 7 -> WotLK blend 4, `multiTexScale` bytes at
+`0x2c/0x2d` reset to `particleType`/`headOrTail`, `zSource` placeholder `255`
+reset to `0`, SKIN 0x40 -> 0x30 with `textureCoordCombos`, and all five BLP2
+textures kept. It now runs as `SpellVisual 17013`'s `StateKit` (`19992` ->
+`19991` -> `spells\\ac_combustion_state.mdx`) while preserving stock on-use
+kits `60/61/448`. See
+[spell-backport-tips.md](../spell-backport-tips.md).
+
 ## 8. Link appendix
 
 **Converters / editors**

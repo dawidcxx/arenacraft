@@ -225,6 +225,24 @@
         0, // 12 CharacterPoints[0]
         0, // 13 CharacterPoints[1]
     },
+    // Combustion (91430) replaces stock Combustion (11129) in the same Fire (8)
+    // Mage spellbook tab row.
+    .{
+        6561, // 0 ID: stock Combustion row
+        8, // 1 SkillLine: Fire (Mage)
+        91430, // 2 Spell: Combustion (Arenacraft)
+        0, // 3 RaceMask: all races
+        128, // 4 ClassMask: Mage (1 << 7)
+        0, // 5 ExcludeRace
+        0, // 6 ExcludeClass
+        1, // 7 MinSkillLineRank
+        0, // 8 SupercededBySpell
+        0, // 9 AcquireMethod
+        0, // 10 TrivialSkillLineRankHigh
+        0, // 11 TrivialSkillLineRankLow
+        0, // 12 CharacterPoints[0]
+        0, // 13 CharacterPoints[1]
+    },
     // Powershot uses Steady Shot's Marksmanship book tab and is granted by its glyph.
     .{ 90013, 163, 91323, 0, 4, 0, 0, 1, 0, 0, 0, 0, 0, 0 },
     // Demon Soul (TEST) appears in Demonology when manually learned.

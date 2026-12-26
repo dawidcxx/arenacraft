@@ -26,6 +26,7 @@
 #include "HunterPowershot.hpp"
 #include "ImpendingDoom.hpp"
 #include "Log.h"
+#include "MageGlyphs.hpp"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
@@ -5595,6 +5596,17 @@ void AuraEffect::HandleAuraDummy(AuraApplication const* aurApp, uint8 mode, bool
   {
     if (!apply && GetId() == arenacraft::warlock::ImpendingDoomGlyphAuraId)
       target->RemoveAurasDueToSpell(arenacraft::warlock::ImpendingDoomBuffId);
+
+    if (GetId() == arenacraft::mage::BlastingGlyphAuraId)
+    {
+      if (apply)
+      {
+        if (target->HasAura(arenacraft::mage::CombustionSpellId))
+          target->CastSpell(target, arenacraft::mage::BlastingCooldownBuffSpellId, true);
+      }
+      else
+        target->RemoveAurasDueToSpell(arenacraft::mage::BlastingCooldownBuffSpellId);
+    }
 
     if (GetId() == arenacraft::hunter::PowershotGlyphAuraId)
     {

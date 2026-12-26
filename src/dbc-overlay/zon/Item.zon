@@ -18,4 +18,9 @@
     .{ 57002, 16, 9, 0, 4, 58841, 0, 0 },
     // Glyph of Necroticism, using the stock major Death Knight glyph scroll.
     .{ 57003, 16, 6, 0, 4, 58825, 0, 0 },
+    // Glyph of Fireball, using the stock major Mage glyph scroll. Uses its own
+    // custom item id instead of overriding stock Glyph of Fireball (42739).
+    .{ 57004, 16, 8, 0, 4, 58830, 0, 0 },
+    // Glyph of Combustion, using the stock major Mage glyph scroll.
+    .{ 57005, 16, 8, 0, 4, 58830, 0, 0 },
 }

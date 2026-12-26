@@ -1,7 +1,9 @@
 # Spell DBC and asset reference
 
 Start with the [spell change playbook](spell-backport-playbook.md). Read only
-the section you need here.
+the section you need here. For worked pitfalls (hidden aura icons, initial
+stacks, modern particle downports, state-kit wiring), see
+[spell backport tips](spell-backport-tips.md).
 
 ## Spell.dbc field map
 

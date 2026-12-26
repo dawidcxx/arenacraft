@@ -116,6 +116,11 @@ no upstream to protect.
 - Schema = squashed base in `data/sql/base/db_{auth,characters,world}`.
 - New migration: add `data/sql/updates/db_<name>/YYYY_MM_DD_NN.sql`. Never edit
   an applied file — sha1-tracked, modified files get skipped.
+- During localhost development, avoid creating multiple migration files for one
+  change unless necessary: keep the SQL in the feature's migration (squash/amend
+  it) and apply the changes to the local database ad hoc when restarting via the
+  [local-realm skill](.opencode/skills/local-realm/SKILL.md). Already-applied
+  files whose sha1 changed are skipped by the updater.
 - Idempotent SQL (REPLACE INTO etc.) may go in `data/sql/custom/` (gitignored).
 - `data/dbc|maps|vmaps[,mmaps]` come from `scripts/extract_assets` — generated,
   never commit or hand-edit.

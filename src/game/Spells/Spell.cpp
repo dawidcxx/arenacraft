@@ -37,6 +37,7 @@
 #include "InstanceScript.h"
 #include "Log.h"
 #include "LootMgr.h"
+#include "MageGlyphs.hpp"
 #include "MapMgr.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -3154,6 +3155,10 @@ void Spell::DoAllEffectOnTarget(TargetInfo* target)
     procVictim |= PROC_FLAG_TAKEN_DAMAGE;
 
     caster->DealSpellDamage(&damageInfo, true, this);
+
+    // Arenacraft: Glyph of Fireball shortens Combustion's cooldown when Fireball lands.
+    if (caster->IsPlayer())
+      arenacraft::mage::onFireballImpact(caster->ToPlayer(), m_spellInfo);
 
     // do procs after damage, eg healing effects
     // no need to check if target is alive, done in procdamageandspell

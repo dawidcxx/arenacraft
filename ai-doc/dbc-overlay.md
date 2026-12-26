@@ -31,14 +31,14 @@ Archangel's back-attached wings, and Fleshripper's generated splash;
 impact take;
 `SkillLineAbility.zon` puts both Stampeding Roar variants in the Druid Feral
 tab, Leap of Faith and Holy Ward in the Priest Holy tab, Archangel in the Priest
-Discipline tab, and Smoke Bomb/Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
+Discipline tab, Combustion in the Mage Fire tab, and Smoke Bomb/Fleshripper/Death Mark in the Rogue Combat tab; `Talent.zon`
 replaces the Empowered Renew talent with Embraced by the Flame, three priest
 Holy talents with Holy Affinity / Leap of Faith / Archangel's Prayer, Guardian
-Spirit with Holy Ward, and repoints the Combat rogue talents (Killing Spree ->
-Fleshripper, Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke
-Bomb); `Item.zon` and `GlyphProperties.zon` carry the custom glyphs
-Powershot, Leap of Faith, Impending Doom, and Necroticism; see
-[custom-items](custom-items.md);
+Spirit with Holy Ward, repoints Combustion to the Arenacraft 5-stack version
+(`91430`), and repoints the Combat rogue talents (Killing Spree -> Fleshripper,
+Nerves of Steel -> Death Mark, Riposte/Execution Mastery -> Smoke Bomb); `Item.zon` and `GlyphProperties.zon` carry the custom glyphs
+Powershot, Leap of Faith, Impending Doom, Necroticism, Fireball, and Combustion;
+see [custom-items](custom-items.md);
 `CreatureDisplayInfo.zon` adds the smaller display for Holy Affinity's active
 Spirit of Redemption). All these DBCs
 are also whitelisted for `patch-D.mpq` (`dbc_files` in

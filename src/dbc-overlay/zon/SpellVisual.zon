@@ -341,4 +341,25 @@
         1, 17011, 0, 1, // 7-10 HasMissile, model, direct path, chest destination
         0, 0, 0, 0, 17011, 4, // 11-16 No missile sound; target impact and hand launch
     },
+    // Combustion: stock Combustion visual 7634 kits (60/61/448) plus the
+    // custom retail state aura on the caster.
+    .{
+        17013, // 0 Id
+        60, // 1 PrecastKit (stock Combustion)
+        61, // 2 CastKit (stock Combustion)
+        448, // 3 ImpactKit (stock Combustion)
+        19992, // 4 StateKit -> custom Combustion state aura
+        0, // 5 StateDoneKit
+        0, // 6 ChannelKit
+        0, // 7 HasMissile
+        0, // 8 MissileModel
+        0, // 9 MissilePathType
+        1, // 10 MissileDestinationAttachment (copied from stock 7634)
+        0, // 11 MissileSound
+        0, // 12 AnimEventSoundID
+        0, // 13 Flags
+        0, // 14 CasterImpactKit
+        0, // 15 TargetImpactKit
+        -1, // 16 MissileAttachment
+    },
 }

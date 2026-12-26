@@ -9,4 +9,8 @@
     .{ 1002, 91326, 0, 3124 },
     // Glyph of Necroticism, using the stock major Scourge Strike rune.
     .{ 1003, 91407, 0, 3110 },
+    // Glyph of Fireball, using the stock major Fireball rune (316).
+    .{ 1004, 91432, 0, 3312 },
+    // Glyph of Combustion, using the stock major Fire Blast rune (317).
+    .{ 1005, 91434, 0, 3124 },
 }

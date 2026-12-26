@@ -134,3 +134,27 @@ Scourge Strike during Lichborne (`49039`) applies Necroticism (`91408`) for
 4 sec. It absorbs healing from any school, up to the Death Knight's Strength
 at the time of the hit. Another hit from the same Death Knight refreshes the
 duration and replaces the remaining absorb.
+
+### Glyph of Fireball
+
+The Mage glyph vendor stocks major glyph item `57004` (`Item.zon` and world
+migration `2026_12_26_00.sql`). This is a new custom item; stock Glyph of
+Fireball (`42739`) is left untouched in the DBC/DB, just removed from the
+vendor. On-use spell `91431` applies GlyphProperties `1004`, which grants
+passive aura `91432`. Successful Fireball impacts reduce the remaining
+cooldown of Combustion (`91430`) by 5 sec. The core hook runs in
+`Spell::DoAllEffectOnTarget` after Fireball damage lands and calls
+`arenacraft::mage::onFireballImpact` (`src/game/Arenacraft/MageGlyphs.cpp`).
+
+### Glyph of Combustion
+
+The Mage glyph vendor stocks major glyph item `57005` (`Item.zon` and world
+migration `2026_12_26_00.sql`). On-use spell `91433` applies GlyphProperties
+`1005`, which grants passive aura `91434`. While Combustion (`91430`) is
+active, the mage also carries hidden buff `91435`: a `SPELL_AURA_ADD_FLAT_MODIFIER`
+with `SPELLMOD_COOLDOWN -2000` scoped to Fire Blast's mage family flag `0x2`.
+`spell_mage_combustion_aura` applies it when Combustion starts (if the glyph
+aura is present), removes it when Combustion ends, and
+`AuraEffect::HandleAuraDummy` handles inscribing/removing the glyph while
+Combustion is already active. Because it is a real spellmod buff, both the
+server and client apply the 2 sec Fire Blast cooldown reduction.

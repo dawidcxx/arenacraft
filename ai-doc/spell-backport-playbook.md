@@ -64,3 +64,5 @@ that are incompatible with the deployed live build with a manual live promotion.
 
 For original MoP values, see [MoP source data](client-spell-porting.md#mop-source-data).
 For new M2s, see [Custom spell models](client-spell-porting.md#custom-spell-models-backported-visuals).
+For hard-won attribute, stack, retail-M2 and local-test pitfalls, see
+[Spell backport tips and tricks](spell-backport-tips.md).

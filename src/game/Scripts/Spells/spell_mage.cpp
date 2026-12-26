@@ -16,6 +16,7 @@
  */
 
 #include "CreatureScript.h"
+#include "MageGlyphs.hpp"
 #include "Pet.h"
 #include "Player.h"
 #include "SpellAuraEffects.h"
@@ -34,7 +35,8 @@ enum MageSpells
   // Ours
   SPELL_MAGE_BURNOUT_TRIGGER           = 44450,
   SPELL_MAGE_IMPROVED_BLIZZARD_CHILLED = 12486,
-  SPELL_MAGE_COMBUSTION                = 11129,
+  SPELL_MAGE_COMBUSTION_LEGACY         = 11129,
+  SPELL_MAGE_COMBUSTION                = 91430,
 
   // Theirs
   SPELL_MAGE_COLD_SNAP                        = 11958,
@@ -384,15 +386,62 @@ class spell_mage_glyph_of_eternal_water : public AuraScript
   }
 };
 
+class spell_mage_combustion : public SpellScript
+{
+  PrepareSpellScript(spell_mage_combustion);
+
+  void HandleAfterCast()
+  {
+    if (Unit* caster = GetCaster())
+      if (Aura* aura = caster->GetAura(SPELL_MAGE_COMBUSTION))
+        aura->SetStackAmount(5);
+  }
+
+  void Register() override { AfterCast += SpellCastFn(spell_mage_combustion::HandleAfterCast); }
+};
+
+class spell_mage_combustion_aura : public AuraScript
+{
+  PrepareAuraScript(spell_mage_combustion_aura);
+
+  bool Validate(SpellInfo const* /*spellInfo*/) override
+  {
+    return ValidateSpellInfo({arenacraft::mage::BlastingCooldownBuffSpellId});
+  }
+
+  void OnApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+  {
+    Unit* target = GetTarget();
+    if (target->HasAura(arenacraft::mage::BlastingGlyphAuraId))
+      target->CastSpell(target, arenacraft::mage::BlastingCooldownBuffSpellId, true);
+  }
+
+  void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+  {
+    GetTarget()->RemoveAurasDueToSpell(arenacraft::mage::BlastingCooldownBuffSpellId);
+  }
+
+  void Register() override
+  {
+    AfterEffectApply += AuraEffectApplyFn(spell_mage_combustion_aura::OnApply, EFFECT_0,
+                                          SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, AURA_EFFECT_HANDLE_REAL);
+    AfterEffectRemove += AuraEffectRemoveFn(spell_mage_combustion_aura::OnRemove, EFFECT_0,
+                                            SPELL_AURA_MOD_CRIT_DAMAGE_BONUS, AURA_EFFECT_HANDLE_REAL);
+  }
+};
+
 class spell_mage_combustion_proc : public AuraScript
 {
   PrepareAuraScript(spell_mage_combustion_proc);
 
-  bool Validate(SpellInfo const* /*spellInfo*/) override { return ValidateSpellInfo({SPELL_MAGE_COMBUSTION}); }
+  bool Validate(SpellInfo const* /*spellInfo*/) override
+  {
+    return ValidateSpellInfo({SPELL_MAGE_COMBUSTION_LEGACY});
+  }
 
   void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
   {
-    GetTarget()->RemoveAurasDueToSpell(SPELL_MAGE_COMBUSTION);
+    GetTarget()->RemoveAurasDueToSpell(SPELL_MAGE_COMBUSTION_LEGACY);
   }
 
   void Register() override
@@ -1078,6 +1127,7 @@ void AddSC_mage_spell_scripts()
   RegisterSpellScript(spell_mage_pet_scaling);
   RegisterSpellScript(spell_mage_brain_freeze);
   RegisterSpellScript(spell_mage_glyph_of_eternal_water);
+  RegisterSpellAndAuraScriptPair(spell_mage_combustion, spell_mage_combustion_aura);
   RegisterSpellScript(spell_mage_combustion_proc);
   RegisterSpellScript(spell_mage_blast_wave);
   RegisterSpellScript(spell_mage_cold_snap);
