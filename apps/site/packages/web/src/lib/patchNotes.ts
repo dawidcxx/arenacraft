@@ -247,7 +247,7 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     title: "Shadow Priest",
     wowClass: "Priest",
     designNote:
-      "We’re balancing around Melee Ranged Healer Matchups, where we felt Shadow Priest would fall behind. We’ve given the spec a few buffs to help it keep up.",
+      "We’re balancing around Melee Ranged Healer Matchups, where we felt Shadow Priest would fall behind. We’ve given the spec a few buffs to help it keep up. By strengthening Shadow Priest dispel protection, we also hope to make healers without a dispel relatively more useful.",
     groups: [
       {
         title: "Spell changes",
