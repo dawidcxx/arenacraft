@@ -11,8 +11,10 @@ bool BattlegroundED::SetupBattleground()
                    0, RESPAWN_IMMEDIATELY) &&
          AddObject(BG_ED_OBJECT_READY_MARKER_2, ARENA_READY_MARKER_ENTRY, -1322.0703f, 796.0598f, 7266.074f, 0, 0, 0, 0,
                    0, RESPAWN_IMMEDIATELY) &&
-         AddObject(BG_ED_OBJECT_SHADOW_SIGHT_1, 184663, -1270.0f, 750.0f, 7249.1f, 0, 0, 0, 0, 0, RESPAWN_ONE_DAY) &&
-         AddObject(BG_ED_OBJECT_SHADOW_SIGHT_2, 184664, -1230.0f, 710.0f, 7249.1f, 0, 0, 0, 0, 0, RESPAWN_ONE_DAY) &&
+         AddObject(BG_ED_OBJECT_SHADOW_SIGHT_1, 184663, -1214.2826f, 766.4534f, 7249.2026f, 0, 0, 0, 0, 0,
+                   RESPAWN_ONE_DAY) &&
+         AddObject(BG_ED_OBJECT_SHADOW_SIGHT_2, 184664, -1286.7087f, 693.9074f, 7249.2046f, 0, 0, 0, 0, 0,
+                   RESPAWN_ONE_DAY) &&
          // Center each gate 20 yards toward the arena from its platform's WMO origin.
          AddObject(BG_ED_OBJECT_WIND_GATE_1, 250432, -1190.4465f, 670.6305f, 7266.1f, 2.3561945f, 0, 0, 0.9238795f,
                    0.3826834f, RESPAWN_IMMEDIATELY) &&

@@ -301,9 +301,45 @@ alone. The same script removes the draw batch for section 0 of
 the bell once the weight track is valid. Keep the five blended batches at
 25% opacity. Run this pass **after** baking the bell: `ed283946500.skin`
 loses the duplicate opaque batch already in WMO batch 16 and retains its
-additive pass at 50% opacity. `ed299477100.skin` omits section 1, the flat
+additive pass at 50% opacity. All 392 additive triangles originally shared
+the baked surface, causing dark stripes inside the bell as the camera moved.
+The opacity pass offsets the 234 independent glow vertices of `ed2839465.m2`
+along their normals by 0.045 model units (about 0.06 yards in the arena).
+`ed299477100.skin` omits section 1, the flat
 additive flare through the crystal bowls. The baked crystals and light
 pools remain unchanged. The other models use full opacity.
+
+## Landing planters and perimeter crystal lighting
+
+After the opacity pass, run `python3 scripts/empyrean_planters.py resources`.
+The four tall posts flanking the lower landings had loose hanging vines and
+no vase. The script copies the six-piece arrangement from outer rail vase
+`30036244` to each stone cap (Z 7253.6895). It replaces 11 loose placements
+in `world/maps/2373/2373_30_34.adt` and rebuilds the affected cell references.
+Ship that tile with `world/2373/edplanter.m2` and `world/2373/edplanter00.skin`.
+This copy of `ed3073165` omits collision; the eight existing rail vases keep
+their original model. No server collision or navigation changes are needed.
+
+The same pass also requires `world/2373/edbowlcol.m2` and `edbowlcol00.skin`
+in the client patch. On the main deck, all 3,024 bowl vertices coincide
+with the lit WMO surfaces to within 0.000003 yards. The two surfaces had
+different lighting and competed for depth as the camera turned. The new
+skin collapses the duplicate render triangles, keeping the M2 collision
+and the WMO's cyan highlights and light pools. The four upper bowls still
+use `ed2994771`. Check the main deck in game by orbiting a bowl near the
+stairs. This is a baked-lighting test; no dynamic lights were added.
+
+## Hanging banners
+
+After the opacity pass run `python3 scripts/empyrean_banners.py resources`
+with `resources-tool` and `ffmpeg` on PATH. The static export drew the pale
+cloth again as an additive layer with the same UVs, losing the pattern in
+the second UV set. The test version combines the silk, gold edges and two
+pattern masks from `2906080.blp` into `world/wmo/2373/textures/edcloth.blp`.
+Ship it with both M2 and `00.skin` files for `ed2844695` (eight short banners
+under the deck) and `ed2974128` (two long banners on the outer arches).
+Each uses one opaque fabric pass and a static curve pinned to the bracket.
+Only the long version needs two-sided rendering. Collision remains unchanged.
 These opacity changes affect client rendering only. Retest entry and reconnect
 with the updated patch, including while both gates are up.
 

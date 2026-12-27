@@ -52,8 +52,7 @@ export function eventDayLabel(date: Date): string {
 }
 
 const secondsAt = (hour: number, minute: number) => hour * 3600 + minute * 60;
-const TOURNEY_END = secondsAt(21, 0);
-const TOURNEY_END_LABEL = clockFromSecondsOfDay(TOURNEY_END).label.slice(0, 5);
+const DEFAULT_TOURNEY_END = secondsAt(21, 0);
 
 export type AgendaRow = {
   id: string;
@@ -65,37 +64,41 @@ export type AgendaRow = {
   endSecond: number | null;
 };
 
-/** The stream agenda for a tourney day, in CET. */
-export const TOURNEY_AGENDA: readonly AgendaRow[] = [
-  {
-    id: "stream-start",
-    range: "17:45",
-    title: "Stream start",
-    startSecond: secondsAt(17, 45),
-    endSecond: secondsAt(17, 59),
-  },
-  {
-    id: "bracket-reset",
-    range: "17:59",
-    title: "Bracket reset",
-    startSecond: secondsAt(17, 59),
-    endSecond: secondsAt(18, 0),
-  },
-  {
-    id: "tourney-start",
-    range: "18:00",
-    title: "Tourney start",
-    startSecond: secondsAt(18, 0),
-    endSecond: null,
-  },
-  {
-    id: "tourney-end",
-    range: TOURNEY_END_LABEL,
-    title: "Tourney ends",
-    startSecond: TOURNEY_END,
-    endSecond: null,
-  },
-];
+/** The stream agenda for a tourney day, in CET, ending at `tourneyEndSecond`. */
+export function tourneyAgenda(tourneyEndSecond = DEFAULT_TOURNEY_END): readonly AgendaRow[] {
+  const endLabel = clockFromSecondsOfDay(tourneyEndSecond).label.slice(0, 5);
+
+  return [
+    {
+      id: "stream-start",
+      range: "17:45",
+      title: "Stream start",
+      startSecond: secondsAt(17, 45),
+      endSecond: secondsAt(17, 59),
+    },
+    {
+      id: "bracket-reset",
+      range: "17:59",
+      title: "Bracket reset",
+      startSecond: secondsAt(17, 59),
+      endSecond: secondsAt(18, 0),
+    },
+    {
+      id: "tourney-start",
+      range: "18:00",
+      title: "Tourney start",
+      startSecond: secondsAt(18, 0),
+      endSecond: null,
+    },
+    {
+      id: "tourney-end",
+      range: endLabel,
+      title: "Tourney ends",
+      startSecond: tourneyEndSecond,
+      endSecond: null,
+    },
+  ];
+}
 
 export type AgendaStatus = "done" | "live" | "upcoming";
 
@@ -118,9 +121,13 @@ export type TourneyPhaseView = {
 };
 
 /** Headline + countdown for the current moment of the tourney day. */
-export function tourneyPhase(secondsOfDay: number): TourneyPhaseView {
+export function tourneyPhase(
+  secondsOfDay: number,
+  tourneyEndSecond = DEFAULT_TOURNEY_END,
+): TourneyPhaseView {
   const streamStart = secondsAt(17, 45);
   const tourneyStart = secondsAt(18, 0);
+  const tourneyEndLabel = clockFromSecondsOfDay(tourneyEndSecond).label.slice(0, 5);
 
   if (secondsOfDay < streamStart) {
     return {
@@ -137,18 +144,18 @@ export function tourneyPhase(secondsOfDay: number): TourneyPhaseView {
       kicker: "Stream live",
       live: true,
       headline: `Tourney starts in ${formatRemaining(tourneyStart - secondsOfDay)}`,
-      caption: `Tourney ends at ${TOURNEY_END_LABEL}`,
+      caption: `Tourney ends at ${tourneyEndLabel}`,
       progress: (secondsOfDay - streamStart) / (tourneyStart - streamStart),
     };
   }
 
-  if (secondsOfDay < TOURNEY_END) {
+  if (secondsOfDay < tourneyEndSecond) {
     return {
       kicker: "Tourney live",
       live: true,
-      headline: `Tourney ends at ${TOURNEY_END_LABEL}`,
-      caption: `${formatRemaining(TOURNEY_END - secondsOfDay)} left`,
-      progress: (secondsOfDay - tourneyStart) / (TOURNEY_END - tourneyStart),
+      headline: `Tourney ends at ${tourneyEndLabel}`,
+      caption: `${formatRemaining(tourneyEndSecond - secondsOfDay)} left`,
+      progress: (secondsOfDay - tourneyStart) / (tourneyEndSecond - tourneyStart),
     };
   }
 

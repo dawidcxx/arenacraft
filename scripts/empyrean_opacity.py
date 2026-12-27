@@ -71,6 +71,35 @@ def repair(path):
     return model
 
 
+def separate_bell_glow(model, skin):
+    # Section 0 was baked into the WMO. Section 1 still follows exactly
+    # the same faces, but is drawn separately with additive blending.
+    sections, start = struct.unpack_from("<II", skin, 28)
+    if sections != 2 or struct.unpack_from("<4H", skin, start + 52) != (1002, 234, 4812, 1176):
+        raise ValueError("Unexpected bell glow geometry")
+    vertices, = struct.unpack_from("<I", model, 64)
+    lookup, = struct.unpack_from("<I", skin, 8)
+    indices = struct.unpack_from("<1236H", skin, lookup)
+    offsets = [vertices + 48 * i for i in indices]
+    surface = {bytes(model[pos:pos + 12]) for pos in offsets[:1002]}
+    glow = offsets[1002:]
+    if len(set(glow)) != len(glow) or set(glow).intersection(offsets[:1002]):
+        raise ValueError("Expected independent bell glow vertices")
+    matches = sum(bytes(model[pos:pos + 12]) in surface for pos in glow)
+    if not matches:
+        return False
+    if matches != len(glow):
+        raise ValueError("Partially offset bell glow")
+    # About 0.06 yards at the placed scale. Inner wall normals point into
+    # the cavity, while the clapper normals point away from the clapper.
+    for pos in glow:
+        x, y, z, nx, ny, nz = struct.unpack_from("<3f8x3f", model, pos)
+        struct.pack_into("<3f", model, pos, x + .045 * nx, y + .045 * ny, z + .045 * nz)
+    floor = min(struct.unpack_from("<f", model, pos + 8)[0] for pos in offsets)
+    struct.pack_into("<f", model, 168, floor)
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, help="asset root, e.g. resources")
@@ -80,6 +109,11 @@ def main():
     if not paths:
         parser.error("no Empyrean models found")
     changes = {p: data for p in paths if (data := repair(p)) is not None}
+    bell = args.root / "world/2373/ed2839465.m2"
+    if bell.exists():
+        model = changes.get(bell) or bytearray(bell.read_bytes())
+        if separate_bell_glow(model, bell.with_name("ed283946500.skin").read_bytes()):
+            changes[bell] = model
     for name, sections, geometry, target in [
         ("ed325641800.skin", 6, (0, 24, 0, 36), 0),      # box under the bell
         ("ed283946500.skin", 2, (0, 1002, 0, 4812), 0),  # duplicate baked bell

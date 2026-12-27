@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 import { HALL_OF_FAME } from "@/lib/hallOfFame";
 import { CLASS_COLORS } from "@/lib/ladder";
 import { DISCORD_LABEL } from "@/lib/site";
-import { agendaStatus, eventDayLabel, TOURNEY_AGENDA, tourneyPhase } from "@/lib/tourneyAgenda";
+import { agendaStatus, eventClock, eventDayLabel, tourneyAgenda, tourneyPhase } from "@/lib/tourneyAgenda";
 import { euros, fundingTotals } from "@/lib/tournamentFunding";
 import { latestFinishedTournament, nextTournament } from "@/lib/tournaments";
 
@@ -24,6 +24,7 @@ export function TourneyBannerPage() {
   // On tourney day this is the running/next one; after it ends, keep the cover on the latest.
   const featured = nextTournament() ?? latestFinishedTournament();
   const eventDate = featured?.startsAt ?? new Date();
+  const tourneyEnd = featured === undefined ? undefined : eventClock(featured.endsAt).secondsOfDay;
   const funding = featured?.funding === undefined ? undefined : fundingTotals(featured.funding);
   const pending = funding !== undefined && funding.shortfall > 0;
   const phase = pending
@@ -34,7 +35,7 @@ export function TourneyBannerPage() {
         caption: `${euros(funding.shortfall)} to go · arenacraft.fun/donate`,
         progress: null,
       }
-    : tourneyPhase(clock.secondsOfDay);
+    : tourneyPhase(clock.secondsOfDay, tourneyEnd);
   const prizes = featured?.prizes ?? [];
   const prizeCards = prizes.length > 0 || funding === undefined
     ? prizes
@@ -44,9 +45,10 @@ export function TourneyBannerPage() {
         highlight: true,
       }];
 
-  const statuses = TOURNEY_AGENDA.map((row) => agendaStatus(row, pending ? -1 : clock.secondsOfDay));
+  const agendaRows = tourneyAgenda(tourneyEnd);
+  const statuses = agendaRows.map((row) => agendaStatus(row, pending ? -1 : clock.secondsOfDay));
   const nextIndex = statuses.indexOf("upcoming");
-  const agenda = TOURNEY_AGENDA.map((row, index) => {
+  const agenda = agendaRows.map((row, index) => {
     const status = statuses[index];
     const label =
       status === "live" ? "Now" : status === "done" ? "Done" : index === nextIndex ? "Next" : "";
