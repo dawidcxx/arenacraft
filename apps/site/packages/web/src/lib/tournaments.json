@@ -83,6 +83,12 @@
           "wowClass": "Mage",
           "amount": 50,
           "pledgedAt": "2026-12-24T11:34:38+01:00"
+        },
+        {
+          "id": "anonymous-1",
+          "name": null,
+          "amount": 50,
+          "pledgedAt": "2026-12-27T15:54:13+01:00"
         }
       ]
     }
