@@ -153,24 +153,24 @@ doubles rogue poison proc chance while the aura is active, and
 `Spell::EffectApplyAura` refills the caster's Energy (see
 [server_side_balance](server_side_balance.md)).
 
+Cheap Shot (1833) costs 50 Energy and all ten learned Garrote ranks cost 40.
+Dirty Deeds (14082/14083) reduces both costs by 5/10 Energy via its existing
+flat cost modifier and `$s1` tooltip. Its damage bonus below 35% health still
+scales from 10% to 20%.
+
 Endurance (13742/13872) drops Sprint from its cooldown reduction (the spell
 class mask goes from `0x60` to Evasion's `0x20`, keeping -30/-60 sec) and raises
 Stamina from 2%/4% to 4%/8% by changing effect 1's base points from 1/3 to 3/7.
 Both rank tooltips are rewritten; the server applies the same fix via
 `SpellInfoCorrections.cpp` (see [server_side_balance](server_side_balance.md)).
 
-The same file also rewrites the two Improved Sprint ranks (13743/13875, fields
-0-170) for the live rework and renames the talent to **Persistent Pursuit**: the
-Sprint movement speed bonus drops by 25%/50% and its duration by 3/6 sec, while
-its cooldown drops by 60/120 sec. The rank spells become two passive flat
-spellmods on Sprint (`SPELLMOD_COOLDOWN` + `SPELLMOD_DURATION`) plus a percent
-spellmod on Sprint's speed (`SPELLMOD_EFFECT1`, rogue family flag `0x40`), and
-the description spells it out. Sprint also has a 50%/100% chance to break
-harmful roots and slowing effects without removing Stealth. All three 3.3.5
-effect slots are already spent on the spellmods, so the roll lives in
-`Spell::EffectApplyAura` (see [server_side_balance](server_side_balance.md)).
-The overlay is still the only definition of the spellmod part of the rework;
-there is no `SpellInfoCorrections.cpp` fallback for these ranks.
+**Burst of Speed** reuses the Persistent Pursuit rank spells (13743/13875).
+Two flat spellmods target Sprint (rogue family flag `0x40`): its cooldown drops
+by 75/150 sec and its duration by 6/12 sec. Burst of Speed takes Blade Twisting's
+slot (row 1706) in `Talent.zon`, and Blade Twisting takes the former Persistent
+Pursuit slot (row 222). The characters migration `2026_12_28_00.sql` refunds
+both talents across specs. The original MoP 5.4.8 icon uses `SpellIcon` 4414
+and `resources/Interface/Icons/Rogue_BurstofSpeed.blp`.
 
 The same file extends the five Prey on the Weak ranks (51685-51689, fields
 0-170) so each tooltip also explains the Tricks of the Trade synergy:

@@ -544,7 +544,7 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
     wowClass: "Rogue",
     redesign: true,
     designNote:
-      "Combat is now a bruiser, with hard-hitting melee attacks and more utility from Smoke Bomb. With both ranks of Persistent Pursuit, Sprint is ready every minute. That gives Combat more chances to close the gap, but the shorter, slower Sprint makes it harder to stay on a target that’s kiting.",
+      "Combat is now a bruiser, with hard-hitting melee attacks and more utility from Smoke Bomb. With both ranks of Burst of Speed, Sprint is ready every 30 sec but lasts only 3 sec. That gives Combat more chances to close the gap in short bursts.",
     groups: [
       {
         title: "New and replaced talents",
@@ -616,8 +616,9 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
         title: "Movement and defense",
         changes: [
           {
-            name: "Persistent Pursuit",
-            text: "Reworks Improved Sprint. Reduces Sprint’s cooldown by 60/120 sec, but cuts its speed bonus by 25/50% and its duration by 3/6 sec. Sprint has a 50/100% chance to clear roots and slows.",
+            name: "Burst of Speed",
+            text: "Replaces Persistent Pursuit and swaps slots with Blade Twisting. Reduces Sprint’s cooldown by 75/150 sec and its duration by 6/12 sec. Sprint retains its full speed bonus and no longer clears roots or slows.",
+            details: ["Points spent in Persistent Pursuit or Blade Twisting are refunded."],
           },
           {
             name: "Endurance",

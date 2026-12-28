@@ -45,4 +45,6 @@
     .{ 4411, "Interface\\Icons\\spell_warlock_demonsoul" },
     .{ 4412, "Interface\\Icons\\ability_warlock_soulswap" },
     .{ 4413, "Interface\\Icons\\spell_warlock_soulburn" },
+    // Burst of Speed (13743/13875), extracted from the MoP 5.4.8 interface.MPQ.
+    .{ 4414, "Interface\\Icons\\Rogue_BurstofSpeed" },
 }

@@ -4705,7 +4705,7 @@ void SpellMgr::LoadSpellInfoCorrections()
                   spellInfo->DurationEntry                = sSpellDurationStore.LookupEntry(1); // 10 sec
                   spellInfo->RecoveryTime                 = 60000;
                 });
-  // Arenacraft: Endurance no longer reduces Sprint's cooldown (Improved Sprint
+  // Arenacraft: Endurance no longer reduces Sprint's cooldown (Burst of Speed
   // owns that); Evasion keeps the stock -30/-60 sec. Stamina becomes 4%/8%
   // (BasePoints 3/7 + DieSides 1). The client rows/tooltips are in Spell.zon.
   ApplySpellFix({13742},

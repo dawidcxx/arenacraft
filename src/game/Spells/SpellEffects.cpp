@@ -1393,23 +1393,6 @@ void Spell::EffectApplyAura(SpellEffIndex effIndex)
   if (m_spellInfo->Id == arenacraft::rogue::AdrenalineRushSpellId && unitTarget->IsPlayer())
     unitTarget->SetPower(POWER_ENERGY, unitTarget->GetMaxPower(POWER_ENERGY));
 
-  // Arenacraft: Persistent Pursuit gives Sprint a 50/100% chance to break
-  // harmful roots and slowing effects by aura type, even without MECHANIC_SNARE.
-  // The talent's three DBC effect slots are already spent on its spellmods, so
-  // the roll lives here instead of in a stock ADD_TARGET_TRIGGER aura.
-  if (unitTarget == m_caster && arenacraft::rogue::isSprint(m_spellInfo))
-  {
-    uint32 chance =
-        arenacraft::rogue::persistentPursuitBreakChance(m_caster->HasAura(arenacraft::rogue::PersistentPursuitRank1),
-                                                        m_caster->HasAura(arenacraft::rogue::PersistentPursuitRank2));
-    if (roll_chance_i(chance))
-    {
-      m_caster->RemoveAurasByType(SPELL_AURA_MOD_ROOT, ObjectGuid::Empty, nullptr, true, false);
-      // Stealth's own movement penalty is part of a beneficial aura.
-      m_caster->RemoveAurasByType(SPELL_AURA_MOD_DECREASE_SPEED, ObjectGuid::Empty, nullptr, true, false);
-    }
-  }
-
   m_spellAura->_ApplyEffectForTargets(effIndex);
 }
 

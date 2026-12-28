@@ -126,20 +126,6 @@ inline constexpr uint32 PreyOnTheWeakRank1 = 51685;
 // 1, 6% at rank 2, 10% at rank 3, 0 without the talent.
 [[nodiscard]] int32 lightningReflexesFeintDamageReductionPct(bool hasRank1, bool hasRank2, bool hasRank3);
 
-// Persistent Pursuit rank spells (formerly Improved Sprint, Talent.dbc row
-// 222: Combat tier 4).
-inline constexpr uint32 PersistentPursuitRank1 = 13743;
-inline constexpr uint32 PersistentPursuitRank2 = 13875;
-
-// True for the rogue's Sprint ranks (2983/8696/11305/61922). They are matched
-// by the rogue family flag 0x40, the same mask the talent's three spellmods
-// use; other classes also use 0x40, so the family check matters.
-[[nodiscard]] bool isSprint(SpellInfo const* spellInfo);
-
-// Percent chance for a Sprint cast to break roots and slowing effects: 100 at
-// rank 2, 50 at rank 1, 0 without the talent.
-[[nodiscard]] uint32 persistentPursuitBreakChance(bool hasRank1, bool hasRank2);
-
 // While Adrenaline Rush is active, rogue poison proc chances are doubled
 // (capped at 100%, so a poison that is already guaranteed stays guaranteed).
 [[nodiscard]] float adrenalineRushPoisonProcChance(float chance, bool hasAdrenalineRush);

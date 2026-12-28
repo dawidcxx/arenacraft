@@ -16451,10 +16451,81 @@
         "Reduces the Energy cost of your Sinister Strike ability by $s1. When your Sinister Strike hits a target from behind, it has an additional 15% critical strike chance.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
+    // Rogue opener energy costs: Cheap Shot 50, Garrote 40 at every rank.
+    // ---------------------------------------------------------------------------
+    .{
+        1833, 0, 0, 12, 2555920, 134479872, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17 Cheap Shot
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 26, 26, 35, // 18-40
+        3, 50, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        703, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17 Garrote
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 14, 14, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        8631, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 22, 22, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        8632, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 30, 30, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        8633, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 38, 38, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        11289, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 46, 46, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        11290, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 54, 54, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        26839, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 61, 61, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        26884, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 70, 70, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        48675, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 75, 75, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    .{
+        48676, 0, 0, 15, 2555920, 134218240, 1048576, 0, 0, 0, 8388608, 0, 536870912, 0, 0, 0, 0, 0, // 0-17
+        0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 80, 80, 85, // 18-40
+        3, 40, // 41-42 PowerType (Energy), ManaCost
+    },
+    // Dirty Deeds: 5/10 Energy reduction, with its existing $s1 tooltip.
+    .{
+        14082, 0, 0, 0, 464, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0-27
+        1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, // 28-54
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, 0, 6, 6, 6, 1, 0, 0, 0, 0, 0, // 55-79
+        4294967290, // 80 EffectBasePoints[0] (-5 Energy, value-1)
+    },
+    .{
+        14083, 0, 0, 0, 464, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, // 0-27
+        1, 0, 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, // 28-54
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4294967295, 0, 0, 6, 6, 6, 1, 0, 0, 0, 0, 0, // 55-79
+        4294967285, // 80 EffectBasePoints[0] (-10 Energy, value-1)
+    },
+    // ---------------------------------------------------------------------------
     // Endurance (13742/13872) - Arenacraft
     // ---------------------------------------------------------------------------
     //
-    // Sprint cooldown reduction removed (Persistent Pursuit owns it now); Evasion
+    // Sprint cooldown reduction removed (Burst of Speed owns it now); Evasion
     // keeps the stock -30/-60 sec. Stamina is 4% per rank point (was 2%/4%):
     // effect 1 BasePoints 3/7 with DieSides 1.
     .{
@@ -16631,19 +16702,11 @@
         "Reduces the cooldown of your Evasion ability by $/1000;s1 sec and increases your total Stamina by $s2%.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
-    // Persistent Pursuit (13743/13875, formerly Improved Sprint) - Arenacraft
+    // Burst of Speed (13743/13875, formerly Persistent Pursuit) - Arenacraft
     // ---------------------------------------------------------------------------
     //
-    // Stock only gives a chance to remove movement impairing effects. The live
-    // Combat talent is now a mobility trade-off: Sprint's cooldown drops by
-    // 60/120 sec, but its speed bonus drops by 25/50% and its duration by 3/6
-    // sec, while the stock snare break stays as a 50/100% chance to break
-    // roots and slowing effects. The cooldown and duration are passive flat
-    // spellmods; the speed penalty is a percent spellmod. All three are aimed
-    // at Sprint's rogue family flag 0x40. The break chance cannot be a fourth
-    // ADD_TARGET_TRIGGER effect (3.3.5 has only three effect slots), so it is
-    // rolled in Spell::EffectApplyAura via
-    // arenacraft::rogue::persistentPursuitBreakChance.
+    // Two flat spellmods on Sprint's rogue family flag 0x40: cooldown drops by
+    // 75/150 sec and duration drops by 6/12 sec.
     .{
         13743, // 0
         0, // 1
@@ -16718,22 +16781,22 @@
         0, // 70
         6, // 71
         6, // 72 Effect[1] (APPLY_AURA)
-        6, // 73 Effect[2] (APPLY_AURA)
+        0, // 73
         1, // 74
         1, // 75 EffectDieSides[1]
-        1, // 76 EffectDieSides[2]
+        0, // 76
         0, // 77
         0, // 78
         0, // 79
-        4294907295, // 80 EffectBasePoints[0] (cooldown mod, value-1)
-        4294967270, // 81 EffectBasePoints[1] (speed penalty percent, value-1)
-        4294964295, // 82 EffectBasePoints[2] (duration mod, value-1)
+        4294892295, // 80 EffectBasePoints[0] (-75000 ms cooldown, value-1)
+        4294961295, // 81 EffectBasePoints[1] (-6000 ms duration, value-1)
+        0, // 82
         0, // 83
         0, // 84
         0, // 85
         1, // 86
         1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
-        1, // 88 EffectImplicitTargetA[2] (TARGET_UNIT_CASTER)
+        0, // 88
         0, // 89
         0, // 90
         0, // 91
@@ -16741,8 +16804,8 @@
         0, // 93
         0, // 94
         107, // 95 EffectApplyAuraName[0] (ADD_FLAT_MODIFIER)
-        108, // 96 EffectApplyAuraName[1] (ADD_PCT_MODIFIER)
-        107, // 97 EffectApplyAuraName[2] (ADD_FLAT_MODIFIER)
+        107, // 96 EffectApplyAuraName[1] (ADD_FLAT_MODIFIER)
+        0, // 97
         0, // 98
         0, // 99
         0, // 100
@@ -16756,8 +16819,8 @@
         0, // 108
         0, // 109
         11, // 110 EffectMiscValue[0] (SPELLMOD_COOLDOWN)
-        3, // 111 EffectMiscValue[1] (SPELLMOD_EFFECT1; effect 0 is Sprint speed)
-        1, // 112 EffectMiscValue[2] (SPELLMOD_DURATION)
+        1, // 111 EffectMiscValue[1] (SPELLMOD_DURATION)
+        0, // 112
         0, // 113
         0, // 114
         0, // 115
@@ -16773,15 +16836,15 @@
         64, // 125 EffectSpellClassMask[3] (effect 1, Sprint flag 0x40)
         0, // 126
         0, // 127
-        64, // 128 EffectSpellClassMask[6] (effect 2, Sprint flag 0x40)
+        0, // 128
         0, // 129
         0, // 130
         0, // 131
         0, // 132
-        516, // 133
+        4414, // 133 SpellIconID (MoP Burst of Speed)
         0, // 134
         0, // 135
-        "Persistent Pursuit", // 136
+        "Burst of Speed", // 136
         "", // 137
         "", // 138
         "", // 139
@@ -16815,7 +16878,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the cooldown of your Sprint ability by 1 min. Your Sprint grants 25% less movement speed and lasts 3 sec less, but has a 50% chance to break roots and slowing effects.", // 170 Description[0]
+        "Reduces the cooldown of your Sprint ability by 75 sec and its duration by 6 sec.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Adrenaline Rush (13750) - Arenacraft
@@ -17435,22 +17498,22 @@
         0, // 70
         6, // 71
         6, // 72 Effect[1] (APPLY_AURA)
-        6, // 73 Effect[2] (APPLY_AURA)
+        0, // 73
         1, // 74
         1, // 75 EffectDieSides[1]
-        1, // 76 EffectDieSides[2]
+        0, // 76
         0, // 77
         0, // 78
         0, // 79
-        4294847295, // 80 EffectBasePoints[0] (cooldown mod, value-1)
-        4294967245, // 81 EffectBasePoints[1] (speed penalty percent, value-1)
-        4294961295, // 82 EffectBasePoints[2] (duration mod, value-1)
+        4294817295, // 80 EffectBasePoints[0] (-150000 ms cooldown, value-1)
+        4294955295, // 81 EffectBasePoints[1] (-12000 ms duration, value-1)
+        0, // 82
         0, // 83
         0, // 84
         0, // 85
         1, // 86
         1, // 87 EffectImplicitTargetA[1] (TARGET_UNIT_CASTER)
-        1, // 88 EffectImplicitTargetA[2] (TARGET_UNIT_CASTER)
+        0, // 88
         0, // 89
         0, // 90
         0, // 91
@@ -17458,8 +17521,8 @@
         0, // 93
         0, // 94
         107, // 95 EffectApplyAuraName[0] (ADD_FLAT_MODIFIER)
-        108, // 96 EffectApplyAuraName[1] (ADD_PCT_MODIFIER)
-        107, // 97 EffectApplyAuraName[2] (ADD_FLAT_MODIFIER)
+        107, // 96 EffectApplyAuraName[1] (ADD_FLAT_MODIFIER)
+        0, // 97
         0, // 98
         0, // 99
         0, // 100
@@ -17473,8 +17536,8 @@
         0, // 108
         0, // 109
         11, // 110 EffectMiscValue[0] (SPELLMOD_COOLDOWN)
-        3, // 111 EffectMiscValue[1] (SPELLMOD_EFFECT1; effect 0 is Sprint speed)
-        1, // 112 EffectMiscValue[2] (SPELLMOD_DURATION)
+        1, // 111 EffectMiscValue[1] (SPELLMOD_DURATION)
+        0, // 112
         0, // 113
         0, // 114
         0, // 115
@@ -17490,15 +17553,15 @@
         64, // 125 EffectSpellClassMask[3] (effect 1, Sprint flag 0x40)
         0, // 126
         0, // 127
-        64, // 128 EffectSpellClassMask[6] (effect 2, Sprint flag 0x40)
+        0, // 128
         0, // 129
         0, // 130
         0, // 131
         0, // 132
-        516, // 133
+        4414, // 133 SpellIconID (MoP Burst of Speed)
         0, // 134
         0, // 135
-        "Persistent Pursuit", // 136
+        "Burst of Speed", // 136
         "", // 137
         "", // 138
         "", // 139
@@ -17532,7 +17595,7 @@
         "", // 167
         "", // 168
         16712190, // 169
-        "Reduces the cooldown of your Sprint ability by 2 min. Your Sprint grants 50% less movement speed and lasts 6 sec less, but has a 100% chance to break roots and slowing effects.", // 170 Description[0]
+        "Reduces the cooldown of your Sprint ability by 150 sec and its duration by 12 sec.", // 170 Description[0]
     },
     // ---------------------------------------------------------------------------
     // Blade Flurry (13877) - Arenacraft
