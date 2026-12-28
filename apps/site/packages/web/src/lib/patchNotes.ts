@@ -356,9 +356,9 @@ export const PATCH_NOTES: readonly PatchNoteSection[] = [
         changes: [
           {
             name: "Glyph of Powershot",
-            text: "New major glyph that grants Powershot as a separate ability. Requires the Aimed Shot talent. Powershot deals 300% ranged weapon damage and reduces healing received by 50% for 10 sec.",
+            text: "New major glyph that grants Powershot as a separate ability. Requires the Aimed Shot talent. Powershot adds 456–457 to your ranged weapon damage, then triples the total. Reduces healing received by 50% for 10 sec.",
             details: [
-              "Has a 5 sec base cast time, shortened by ranged haste. Auto Shot pauses while you cast.",
+              "Has a 6.5 sec base cast time, shortened by ranged haste. Auto Shot pauses while you cast.",
               "Shares a 10 sec cooldown with Aimed Shot and Multi-Shot. Its healing reduction doesn’t stack with Aimed Shot’s.",
             ],
           },

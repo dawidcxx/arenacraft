@@ -101,9 +101,9 @@ item_template.spellid_1
   removes the temporary Powershot spell (`91323`). Existing glyphs grant the
   spell on login, and only the active spec's glyphs grant it. Casting it
   requires Aimed Shot (`19434`) in the active spec's talents.
-- Powershot uses Steady Shot's visual and ranged casting rules, deals 300%
-  ranged weapon damage, and suppresses Auto Shot during its cast. The base
-  cast is 5 sec (cast-time row `30` plus the standard ranged 500 ms); ranged
+- Powershot uses Steady Shot's visual and ranged casting rules, deals
+  `(ranged weapon damage + 456–457) × 3`, and suppresses Auto Shot during its cast.
+  The base cast is 6.5 sec (cast-time row `171` plus the standard ranged 500 ms); ranged
   haste applies normally. Its 10 sec base category cooldown (`85`) is shared
   with Aimed Shot and Multi-Shot. Glyph of Aimed Shot (`56824`) matches both
   Aimed Shot and Powershot through its spell modifier mask, reducing the

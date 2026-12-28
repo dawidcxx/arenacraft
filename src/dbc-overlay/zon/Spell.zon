@@ -23122,7 +23122,7 @@
         0, 0, 0, 0, 0, 0, // 219-224
         1, // 225 SchoolMask
     },
-    // Powershot: Steady Shot (49052) cast and visuals, with no Auto Shot during the cast.
+    // Powershot: Steady Shot visuals, with no Auto Shot during the cast.
     .{
         91323, // 0 ID
         85, 0, 0, // 1-3 Category (shared with Aimed Shot and Multi-Shot), Dispel, Mechanic
@@ -23130,7 +23130,7 @@
         0, 0, 0, 0, // 12-15 Stances
         0, 0, 0, 1, // 16-19 Targets, TargetCreatureType, Focus, Facing
         0, 0, 0, 0, 0, 0, 0, 0, // 20-27 Aura requirements
-        30, 0, 10000, 15, 0, 0, // 28-33 Cast time (4500 ms + 500 ms ranged), cooldowns, interrupt flags
+        171, 0, 10000, 15, 0, 0, // 28-33 Cast time (6000 ms + 500 ms ranged), cooldowns, interrupt flags
         0, 101, 0, // 34-36 Proc fields
         0, 0, 0, 1, // 37-40 Levels, 10 sec DurationIndex
         0, 0, 0, 0, 0, // 41-45 Power and mana
@@ -23139,12 +23139,12 @@
         0, 0, 0, 0, 0, 0, 0, 0, // 52-59 Reagents
         0, 0, 0, 0, 0, 0, 0, 0, // 60-67 Reagent counts
         2, 262156, 0, // 68-70 Equipped item requirements (bow, gun, crossbow)
-        31, 6, 0, // 71-73 WEAPON_PERCENT_DAMAGE, APPLY_AURA
-        1, 1, 0, // 74-76 Die sides
+        58, 6, 31, // 71-73 WEAPON_DAMAGE, APPLY_AURA, WEAPON_PERCENT_DAMAGE (scale after adding the flat bonus)
+        2, 1, 1, // 74-76 Die sides
         0, 0, 0, // 77-79 Real points per level
-        299, -51, 0, // 80-82 Base points (300% weapon damage, -50% healing)
+        455, -51, 299, // 80-82 Base points (+456-457 damage, -50% healing, 300% damage)
         0, 0, 0, // 83-85 Mechanics
-        6, 6, 0, // 86-88 Target A (enemy)
+        6, 6, 6, // 86-88 Target A (enemy)
         0, 0, 0, // 89-91 Target B
         0, 0, 0, // 92-94 Radius
         0, 118, 0, // 95-97 Auras (MOD_HEALING_PCT)
@@ -23163,7 +23163,7 @@
         16712190, // 152 Name flags
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 153-168 Rank
         16712188, // 169 Rank flags
-        "A powerful shot that deals $s1% ranged weapon damage and reduces healing received by the target by $s2% for $d. Shares a cooldown with Aimed Shot.", // 170
+        "A powerful shot that deals $s3% of your ranged weapon damage after adding $s1 to it. Reduces the target's healing received by $s2% for $d. Shares a cooldown with Aimed Shot.", // 170
         "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", // 171-185
         16712190, // 186 Description flags
         "Healing received reduced by $s2%.", // 187 Aura tooltip
